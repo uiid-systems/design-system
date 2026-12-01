@@ -1,4 +1,7 @@
 .separator {
+  /* Clears the user-agent `hr` margin (`0.5em auto`), whose auto inline
+     margins would push siblings apart in a row. */
+  margin: 0;
   background-color: var(--globals-border-color);
 }
 

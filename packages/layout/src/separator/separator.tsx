@@ -41,14 +41,14 @@ export const Separator = ({
         className={className}
         {...props}
       >
-        <Box className={lineClass} />
+        <Box data-slot="separator-line" className={lineClass} />
         <ConditionalRender
           condition={typeof children === "string"}
           render={<span className={styles["label"]} />}
         >
           {children}
         </ConditionalRender>
-        <Box className={lineClass} />
+        <Box data-slot="separator-line" className={lineClass} />
       </SwitchRender>
     );
   }
@@ -56,7 +56,7 @@ export const Separator = ({
   return (
     <BaseSeparator
       data-slot="separator"
-      render={_render ?? <Box />}
+      render={_render ?? <Box render={<hr />} />}
       className={cx(
         styles["separator"],
         separatorVariants({ shade, orientation }),
