@@ -71,7 +71,7 @@
     font-family: inherit;
   }
 
-  :is(h1, h2, h3, h4, h5, h6, p, ul, ol) {
+  :is(h1, h2, h3, h4, h5, h6, p, ul, ol, hr) {
     margin: 0;
     padding: 0;
   }
