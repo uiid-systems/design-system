@@ -45,7 +45,7 @@ node packages/recipes/src/cli.mjs add app-shell --cwd ../my-app
 node packages/recipes/src/cli.mjs create ../my-app
 ```
 
-Today both examples are refused: the app-shell recipe is refused for any app outside this repo's workspace until its manifest has a published range for the `@uiid/*` packages (see [The manifest](#the-manifest)). Inside the workspace, such as an app under `apps/`, both run.
+The app shell installs the published `@uiid/*` packages from the npm registry (see [The manifest](#the-manifest)), so both run for an app anywhere, in this repo or outside it.
 
 Both commands run a package manager, which runs the project's own install scripts and config, so run either command only in a project you trust.
 
@@ -101,7 +101,7 @@ The app must look like a new Next.js App Router app with TypeScript and the `@/*
 
 The `--cwd` directory is resolved to its real path first, so the app may be reached through a link; below that, nothing is.
 
-The lockfile is looked for at the app's root: `pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, `bun.lock` or `bun.lockb` (the two bun files count as one manager). An app that is a member of this repo's workspace, by `pnpm-workspace.yaml`, uses the workspace root's lockfile instead, since a member has none of its own. Only a member gets `workspace:` ranges, passed through as written; no range is ever rewritten.
+The lockfile is looked for at the app's root: `pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, `bun.lock` or `bun.lockb` (the two bun files count as one manager). An app that is a member of this repo's workspace, by `pnpm-workspace.yaml`, uses the workspace root's lockfile instead, since a member has none of its own. A directory inside this repo that is not a member, such as the one `pnpm recipes:verify` uses, is treated like any app outside it. Only a member may get a `workspace:` range, passed through as written; no range is ever rewritten.
 
 ### What it refuses in a recipe
 
@@ -113,7 +113,7 @@ The two range shapes are a plain semver version or range with no protocol, which
 
 `uiid-recipes create <dir>` makes a new Next.js app in `<dir>` and puts the app shell in it, so one command turns an empty directory into an app that runs on the shell. It always applies the one recipe, `app-shell`, and takes no recipe argument.
 
-`create` cannot complete for a directory outside this repo's workspace until the app-shell manifest has a published range for the `@uiid/*` packages: it is refused before anything runs, as `add` is. A new directory under `apps/` is a workspace member and runs.
+`pnpm recipes:verify` runs `create` for real and checks the app it makes; see [Verify the install end to end](#verify-the-install-end-to-end).
 
 ### What it does
 
@@ -211,8 +211,8 @@ The starter layout loads Geist through `next/font/google`, as a new Next.js app 
   "name": "app-shell",
   "description": "A Next.js app shell with a sidebar, a header with breadcrumbs, and a main area, all driven by one nav config.",
   "dependencies": {
-    "@uiid/design-system": "workspace:*",
-    "@uiid/icons": "workspace:*",
+    "@uiid/design-system": "^0.10.0",
+    "@uiid/icons": "^0.10.0",
     "jotai": "^3.0.2"
   },
   "templates": {
@@ -227,4 +227,6 @@ The starter layout loads Geist through `next/font/google`, as a new Next.js app 
 }
 ```
 
-The ranges are the ones the docs app uses. `workspace:*` is the range for use inside this repo only: it resolves to the local workspace package, and nothing rewrites it, because `recipe.json` is not a `package.json`. Copied as is into a project outside this repo, it would not install, so `add` refuses the app shell for any app outside this repo's workspace until the manifest has a published range. The `@uiid/*` range for a project outside this repo is not chosen yet.
+A project gets the published `@uiid/*` packages from the npm registry, as a stranger's would, even inside this repo: the docs app uses `workspace:*`, but the manifest never does. The range names the first release the shell works on, `^0.10.0`, and both `@uiid/*` packages share it because they share one version. Before 1.0.0 a caret range stays within its minor, so `^0.10.0` takes any 0.10.x and not 0.11.0. A recipe change that needs an unreleased library change waits for that release, then raises the range; `pnpm recipes:verify` fails until it does, because its app installs from the registry. A test in `src/add.test.ts` fails when the two ranges differ, when either is not a caret range, or when either names a release later than this repo's version.
+
+`add` and `create` still refuse a `workspace:` range for an app outside this repo's workspace, since it would not install there; no recipe uses one today.
