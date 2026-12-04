@@ -2,7 +2,9 @@
 
 import { ConditionalRender, Group, Stack } from "@uiid/layout";
 import { cx, isRenderable } from "@uiid/utils";
+import { useId } from "react";
 
+import { FieldRowDescribedByProvider } from "../field-row-context";
 import type { FieldRowProps } from "../field.types";
 import { fieldRowVariants } from "../field.variants";
 import { useFieldErrorSlot } from "../use-field-error-slot";
@@ -37,7 +39,9 @@ import styles from "../field.module.css";
  * every row and paint the same error once per item (UI-190).
  *
  * The error takes the description's place while it shows, the same slot
- * `Field` uses, so the control is described only by the visible one.
+ * `Field` uses, so the control is described only by the visible one. The row
+ * also publishes that message's id for a control Base UI does not describe
+ * from `Field.Item`; see `field-row-context.ts`.
  *
  * `size` paints no dimension here — the control inside carries its own tier —
  * it only publishes the inset a `bordered` row reads, so the treatment scales
@@ -61,46 +65,59 @@ export const FieldRow = ({
   const { hasError, errorProps } = useFieldErrorSlot(ErrorProps);
   // A label stacks over whatever text sits under it, description or error.
   const needsTextContainer = hasLabel && (hasDescription || hasError);
+  const showsDescription = hasDescription && !hasError;
+
+  const fallbackDescriptionId = useId();
+  const fallbackErrorId = useId();
+  const descriptionId = DescriptionProps?.id ?? fallbackDescriptionId;
+  const errorId = ErrorProps?.id ?? fallbackErrorId;
+  const describedBy = hasError
+    ? errorId
+    : showsDescription
+      ? descriptionId
+      : undefined;
 
   return (
-    <FieldRoot className={styles["field-root-bare"]}>
-      <FieldItem
-        data-slot="field-row"
-        className={cx(
-          styles["field-row"],
-          fieldRowVariants({ size }),
-          hasContent ? frameClassName : styles["field-row-bare"],
-          className,
-        )}
-        render={
-          <Group
-            ay={needsTextContainer ? "start" : "center"}
-            gap={3}
-            {...props}
-          />
-        }
-      >
-        {children}
-        {hasContent && (
-          <ConditionalRender
-            condition={needsTextContainer}
-            render={<Stack gap={3} />}
-          >
-            {hasLabel && (
-              <FieldLabel weight="normal" {...LabelProps}>
-                {label}
-              </FieldLabel>
-            )}
-            {hasDescription && !hasError && (
-              <FieldDescription {...DescriptionProps}>
-                {description}
-              </FieldDescription>
-            )}
-            <FieldError {...errorProps} />
-          </ConditionalRender>
-        )}
-      </FieldItem>
-    </FieldRoot>
+    <FieldRowDescribedByProvider value={describedBy}>
+      <FieldRoot className={styles["field-root-bare"]}>
+        <FieldItem
+          data-slot="field-row"
+          className={cx(
+            styles["field-row"],
+            fieldRowVariants({ size }),
+            hasContent ? frameClassName : styles["field-row-bare"],
+            className,
+          )}
+          render={
+            <Group
+              ay={needsTextContainer ? "start" : "center"}
+              gap={3}
+              {...props}
+            />
+          }
+        >
+          {children}
+          {hasContent && (
+            <ConditionalRender
+              condition={needsTextContainer}
+              render={<Stack gap={3} />}
+            >
+              {hasLabel && (
+                <FieldLabel weight="normal" {...LabelProps}>
+                  {label}
+                </FieldLabel>
+              )}
+              {showsDescription && (
+                <FieldDescription {...DescriptionProps} id={descriptionId}>
+                  {description}
+                </FieldDescription>
+              )}
+              <FieldError {...errorProps} id={errorId} />
+            </ConditionalRender>
+          )}
+        </FieldItem>
+      </FieldRoot>
+    </FieldRowDescribedByProvider>
   );
 };
 FieldRow.displayName = "FieldRow";

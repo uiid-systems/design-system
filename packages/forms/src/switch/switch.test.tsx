@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
 
+import { Form } from "../form/form";
 import { matchesComposition } from "../shared/matches-composition";
 import { Switch } from "./switch";
 import type { SwitchProps } from "./switch.types";
@@ -130,6 +131,94 @@ describe("Switch field row scoping", () => {
     expect(screen.getAllByLabelText("Dark mode")).toContain(
       screen.getByRole("switch"),
     );
+  });
+});
+
+/*
+ * Base UI's `Switch.Root` reads describedby from the row's `Field.Root`, not
+ * from the `Field.Item` the description and error sit in, unlike
+ * `Checkbox.Root`. The row hands its message ids to the switch instead.
+ */
+describe("Switch description and error", () => {
+  const describedBy = () =>
+    (screen.getByRole("switch").getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .filter(Boolean);
+
+  it("is described by its description", () => {
+    render(<Switch label="Alerts" description="Sends email" />);
+    const ids = describedBy();
+
+    expect(ids).toHaveLength(1);
+    expect(document.getElementById(ids[0])).toHaveTextContent("Sends email");
+  });
+
+  it("keeps an explicit description id", () => {
+    render(
+      <Switch
+        label="Alerts"
+        description="Sends email"
+        FieldProps={{ DescriptionProps: { id: "alerts-help" } }}
+      />,
+    );
+    expect(describedBy()).toEqual(["alerts-help"]);
+  });
+
+  it("is described by a form error in place of its description", () => {
+    render(
+      <Form errors={{ alerts: "Turn alerts on to continue" }}>
+        <Switch name="alerts" label="Alerts" description="Sends email" />
+      </Form>,
+    );
+    const ids = describedBy();
+
+    expect(screen.queryByText("Sends email")).not.toBeInTheDocument();
+    expect(ids).toHaveLength(1);
+    expect(document.getElementById(ids[0])).toHaveTextContent(
+      "Turn alerts on to continue",
+    );
+  });
+
+  it("is described by an error the row forces to show", () => {
+    render(
+      <Switch
+        label="Alerts"
+        FieldProps={{
+          ErrorProps: { match: true, children: "Alerts are required" },
+        }}
+      />,
+    );
+    const ids = describedBy();
+
+    expect(ids).toHaveLength(1);
+    expect(document.getElementById(ids[0])).toHaveTextContent(
+      "Alerts are required",
+    );
+  });
+
+  it("keeps a caller's aria-describedby alongside the row's ids", () => {
+    render(
+      <>
+        <p id="external-note">Managed by your admin</p>
+        <Switch
+          label="Alerts"
+          description="Sends email"
+          aria-describedby="external-note"
+        />
+      </>,
+    );
+    const ids = describedBy();
+
+    expect(ids).toContain("external-note");
+    expect(ids).toHaveLength(2);
+    expect(ids.map((id) => document.getElementById(id)?.textContent)).toContain(
+      "Sends email",
+    );
+  });
+
+  it("has no aria-describedby without a description or error", () => {
+    render(<Switch label="Alerts" />);
+    expect(screen.getByRole("switch")).not.toHaveAttribute("aria-describedby");
   });
 });
 
