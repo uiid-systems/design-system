@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from "vitest";
 
 import { RadioGroup } from "../radio-group/radio-group";
 import { RadioGroupRoot } from "../radio-group/subcomponents";
+import { borderedRow, rowHas } from "../shared/bordered-row-selectors";
 import { Radio } from "./radio";
 import type { RadioProps } from "./radio.types";
 
@@ -355,5 +356,41 @@ describe("Radio FieldProps", () => {
     expect(screen.getByText("Top help")).toBeInTheDocument();
     expect(screen.queryByText(/Slot/)).not.toBeInTheDocument();
     expect(row?.className).toContain("row-size-large");
+  });
+});
+
+/* The bordered row's state rules live in the checkbox module and read the row's
+   own control as a direct child, so the radio has to render there. */
+describe("Radio bordered row", () => {
+  const rows = (container: HTMLElement) => [
+    ...container.querySelectorAll("[data-slot='field-row']"),
+  ];
+
+  it("takes the checked fill from its own radio only", () => {
+    const { container } = render(
+      <RadioGroupRoot defaultValue="a">
+        <Radio bordered value="a" label="A" />
+        <Radio bordered value="b" label="B" />
+      </RadioGroupRoot>,
+    );
+    const [a, b] = rows(container);
+    expect(rowHas(a, borderedRow.checked)).toBe(true);
+    expect(rowHas(b, borderedRow.checked)).toBe(false);
+  });
+
+  it("drops the hover fill while its own radio is read-only", () => {
+    const { container: readOnly } = render(
+      <RadioGroupRoot readOnly>
+        <Radio bordered value="a" label="A" />
+      </RadioGroupRoot>,
+    );
+    expect(rowHas(rows(readOnly)[0], borderedRow.readOnly)).toBe(true);
+
+    const { container: editable } = render(
+      <RadioGroupRoot>
+        <Radio bordered value="a" label="A" />
+      </RadioGroupRoot>,
+    );
+    expect(rowHas(rows(editable)[0], borderedRow.readOnly)).toBe(false);
   });
 });
