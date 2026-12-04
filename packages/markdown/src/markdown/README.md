@@ -98,11 +98,11 @@ Overrides work with `streaming` and `reveal`: words inside a link fade in as the
 
 ## Tables
 
-A pipe table gets a rule under each row, cell padding, a heavier header row and tabular numerals, with no outer box, vertical lines or striping. A column's alignment from the divider row (`:---:`, `---:`) is kept. A table wider than its container scrolls sideways inside it rather than widening the page.
+A pipe table gets a rule under each row, cell padding, a heavier header row and tabular numerals, with no outer box, vertical lines or striping. A column's alignment from the divider row (`:---:`, `---:`) is kept. Each table sits in a `<div>` sized to it, and a table wider than its container scrolls sideways inside that wrapper rather than widening the page. The `<table>` itself keeps its table display, so its semantics hold in every browser. Inside a flex row, the item holding `Markdown` needs `min-width: 0` for the scroll to start, as `Message` already sets.
 
 These styles belong to `Markdown`, not `Prose`: a `<table>` you render inside `Prose` yourself is left alone, since HTML tables are sometimes layout.
 
-Tables and plain code blocks take `tabIndex={0}`, because Safari leaves a scroll container out of the tab order, so a keyboard user could not otherwise reach one that scrolls. A focused table shows the focus ring. A `codeBlock` override replaces the `<pre>`, so it decides its own focus.
+The table's wrapper and each plain code block are focusable regions, named "Table" and "Code block", because Safari leaves a scroll container out of the tab order, so a keyboard user could not otherwise reach one that scrolls. Both show the focus ring. Every table and code block is a tab stop, including ones that fit and do not scroll. A `codeBlock` override replaces the `<pre>`, so it decides its own focus.
 
 ## Code blocks
 
@@ -147,5 +147,5 @@ This is a blocklist, not proof a URL is safe to reuse. An override that moves a 
 
 ## Notes
 
-- Block elements render as direct children of the `Prose` root, with no wrapper in between, so `Prose`'s sibling spacing applies. A one-line string renders as a paragraph.
+- Block elements render as direct children of the `Prose` root, with no wrapper in between, so `Prose`'s sibling spacing applies. The one exception is a table, which sits in its scroller (see [Tables](#tables)). A one-line string renders as a paragraph.
 - `Markdown` is wrapped in `memo`, so a finished message keeps its compiled output while the transcript around it re-renders, and only the message whose text is changing recompiles. With `reveal` it renders a client component that records when each word first appeared.

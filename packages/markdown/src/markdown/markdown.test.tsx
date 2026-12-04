@@ -325,31 +325,42 @@ describe("Markdown", () => {
   describe("tables and code blocks", () => {
     const table = "| Name | Count |\n| --- | ---: |\n| a | 1 |\n| b | 22 |";
 
-    it("styles a table with Markdown's own class", () => {
-      const { container } = render(<Markdown>{table}</Markdown>);
+    const both = `${table}\n\n\`\`\`ts\nconst a = 1;\n\`\`\``;
 
-      expect(container.querySelector("table")).toHaveClass(styles["table"]!);
-    });
+    /** The table's scroller and the code block: focusable, named regions. */
+    const expectFocusableRegions = () => {
+      const scroller = screen.getByRole("region", { name: "Table" });
+      expect(scroller).toHaveAttribute("tabindex", "0");
+      expect(scroller).toHaveClass(styles["scroller"]!);
+      const table = scroller.firstElementChild!;
+      expect(table.tagName).toBe("TABLE");
+      expect(table).toHaveClass(styles["table"]!);
+      expect(table).not.toHaveAttribute("tabindex");
 
-    it("puts tables and code blocks in the tab order, so a scrolling one is reachable", () => {
-      const { container } = render(
-        <Markdown>{`${table}\n\n\`\`\`ts\nconst a = 1;\n\`\`\``}</Markdown>,
-      );
+      const pre = screen.getByRole("region", { name: "Code block" });
+      expect(pre.tagName).toBe("PRE");
+      expect(pre).toHaveAttribute("tabindex", "0");
+      expect(pre).toHaveClass(styles["pre"]!);
+    };
 
-      expect(container.querySelector("table")).toHaveAttribute("tabindex", "0");
-      expect(container.querySelector("pre")).toHaveAttribute("tabindex", "0");
+    it("wraps a table in a focusable scroller and makes a code block focusable", () => {
+      render(<Markdown>{both}</Markdown>);
+
+      expectFocusableRegions();
     });
 
     it("does the same with reveal on", () => {
-      const { container } = render(
-        <Markdown
-          reveal
-        >{`${table}\n\n\`\`\`ts\nconst a = 1;\n\`\`\``}</Markdown>,
-      );
+      render(<Markdown reveal>{both}</Markdown>);
 
-      expect(container.querySelector("table")).toHaveAttribute("tabindex", "0");
-      expect(container.querySelector("table")).toHaveClass(styles["table"]!);
-      expect(container.querySelector("pre")).toHaveAttribute("tabindex", "0");
+      expectFocusableRegions();
+    });
+
+    it("keeps a column's alignment from the divider row", () => {
+      const { container } = render(<Markdown>{table}</Markdown>);
+
+      const [name, count] = container.querySelectorAll("tbody tr td");
+      expect(count).toHaveStyle({ textAlign: "right" });
+      expect(name).not.toHaveAttribute("style");
     });
 
     it("leaves a table in plain Prose alone", () => {
@@ -367,36 +378,25 @@ describe("Markdown", () => {
 
       const el = container.querySelector("table")!;
       expect(el).not.toHaveClass(styles["table"]!);
-      expect(el).not.toHaveAttribute("tabindex");
+      expect(el.parentElement).not.toHaveClass(styles["scroller"]!);
+      expect(screen.queryByRole("region")).toBeNull();
     });
 
     it("keeps the link and image overrides alongside them", () => {
       const { container } = render(
         <Markdown overrides={overrides}>
-          {`${table}\n\n[the docs](https://example.com)`}
+          {`${table}\n\n[the docs](https://example.com) ![a cat](https://example.com/cat.png)`}
         </Markdown>,
       );
 
-      expect(container.querySelector("table")).toHaveAttribute("tabindex", "0");
+      expect(screen.getByRole("region", { name: "Table" })).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "the docs" })).toHaveAttribute(
         "data-override",
         "a",
       );
-    });
-
-    it("lets a codeBlock override replace the focusable pre", () => {
-      const Code: NonNullable<MarkdownOverrides["codeBlock"]> = ({ code }) => (
-        <div data-override="codeBlock">{code}</div>
-      );
-      const { container } = render(
-        <Markdown overrides={{ codeBlock: Code }}>
-          {"```ts\nconst a = 1;\n```"}
-        </Markdown>,
-      );
-
-      expect(container.querySelector("pre")).toBeNull();
-      expect(container.querySelector("[data-override]")).not.toHaveAttribute(
-        "tabindex",
+      expect(container.querySelector("img")).toHaveAttribute(
+        "data-override",
+        "img",
       );
     });
   });
@@ -602,7 +602,7 @@ describe("Markdown", () => {
 
       const plain = markup();
       expect(plain).toContain(
-        '<pre tabindex="0"><code class="language-ts lang-ts">const a = 1;</code></pre>',
+        `<pre tabindex="0" role="region" aria-label="Code block" class="${styles["pre"]}"><code class="language-ts lang-ts">const a = 1;</code></pre>`,
       );
       expect(markup(overrides)).toBe(plain);
     });

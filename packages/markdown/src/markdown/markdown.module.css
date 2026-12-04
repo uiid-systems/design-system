@@ -1,27 +1,43 @@
 /*
- * A GFM table is always data, so Markdown styles it here rather than in Prose, which also renders
- * HTML whose tables may be layout.
- *
- * Block display lets a table wider than its container scroll on its own instead of widening the
- * page. The cells still lay out as a table, and border-collapse inherits into them.
+ * Wraps each table and scrolls a wide one sideways instead of widening the page. The table inside
+ * keeps its table display, so its semantics survive in every browser. Sized to its content, up to
+ * its container, so a narrow table's focus ring hugs it.
  */
-.table {
-  display: block;
+.scroller {
+  inline-size: fit-content;
   max-inline-size: 100%;
   overflow-x: auto;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
 
-  /* Prose resets its children's margins, and its rhythm list doesn't name tables. */
+  /*
+   * This layer comes after Prose's, so these replace its rhythm for a `div` child (2em above and
+   * below): a table sits in the text like a paragraph, 1.25em below the block before it.
+   */
+  margin-block-end: 0;
+
   &:not(:first-child) {
     margin-block-start: 1.25em;
   }
+}
 
-  /* It takes focus so a keyboard can scroll it; the ring sits inside, where the overflow can't clip it. */
+/*
+ * The table scroller and a plain code block take focus so a keyboard can scroll them. The ring
+ * sits inside, where an ancestor that clips its overflow can't cut it off.
+ */
+.scroller,
+.pre {
   &:focus-visible {
     outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
     outline-offset: calc(-1 * var(--globals-outline-width));
   }
+}
+
+/*
+ * A GFM table is always data, so Markdown styles it here rather than in Prose, which also renders
+ * HTML whose tables may be layout.
+ */
+.table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 
   /*
    * A rule under each row and nothing else: no outer box, no vertical lines. A column's own

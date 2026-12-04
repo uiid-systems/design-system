@@ -3,6 +3,7 @@ import type { MarkdownToJSX } from "markdown-to-jsx/react";
 import { createElement } from "react";
 
 import type { MarkdownOverrides } from "./markdown.types";
+import { MarkdownTable } from "./subcomponents/markdown-table";
 
 import styles from "./markdown.module.css";
 
@@ -26,13 +27,21 @@ const strictSanitizer = (value: string): string | null =>
 
 /**
  * A wide table or code block scrolls sideways, and Safari leaves a scroll container out of the tab
- * order, so each takes focus itself for keyboard users to reach and scroll it. Tables take
- * Markdown's own styles: Prose leaves them alone, since it also renders HTML whose tables may be
- * layout. A `codeBlock` override replaces the whole `<pre>`, so this one never reaches it.
+ * order, so each takes focus itself, as a named region, for keyboard users to reach and scroll it.
+ * Tables take Markdown's own styles and scroller: Prose leaves them alone, since it also renders
+ * HTML whose tables may be layout. A `codeBlock` override replaces the whole `<pre>`, so this one
+ * never reaches it.
  */
 const BLOCK_OVERRIDES = {
-  pre: { props: { tabIndex: 0 } },
-  table: { props: { tabIndex: 0, className: styles["table"] } },
+  pre: {
+    props: {
+      tabIndex: 0,
+      role: "region",
+      "aria-label": "Code block",
+      className: styles["pre"],
+    },
+  },
+  table: MarkdownTable,
 } satisfies MarkdownToJSX.Overrides;
 
 /**
