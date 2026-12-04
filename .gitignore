@@ -41,5 +41,8 @@ next-env.d.ts
 # pnpm
 .pnpm-store/
 
+# The app pnpm recipes:verify creates, and its logs
+/.recipes-verify
+
 # CSS tokens
 packages/tokens/src/css/

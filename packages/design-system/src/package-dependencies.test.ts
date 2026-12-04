@@ -66,6 +66,11 @@ function specifiers(file: string, text: string): string[] {
   return moduleSpecifiers(text).map((found) => found.specifier);
 }
 
+// @uiid/recipes ships no component and is never installed as a dependency: it
+// runs from a checkout, with the root's devDependencies, such as Playwright
+// for `pnpm recipes:verify`. What it declares cannot break a consumer.
+const NOT_A_DEPENDENCY = new Set(["@uiid/recipes"]);
+
 const packages = readdirSync(PACKAGES_DIR)
   .filter((name) => {
     try {
@@ -74,10 +79,14 @@ const packages = readdirSync(PACKAGES_DIR)
       return false;
     }
   })
-  .map((dir) => {
-    const pkg = JSON.parse(
+  .map((dir) => ({
+    dir,
+    pkg: JSON.parse(
       readFileSync(join(PACKAGES_DIR, dir, "package.json"), "utf8"),
-    );
+    ),
+  }))
+  .filter(({ pkg }) => !NOT_A_DEPENDENCY.has(pkg.name))
+  .map(({ dir, pkg }) => {
     const imported = new Set<string>();
     let composesFromGlobal = false;
 

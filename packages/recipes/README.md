@@ -161,6 +161,37 @@ Each of these leaves the directory in place, as above.
 | A write fails, including a file that appeared, or stopped being a regular file, after the checks                                                              |
 | The install exits non-zero or cannot start                                                                                                                    |
 
+## Verify the install end to end
+
+`pnpm recipes:verify`, run from the repo root, proves that `create` turns an empty directory into a working app. The unit tests stub the scaffold and the registry; this does neither. It runs the real create-next-app and installs from the npm registry, so it needs network access and takes minutes, and it is not part of `pnpm test:run`. It needs what `create` needs, plus the Chromium that Playwright, a root devDependency, downloads.
+
+It runs twelve steps and stops at the first that fails:
+
+1. Launches headless Chromium once, before anything is deleted.
+2. Deletes `.recipes-verify/` at the repo root, left by the last run, and makes it again.
+3. Runs `uiid-recipes create .recipes-verify/my-app` through the real bin, `src/cli.mjs`.
+4. Checks that the app's copy of the recipe is byte for byte `files/`, and that each of the manifest's dependencies is in `package.json` with the manifest's range and installed in `node_modules` as a real directory, not a link into this repo. It prints each installed version.
+5. Runs the app's `lint` script, when the scaffold gave it one. `create` asks for no linter, so today this is skipped.
+6. Runs `next typegen`, which writes the `next-env.d.ts` and route types that `tsc` reads.
+7. Runs `tsc --noEmit`.
+8. Runs `next build`.
+9. Starts the build with `next start` on a free port and checks it in Chromium: every starter nav item is a sidebar link with its href, in order; with the Guides group closed by hand on the home page, its nested page still shows the group open, its item marked current and the crumbs Home, Guides and Getting Started; the toggle hides the sidebar; and after a reload the sidebar is still closed.
+10. Adds one item, Release Notes, to the Guides group in the app's `nav.ts`, and a `page.tsx` for it, editing nothing else.
+11. Runs `next build` again.
+12. Starts the new build and checks that the new page is in the sidebar, marked current, with the crumbs Home, Guides and Release Notes.
+
+Each browser check fails on any page error or console error too. Every command runs from an argument list with no shell, in its own process group, with a timeout: 15 minutes for `create`, 10 for a build, 5 for lint and `tsc`, 2 for `next typegen`, and one for the server's first answer. The server is stopped after each check, also when the check fails, and Ctrl-C stops every process the run started.
+
+The children get this process's environment without what `pnpm run` adds for its scripts: every `npm_*` and `pnpm_*` variable, including the user agent create-next-app reads to choose a package manager, `NODE_PATH`, and this repo's `node_modules/.bin` directories on `PATH`. Telemetry, colors, npm's audit and funding messages and its update check are turned off.
+
+### The verify directory
+
+`.recipes-verify/` is git-ignored, ignored by oxlint and oxfmt, matched by no `pnpm-workspace.yaml` pattern and outside every test and typecheck glob, so nothing in the repo picks the app up and Turbo never sees it. Because it is no workspace member, `create` treats the app as a stranger's: create-next-app installs it with npm, and the recipe's dependencies come from the registry. create-next-app makes no git repository inside an existing one, so the app has no `.git` of its own. Tests in `src/verify-app.test.ts` fail when the directory stops being git-ignored, becomes a workspace member, or leaves the lint and format ignore lists.
+
+The directory is deleted at the start of a run, never at the end, so a failed run can be inspected. Each step's full output is in `.recipes-verify/logs/`, one file per step, named by its number. A failure prints the step's number and name, one sentence saying what happened, the last lines the command printed, and where the app and the logs are; a failed browser check also prints what the page held and what the server printed.
+
+The entry is `src/verify.ts`; the steps are in `src/verify-app.ts`, whose sequencing, commands, environment, port choice, server wait and output are unit-tested in `src/verify-app.test.ts` with stubs, starting no browser, server, npx or package manager; and the Chromium checks are in `src/verify-browser.ts`. The checks' expectations are constants in `src/verify-app.ts`, and a test fails when they disagree with `templates/nav.ts`.
+
 ## What a project owns afterwards
 
 Everything `add` or `create` writes is the project's own: the recipe's files, `nav.ts`, the starter pages, the layout and the stylesheet, and for `create` the whole app create-next-app made, which includes its own `AGENTS.md` and, outside a git repository, an initial git commit of the untouched scaffold, made before the recipe was added. The project edits any of them freely. Nothing keeps them in step with this package: there is no update, repair or remove command, running `add` again on a project that has the files is refused, and `recipes:check` covers only the docs app. A project that wants a newer recipe copies the changes by hand.
