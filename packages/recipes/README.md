@@ -170,7 +170,7 @@ It runs twelve steps and stops at the first that fails:
 1. Launches headless Chromium once, before anything is deleted.
 2. Deletes `.recipes-verify/` at the repo root, left by the last run, and makes it again.
 3. Runs `uiid-recipes create .recipes-verify/my-app` through the real bin, `src/cli.mjs`.
-4. Checks that the app's copy of the recipe is byte for byte `files/`, and that each of the manifest's dependencies is in `package.json` with the manifest's range and installed in `node_modules` as a real directory, not a link into this repo. It prints each installed version.
+4. Checks that the app's copy of the recipe is byte for byte `files/`, and that each of the manifest's dependencies is listed in `package.json` and installed in `node_modules` as a real directory, not a link into this repo, at a version the manifest's range allows. The range saved in `package.json` is not compared, because npm saves `^<installed version>` rather than the range it was given. The version check is a small comparison in `src/verify-app.ts`, not a semver dependency, and reads exactly the range forms a manifest allows: exact, partial, `^` and `~`, each with an optional prerelease. It prints each installed version.
 5. Runs the app's `lint` script, when the scaffold gave it one. `create` asks for no linter, so today this is skipped.
 6. Runs `next typegen`, which writes the `next-env.d.ts` and route types that `tsc` reads.
 7. Runs `tsc --noEmit`.

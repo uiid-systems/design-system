@@ -599,11 +599,106 @@ const hasLintScript = (pkg: unknown) =>
   isRecord(pkg.scripts) &&
   typeof pkg.scripts.lint === "string";
 
+type Version = { nums: number[]; pre: string | undefined };
+
+const parseVersion = (text: string): Version | undefined => {
+  const match = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?$/.exec(
+    text,
+  );
+  if (!match) return undefined;
+  const nums = match
+    .slice(1, 4)
+    .filter((n) => n !== undefined)
+    .map(Number);
+  return { nums, pre: match[4] };
+};
+
+/** Compares two dot-separated prerelease tags; numeric parts numerically. */
+const comparePre = (a: string, b: string) => {
+  const [x, y] = [a.split("."), b.split(".")];
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    if (x[i] === undefined) return -1;
+    if (y[i] === undefined) return 1;
+    const [m, n] = [Number(x[i]), Number(y[i])];
+    const diff =
+      Number.isInteger(m) && Number.isInteger(n)
+        ? m - n
+        : x[i] < y[i]
+          ? -1
+          : x[i] > y[i]
+            ? 1
+            : 0;
+    if (diff !== 0) return diff;
+  }
+  return 0;
+};
+
+/** Compares full versions: three numbers, then a prerelease ranks below none. */
+const compare = (a: Version, b: Version) => {
+  for (let i = 0; i < 3; i++) {
+    const diff = (a.nums[i] ?? 0) - (b.nums[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  if (a.pre === b.pre) return 0;
+  if (a.pre === undefined) return 1;
+  if (b.pre === undefined) return -1;
+  return comparePre(a.pre, b.pre);
+};
+
+/**
+ * Whether `version`, an installed `x.y.z` or `x.y.z-pre`, satisfies `range`,
+ * in the forms the manifest allows and npm reads: exact `1.2.3`, partial
+ * `1.2` (any 1.2.x) or `1` (any 1.x), tilde `~1.2.3`, `~1.2`, `~1`, and caret
+ * `^1.2.3`, `^0.10.0`, `^0.0.3`, `^1.2`, `^0`, each with an optional
+ * prerelease. As in npm, an installed prerelease satisfies only a range
+ * whose own prerelease has the same three numbers. Anything else is false.
+ */
+export function satisfies(version: string, range: string): boolean {
+  const v = parseVersion(version);
+  const op = range[0] === "^" || range[0] === "~" ? range[0] : "";
+  const r = parseVersion(range.slice(op.length));
+  if (!v || v.nums.length !== 3 || !r) return false;
+  const [major, minor = 0, patch = 0] = r.nums;
+  const given = r.nums.length;
+  if (
+    v.pre !== undefined &&
+    !(
+      r.pre !== undefined &&
+      given === 3 &&
+      compare(
+        { ...v, pre: undefined },
+        { nums: [major, minor, patch], pre: undefined },
+      ) === 0
+    )
+  ) {
+    return false;
+  }
+  const lower: Version = { nums: [major, minor, patch], pre: r.pre };
+  if (compare(v, lower) < 0) return false;
+  if (op === "" && given === 3) return compare(v, lower) === 0;
+  // The first version the range excludes.
+  let upper: number[];
+  if (op === "^") {
+    upper =
+      major > 0 || given === 1
+        ? [major + 1, 0, 0]
+        : minor > 0 || given === 2
+          ? [0, minor + 1, 0]
+          : [0, 0, patch + 1];
+  } else {
+    upper = given === 1 ? [major + 1, 0, 0] : [major, minor + 1, 0];
+  }
+  return (
+    compare({ nums: v.nums, pre: undefined }, { nums: upper, pre: undefined }) <
+    0
+  );
+}
+
 /**
  * Checks what `create` made before anything builds it: the recipe's files
- * are byte for byte `files/`, and each of the manifest's dependencies is in
- * `package.json` with the manifest's range and installed as a real directory,
- * not a link into this repository. Returns whether the app has a lint
+ * are byte for byte `files/`, and each of the manifest's dependencies is
+ * listed in `package.json` and installed as a real directory, not a link into
+ * this repository, at a version the manifest's range allows. Returns whether the app has a lint
  * script, and one line per installed dependency.
  */
 export function inspectApp({ recipesRoot, app }: VerifyPaths): {
@@ -630,9 +725,11 @@ export function inspectApp({ recipesRoot, app }: VerifyPaths): {
     isRecord(pkg) && isRecord(pkg.dependencies) ? pkg.dependencies : {};
   for (const [name, range] of readRecipe("app-shell", recipesRoot, "create")
     .deps) {
-    if (declared[name] !== range) {
+    // npm saves `^<installed version>`, not the range it was given, so the
+    // saved range is not compared; the installed version is, below.
+    if (typeof declared[name] !== "string") {
       throw new VerifyFailure(
-        `The app's package.json gives ${q(name)} the range ${JSON.stringify(declared[name])}, not the manifest's ${q(range)}.`,
+        `The app's package.json does not list ${q(name)} in its dependencies.`,
       );
     }
     const dir = join(app, "node_modules", name);
@@ -652,6 +749,11 @@ export function inspectApp({ recipesRoot, app }: VerifyPaths): {
       `${q(name)}'s package.json`,
     );
     const version = isRecord(meta) ? meta.version : undefined;
+    if (typeof version !== "string" || !satisfies(version, range)) {
+      throw new VerifyFailure(
+        `The app has ${q(name)} ${JSON.stringify(version)} installed, which is outside the manifest's range ${q(range)}.`,
+      );
+    }
     installed.push(`${name} ${String(version)}, for ${range}`);
   }
   return { lint: hasLintScript(pkg), installed };

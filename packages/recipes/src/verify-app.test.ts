@@ -42,6 +42,7 @@ import {
   lintStep,
   runStep,
   runVerify,
+  satisfies,
   type Server,
   showCommand,
   STARTER,
@@ -444,26 +445,84 @@ describe("what the browser checks expect", () => {
   });
 });
 
+describe("satisfies", () => {
+  it.each([
+    // caret
+    ["0.10.0", "^0.10.0", true],
+    ["0.10.7", "^0.10.0", true],
+    ["0.11.0", "^0.10.0", false],
+    ["0.9.9", "^0.10.0", false],
+    ["3.1.0", "^3.0.2", true],
+    ["3.0.1", "^3.0.2", false],
+    ["4.0.0", "^3.0.2", false],
+    ["0.0.3", "^0.0.3", true],
+    ["0.0.4", "^0.0.3", false],
+    ["1.9.0", "^1.2", true],
+    ["0.9.0", "^0", true],
+    ["1.0.0", "^0", false],
+    ["0.0.9", "^0.0", true],
+    ["0.1.0", "^0.0", false],
+    // tilde
+    ["1.2.9", "~1.2.3", true],
+    ["1.3.0", "~1.2.3", false],
+    ["1.2.0", "~1.2", true],
+    ["1.9.0", "~1", true],
+    ["2.0.0", "~1", false],
+    // exact and partial
+    ["1.2.3", "1.2.3", true],
+    ["1.2.4", "1.2.3", false],
+    ["1.2.9", "1.2", true],
+    ["1.3.0", "1.2", false],
+    ["1.9.9", "1", true],
+    // prereleases
+    ["2.0.0-rc.2", "^2.0.0-rc.1", true],
+    ["2.0.0-rc.10", "^2.0.0-rc.2", true],
+    ["2.0.0-rc.0", "^2.0.0-rc.1", false],
+    ["2.1.0", "^2.0.0-rc.1", true],
+    ["2.1.0-rc.1", "^2.0.0-rc.1", false],
+    ["0.10.1-beta", "^0.10.0", false],
+    // not versions this compares
+    ["0.10", "^0.10.0", false],
+    ["0.10.0", "workspace:*", false],
+    ["0.10.0", ">=0.10.0", false],
+  ])("%s against %s is %s", (version, range, expected) => {
+    expect(satisfies(version, range)).toBe(expected);
+  });
+});
+
 describe("runVerify", () => {
   const MANIFEST = JSON.parse(
     readFileSync(join(RECIPES_ROOT, "app-shell/recipe.json"), "utf8"),
   );
+
+  /** The versions the real run installed; npm saves `^<version>`, not the manifest's range. */
+  const INSTALLED: Record<string, string> = {
+    "@uiid/design-system": "0.10.0",
+    "@uiid/icons": "0.10.0",
+    jotai: "3.1.0",
+  };
 
   /** What a successful create leaves: the recipe, nav.ts, and each dependency installed. */
   const fakeApp = (app: string, scripts: Record<string, string> = {}) => {
     cpSync(APP_SHELL_FILES, app, { recursive: true });
     mkdirSync(join(app, "app"), { recursive: true });
     writeFileSync(join(app, "nav.ts"), readFileSync(TEMPLATE_NAV));
+    const saved = Object.fromEntries(
+      Object.keys(MANIFEST.dependencies).map((name) => [
+        name,
+        `^${INSTALLED[name]}`,
+      ]),
+    );
     write(app, {
       "package.json": JSON.stringify({
         name: "my-app",
         scripts: { dev: "next dev", ...scripts },
-        dependencies: { next: "16.0.0", ...MANIFEST.dependencies },
+        dependencies: { next: "16.0.0", ...saved },
       }),
     });
     for (const name of Object.keys(MANIFEST.dependencies)) {
       write(join(app, "node_modules", name), {
-        "package.json": JSON.stringify({ name, version: "0.10.0" }),
+        "package.json": JSON.stringify({ name, version: INSTALLED[name] }),
       });
     }
   };
@@ -657,7 +716,7 @@ describe("runVerify", () => {
     );
   });
 
-  it("fails when package.json does not hold the manifest's range", async () => {
+  it("fails when package.json does not list a dependency", async () => {
     const { paths, io, out } = setup({
       afterCreate: (app) => {
         write(app, {
@@ -667,7 +726,21 @@ describe("runVerify", () => {
     });
     expect(await runVerify(paths, io)).toBe(1);
     expect(out).toContain(
-      `recipes:verify: FAILED at step 4/12, inspect: The app's package.json gives "@uiid/design-system" the range undefined, not the manifest's "^0.10.0".`,
+      `recipes:verify: FAILED at step 4/12, inspect: The app's package.json does not list "@uiid/design-system" in its dependencies.`,
+    );
+  });
+
+  it("fails when an installed version is outside the manifest's range", async () => {
+    const { paths, io, out } = setup({
+      afterCreate: (app) => {
+        write(join(app, "node_modules/@uiid/icons"), {
+          "package.json": JSON.stringify({ version: "0.11.0" }),
+        });
+      },
+    });
+    expect(await runVerify(paths, io)).toBe(1);
+    expect(out).toContain(
+      `recipes:verify: FAILED at step 4/12, inspect: The app has "@uiid/icons" "0.11.0" installed, which is outside the manifest's range "^0.10.0".`,
     );
   });
 
