@@ -153,7 +153,9 @@ export function Select<
   // `disabled` goes to Root and to Field, not the trigger. Root owns the
   // hidden input, the field registration and the validation props, and its
   // context is where the trigger and every item read it back from; Field
-  // reads its own root to dim the label and description.
+  // reads its own root to dim the label and description. `w` goes to Field
+  // and the trigger alike: the Field root shrinks to its content, so a
+  // trigger's `w="full"` would otherwise resolve against that.
   return (
     <Field
       {...FieldProps}
@@ -166,6 +168,7 @@ export function Select<
         required: fieldRequired,
         disabled: fieldDisabled,
         size,
+        w,
       })}
     >
       <SelectRoot<Value, Multiple>

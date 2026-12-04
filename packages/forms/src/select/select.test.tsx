@@ -1840,3 +1840,80 @@ describe("Select names its listbox", () => {
     expect(listbox).not.toHaveAttribute("aria-labelledby");
   });
 });
+
+describe("Select width", () => {
+  it('stretches the field root and the trigger with w="full"', () => {
+    const { container } = render(
+      <Select label="Fruit" w="full" items={[{ value: "a", label: "A" }]} />,
+    );
+    expect(container.querySelector("[data-slot='field-root']")).toHaveAttribute(
+      "data-ui-w",
+      "full",
+    );
+    expect(screen.getByRole("combobox")).toHaveAttribute("data-ui-w", "full");
+  });
+
+  it("leaves the field root at its own width without w", () => {
+    const { container } = render(
+      <Select label="Fruit" items={[{ value: "a", label: "A" }]} />,
+    );
+    expect(
+      container.querySelector("[data-slot='field-root']"),
+    ).not.toHaveAttribute("data-ui-w");
+  });
+});
+
+describe("Select item indicator", () => {
+  const items = [
+    { value: "apple", label: "Apple" },
+    { value: "pear", label: "Pear" },
+  ];
+
+  /* Base UI's indicator ships a `✔️` child by default; the check icon
+     replaces it rather than wrapping it. */
+  it("leaves a selected row's text as its label only", async () => {
+    render(<Select aria-label="Fruit" items={items} defaultOpen />);
+
+    const selected = await screen.findByRole("option", { name: "Apple" });
+    expect(selected).toHaveAttribute("data-selected");
+    expect(selected).toHaveTextContent(/^Apple$/);
+  });
+
+  /* An indicator that mounts only on selection would widen the row it lands
+     in, and with it the popup, as rows are checked. */
+  it("keeps the indicator mounted on every row", async () => {
+    render(<Select aria-label="Fruit" items={items} multiple defaultOpen />);
+
+    const options = await screen.findAllByRole("option");
+    for (const option of options) {
+      expect(option).not.toHaveAttribute("data-selected");
+      expect(
+        option.querySelector("[data-slot='select-item-indicator']"),
+      ).toBeInTheDocument();
+    }
+  });
+
+  /* The CSS hides an indicator without `data-selected`, so only the picked
+     row's check shows. */
+  it("marks only the selected row's indicator", async () => {
+    render(
+      <Select
+        aria-label="Fruit"
+        items={items}
+        defaultValue="pear"
+        defaultOpen
+      />,
+    );
+
+    const indicator = async (name: string) =>
+      (await screen.findByRole("option", { name })).querySelector(
+        "[data-slot='select-item-indicator']",
+      );
+
+    expect(await indicator("Pear")).toHaveAttribute("data-selected");
+    expect(await indicator("Apple")).not.toHaveAttribute("data-selected");
+    expect(await indicator("Apple")).toHaveClass(
+      styles["select-item-indicator"],
+    );
+  });
+});
