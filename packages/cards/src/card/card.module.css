@@ -126,13 +126,15 @@
 }
 
 /*
- * An unsized icon in the title takes the card's icon size. Lucide writes its
- * `size` prop to the width attribute, and 24 when it has none, so a 24 (or no
- * width at all) is what an unsized icon looks like. `:where` keeps this at zero
- * specificity, so a class or style still sizes the icon. Dialog, Drawer and
- * Popover titles render through this header too.
+ * A bare icon in the title takes the card's icon size; one inside a Badge or
+ * Kbd is left to that component. Lucide writes its `size` prop to the width
+ * attribute, and 24 when it has none, so a 24 (or no width at all) is what an
+ * unsized icon looks like. That makes `size={24}` look unsized too, so a 24px
+ * icon needs a class or style. `:where` keeps this at zero specificity, so a
+ * class or style still sizes the icon. Dialog, Drawer and Popover titles
+ * render through this header too.
  */
-:where(.card-header > [data-slot="card-title"]) :where(svg:is(:not([width]), [width="24"])) {
+:where(.card-header > [data-slot="card-title"] > svg:is(:not([width]), [width="24"])) {
   width: var(--card-icon-size);
   height: var(--card-icon-size);
   flex-shrink: 0;

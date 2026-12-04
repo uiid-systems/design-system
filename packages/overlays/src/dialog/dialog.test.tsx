@@ -493,6 +493,35 @@ describe("Dialog", () => {
     expect(popup?.className).toContain("size-full");
   });
 
+  /*
+   * Card sizes a bare icon that sits directly in its header's card-title, so
+   * that slot has to survive onto Base UI's Title with the icon as its child.
+   */
+  it("renders a composed title as the card-title in the card header", () => {
+    render(
+      <Dialog
+        open={true}
+        onOpenChange={() => {}}
+        title={
+          <>
+            <svg data-testid="title-icon" />
+            Billing
+          </>
+        }
+      >
+        Dialog content
+      </Dialog>,
+    );
+
+    const title = screen.getByTestId("title-icon").parentElement;
+    expect(title).toHaveAttribute("data-slot", "card-title");
+    expect(title?.parentElement).toHaveAttribute("data-slot", "card-header");
+    expect(screen.getByRole("dialog")).toHaveAttribute(
+      "aria-labelledby",
+      title?.id,
+    );
+  });
+
   // ============================================
   // CLOSE BUTTON
   // ============================================
