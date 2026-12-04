@@ -469,3 +469,134 @@ describe("Checkbox FieldProps", () => {
     expect(row).not.toHaveClass(styles["toggle-bordered"]);
   });
 });
+
+/*
+ * The bordered row's state rules. The test DOM loads no CSS, so each rule's
+ * selector is read off the module source and its relative `:has()` argument is
+ * run as a `:scope` query against the rendered row (happy-dom rejects relative
+ * arms in `matches()`).
+ */
+describe("Checkbox bordered row", () => {
+  const bordered = css.match(/\.toggle-bordered\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+  const OWN_CHECKED = "> :is([data-checked], [data-indeterminate])";
+  const OWN_FOCUS = "> :focus-visible";
+  const OWN_READONLY = "> [data-readonly]";
+  const TEXT_CONTROL =
+    ':is([data-slot="field-label"], [data-slot="field-description"]) :is(a[href], button)';
+
+  const row = (container: HTMLElement) =>
+    container.querySelector("[data-slot='field-row']") as HTMLElement;
+  const has = (element: HTMLElement, relative: string) =>
+    element.querySelector(`:scope ${relative}`) !== null;
+  const escape = (value: string) =>
+    value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  it("scopes the checked and focus rules to the row's own control", () => {
+    expect(bordered).toContain(`&:has(${OWN_CHECKED}) {`);
+    expect(bordered).toContain(`&:has(${OWN_FOCUS}) {`);
+    expect(bordered).not.toMatch(/&:has\(\[data-checked\]\)/);
+    expect(bordered).not.toMatch(/&:has\(:focus-visible\)/);
+  });
+
+  it("matches a checked row and leaves one with a nested checked control neutral", () => {
+    const { container: own } = render(
+      <Checkbox bordered defaultChecked label="Accept terms" />,
+    );
+    expect(has(row(own), OWN_CHECKED)).toBe(true);
+
+    const { container: nested } = render(
+      <Checkbox
+        bordered
+        label="Accept terms"
+        description={<Checkbox defaultChecked aria-label="Nested" />}
+      />,
+    );
+    expect(has(row(nested), OWN_CHECKED)).toBe(false);
+  });
+
+  it("gives an indeterminate row the checked fill", () => {
+    const { container } = render(
+      <Checkbox bordered indeterminate label="Select all" />,
+    );
+    expect(has(row(container), OWN_CHECKED)).toBe(true);
+  });
+
+  it("rings the row for its own control's focus only", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <Checkbox
+        bordered
+        label="Accept terms"
+        description={<Checkbox aria-label="Nested" />}
+      />,
+    );
+    await user.tab();
+    expect(
+      screen.getByRole("checkbox", { name: "Accept terms" }),
+    ).toHaveFocus();
+    expect(has(row(container), OWN_FOCUS)).toBe(true);
+
+    await user.tab();
+    expect(screen.getByRole("checkbox", { name: "Nested" })).toHaveFocus();
+    expect(has(row(container), OWN_FOCUS)).toBe(false);
+  });
+
+  it("drops the hover fill from a read-only row, checked or not", () => {
+    const hover = new RegExp(
+      escape(`&:not(:has(${OWN_READONLY})):hover {`),
+      "g",
+    );
+    /* Once for the resting row, once for the checked one. */
+    expect(bordered.match(hover)).toHaveLength(2);
+    expect(bordered).not.toMatch(/^\s*&:hover \{/m);
+
+    const { container: readOnly } = render(
+      <Checkbox bordered readOnly label="Accept terms" />,
+    );
+    expect(has(row(readOnly), OWN_READONLY)).toBe(true);
+
+    const { container: editable } = render(
+      <Checkbox bordered label="Accept terms" />,
+    );
+    expect(has(row(editable), OWN_READONLY)).toBe(false);
+  });
+
+  it("lifts links and buttons in the label and description above the overlay", () => {
+    const rule = bordered.match(
+      new RegExp(`& ${escape(TEXT_CONTROL)} \\{([^}]*)\\}`),
+    )?.[1];
+    expect(rule).toMatch(/position: relative;/);
+    expect(rule).toMatch(/z-index: 1;/);
+
+    const { container } = render(
+      <Checkbox
+        bordered
+        label="Accept terms"
+        description={<a href="#terms">Read the terms</a>}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Read the terms" });
+    expect(row(container).querySelector(`:scope ${TEXT_CONTROL}`)).toBe(link);
+  });
+
+  it("lets a link in the description take the click without toggling the row", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn((event: React.MouseEvent) => event.preventDefault());
+    render(
+      <Checkbox
+        bordered
+        label="Accept terms"
+        description={
+          <a href="#terms" onClick={onClick}>
+            Read the terms
+          </a>
+        }
+      />,
+    );
+    await user.click(screen.getByRole("link", { name: "Read the terms" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole("checkbox", { name: "Accept terms" }),
+    ).not.toBeChecked();
+  });
+});

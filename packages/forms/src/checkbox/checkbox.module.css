@@ -147,28 +147,42 @@
     z-index: 1;
   }
 
+  /* Links and buttons in the text sit under the overlay too, so a click on
+     one would reach the row's control instead. They are not positioned, so
+     they need `position` before a z-index lifts them above it. */
+  & :is([data-slot="field-label"], [data-slot="field-description"]) :is(a[href], button) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The state rules below read only the row's own control, which is always a
+     direct child of the row: a checked or focused control nested in the
+     label or description is not this row's state. */
+
   /* Rest is the page, hover is `--forms-bg-hover`, checked is `--forms-bg` —
      one step per state, in the same direction in both schemes (light
      #fefefa → #eaeae7 → #ddddd9, dark #0d0d0d → #1a1a1a → #242423). The row
      painted nothing until it was checked, so an unchecked bordered box never
      acknowledged the pointer despite its whole surface being clickable.
 
-     Declared before the checked rule deliberately. `:has()` takes its
-     argument's specificity, so `:has([data-checked])` ties with `:hover` at
-     (0,2,0) and source order decides: a checked row keeps its fill under the
-     pointer rather than stepping back down to the hover shade, which would
-     read as un-selecting. A disabled row is `pointer-events: none`
-     (`composes-disabled-within`), so it never matches this at all. */
-  &:hover {
+     A read-only control cannot be toggled, so its row does not answer the
+     pointer. A disabled row is `pointer-events: none`
+     (`composes-disabled-within`), so it never matches this at all.
+
+     The `:not(:has())` lifts this to (0,3,0), above the checked rule's
+     (0,2,0), so that rule restates the hover for a checked row itself. */
+  &:not(:has(> [data-readonly])):hover {
     background-color: var(--forms-bg-hover);
   }
 
-  &:has(:focus-visible) {
+  &:has(> :focus-visible) {
     outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
     outline-offset: var(--globals-outline-offset);
   }
 
-  &:has([data-checked]) {
+  /* Indeterminate is named beside checked because Base UI sets neither
+     `data-checked` nor `data-unchecked` on a mixed checkbox. */
+  &:has(> :is([data-checked], [data-indeterminate])) {
     background-color: var(--forms-bg);
 
     /* The checked fill is the selection signal, so the pointer deepens it
@@ -181,10 +195,10 @@
        moves toward black on a light fill and toward white on a dark one,
        landing in the visible band (ΔL* ~10.5) in both schemes.
 
-       Nested rather than declared alongside `:hover` above, so it wins on
-       specificity — (0,3,0) against their shared (0,2,0) — instead of relying
-       on source order the way those two do. */
-    &:hover {
+       Nested so it wins on specificity — (0,4,0) against the resting hover's
+       (0,3,0) — and gated on read-only the same way, so a checked read-only
+       row keeps its plain checked fill under the pointer. */
+    &:not(:has(> [data-readonly])):hover {
       background-color: color-mix(in oklab, var(--shade-foreground) 12%, var(--forms-bg));
     }
   }
