@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Button } from "@uiid/buttons";
+import { useState } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { PromptInput } from "./prompt-input";
@@ -481,16 +482,72 @@ describe("PromptInput", () => {
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
-    it("does nothing on blank text, with Send still enabled", async () => {
+    it("disables Send on blank text, keeping it focusable, and does nothing", async () => {
       const user = userEvent.setup();
       const { onSubmit, textarea } = renderPromptInput();
+      expect(button("Send")).toBeDisabledForUser();
+      expectWaiting(button("Send"));
 
       await user.type(textarea, "   ");
-      expect(button("Send")).toBeEnabled();
+      expect(button("Send")).toBeDisabledForUser();
       await user.click(button("Send"));
       fireEvent.keyDown(textarea, { key: "Enter" });
 
       expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("enables Send as text is typed and disables it as the text is cleared, uncontrolled", async () => {
+      const user = userEvent.setup();
+      const { textarea } = renderPromptInput();
+
+      await user.type(textarea, "a");
+      expect(button("Send")).not.toBeDisabledForUser();
+
+      await user.clear(textarea);
+      expect(button("Send")).toBeDisabledForUser();
+    });
+
+    it("disables Send again after an uncontrolled send clears the text", async () => {
+      const user = userEvent.setup();
+      const { textarea } = renderPromptInput();
+
+      await user.type(textarea, "hello");
+      await user.click(button("Send"));
+
+      expect(button("Send")).toBeDisabledForUser();
+    });
+
+    it("enables Send as text is typed and disables it as the text is cleared, controlled", async () => {
+      const user = userEvent.setup();
+      const Controlled = () => {
+        const [value, setValue] = useState("");
+        return (
+          <PromptInput
+            value={value}
+            onValueChange={setValue}
+            onSubmit={() => {}}
+          />
+        );
+      };
+      render(<Controlled />);
+      const textarea = screen.getByRole("textbox");
+      expect(button("Send")).toBeDisabledForUser();
+
+      await user.type(textarea, "a");
+      expect(button("Send")).not.toBeDisabledForUser();
+
+      await user.clear(textarea);
+      expect(button("Send")).toBeDisabledForUser();
+    });
+
+    it("follows a controlled value the caller changes", () => {
+      const { rerender } = render(
+        <PromptInput value="hello" onSubmit={() => {}} />,
+      );
+      expect(button("Send")).not.toBeDisabledForUser();
+
+      rerender(<PromptInput value=" " onSubmit={() => {}} />);
+      expect(button("Send")).toBeDisabledForUser();
     });
 
     it("lets a caller's onKeyDown veto Enter with preventDefault", () => {
@@ -561,6 +618,20 @@ describe("PromptInput", () => {
     });
 
     it.each(["submitted", "streaming"] as const)(
+      "keeps Stop enabled on blank text while %s",
+      async (status) => {
+        const user = userEvent.setup();
+        const onStop = vi.fn();
+        renderPromptInput({ status, onStop });
+
+        expect(button("Stop")).not.toBeDisabledForUser();
+        await user.click(button("Stop"));
+
+        expect(onStop).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it.each(["submitted", "streaming"] as const)(
       "renders a disabled Send while %s without onStop, and pressing it does nothing",
       (status) => {
         const { onSubmit } = renderPromptInput({
@@ -587,8 +658,8 @@ describe("PromptInput", () => {
     render(<Examples.Statuses />);
     expect(screen.getAllByRole("button", { name: "Stop" })).toHaveLength(2);
 
-    render(<Examples.WithoutStop />);
-    const waitingSends = screen
+    const withoutStop = render(<Examples.WithoutStop />);
+    const waitingSends = within(withoutStop.container)
       .getAllByRole("button", { name: "Send" })
       .filter((send) => send.getAttribute("aria-disabled") === "true");
     expect(waitingSends).toHaveLength(2);
