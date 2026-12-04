@@ -63,6 +63,21 @@ export const Basic = (props: ConversationProps) => (
 );
 
 /**
+ * A centred reading column: `maxw` caps the messages and `mx="auto"` centres
+ * them, while the region and its scrollbar still span the full width.
+ */
+export const CappedColumn = (props: ConversationProps) => (
+  <Conversation h={360} {...props}>
+    <ConversationContent maxw={480} mx="auto">
+      {TRANSCRIPT.map((turn, index) => (
+        <MessageTurn key={index} {...turn} />
+      ))}
+    </ConversationContent>
+    <ConversationScrollButton />
+  </Conversation>
+);
+
+/**
  * Replays the transcript a few characters at a time, forever. Scroll up while
  * it runs to see the region let go and the button appear.
  */

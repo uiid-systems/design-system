@@ -25,8 +25,11 @@
 }
 
 /* Fills the viewport so an empty state can center; a short transcript still
-   starts at the top because the column justifies to start. */
+   starts at the top because the column justifies to start. Block-level, since
+   a Stack is `inline-flex` and auto margins do not centre an inline-level box,
+   so `maxw` with `mx="auto"` would sit left. */
 .content {
+  display: flex;
   min-height: 100%;
 }
 
