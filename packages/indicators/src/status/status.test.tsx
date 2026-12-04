@@ -6,6 +6,7 @@ import { Status } from "./status";
 import * as Examples from "./status.examples";
 
 import styles from "./status.module.css";
+import statusCss from "./status.module.css?raw";
 
 const part = (container: HTMLElement, slot: string) =>
   container.querySelector(`[data-slot='${slot}']`);
@@ -119,5 +120,13 @@ describe("Status examples", () => {
   it.each(Object.entries(Examples))("%s renders a status", (_, Example) => {
     const { container } = render(<Example />);
     expect(part(container, "status-dot")).toBeInTheDocument();
+  });
+});
+
+// happy-dom doesn't apply module CSS, so the dot's sizing rule is checked as text.
+describe("Status dot CSS", () => {
+  it("keeps its size beside a label that overflows", () => {
+    const dot = statusCss.match(/\.status-dot\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(dot).toMatch(/flex-shrink:\s*0/);
   });
 });

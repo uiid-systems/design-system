@@ -1,6 +1,7 @@
 import { Group } from "@uiid/layout";
 import { PALETTE_HUES } from "@uiid/tokens";
 
+import { Status } from "../status/status";
 import { Badge } from "./badge";
 import type { BadgeVariants } from "./badge.types";
 
@@ -36,5 +37,13 @@ export const Colors = () => (
 export const Count = () => (
   <Badge color="red" size="small" role="status" aria-label="3 unread messages">
     3
+  </Badge>
+);
+
+/* A dot-only Status leads the label in the same centred row an icon would. */
+export const WithStatus = () => (
+  <Badge>
+    <Status role="img" aria-label="Online" color="green" />
+    Online
   </Badge>
 );

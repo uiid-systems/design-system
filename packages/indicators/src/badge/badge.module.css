@@ -2,7 +2,6 @@
 
 .badge {
   --badge-bg: var(--shade-foreground);
-  --badge-border: var(--globals-border-color);
   --badge-fg: var(--shade-background);
 
   background-color: var(--badge-bg);
@@ -13,7 +12,18 @@
 }
 
 .badge-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--badge-gap);
   line-height: var(--badge-line-height);
+
+  /* Icons size from the badge, so callers pass a bare icon. Height only, so a
+     non-square glyph keeps its proportions. */
+  svg {
+    flex-shrink: 0;
+    height: var(--badge-icon-size);
+    width: auto;
+  }
 }
 
 .size-small {
@@ -32,5 +42,4 @@
 .colored {
   --badge-bg: var(--palette-tint);
   --badge-fg: var(--palette-on-tint);
-  --badge-border: var(--palette-tint-border);
 }
