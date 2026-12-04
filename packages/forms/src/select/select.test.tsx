@@ -1893,9 +1893,14 @@ describe("Select item indicator", () => {
     }
   });
 
-  /* The CSS hides an indicator without `data-selected`, so only the picked
-     row's check shows. */
-  it("marks only the selected row's indicator", async () => {
+  const indicator = async (name: string) =>
+    (await screen.findByRole("option", { name })).querySelector(
+      "[data-slot='select-item-indicator']",
+    ) as Element;
+
+  /* Every row mounts its check, so the CSS alone keeps it off the rows that
+     are not picked. */
+  it("shows only the selected row's check", async () => {
     render(
       <Select
         aria-label="Fruit"
@@ -1905,15 +1910,32 @@ describe("Select item indicator", () => {
       />,
     );
 
-    const indicator = async (name: string) =>
-      (await screen.findByRole("option", { name })).querySelector(
-        "[data-slot='select-item-indicator']",
-      );
+    const selected = await indicator("Pear");
+    const unselected = await indicator("Apple");
 
-    expect(await indicator("Pear")).toHaveAttribute("data-selected");
-    expect(await indicator("Apple")).not.toHaveAttribute("data-selected");
-    expect(await indicator("Apple")).toHaveClass(
-      styles["select-item-indicator"],
-    );
+    expect(selected).toHaveAttribute("data-selected");
+    expect(getComputedStyle(selected).visibility).not.toBe("hidden");
+    expect(unselected).not.toHaveAttribute("data-selected");
+    expect(getComputedStyle(unselected).visibility).toBe("hidden");
+  });
+
+  it("keeps the same indicator mounted as a row is checked and unchecked", async () => {
+    const user = userEvent.setup();
+    render(<Select aria-label="Fruit" items={items} multiple defaultOpen />);
+
+    const before = await indicator("Apple");
+    expect(getComputedStyle(before).visibility).toBe("hidden");
+
+    await user.click(await screen.findByRole("option", { name: "Apple" }));
+    const checked = await indicator("Apple");
+    expect(checked).toBe(before);
+    expect(checked).toHaveAttribute("data-selected");
+    expect(getComputedStyle(checked).visibility).not.toBe("hidden");
+
+    await user.click(await screen.findByRole("option", { name: "Apple" }));
+    const unchecked = await indicator("Apple");
+    expect(unchecked).toBe(before);
+    expect(unchecked).not.toHaveAttribute("data-selected");
+    expect(getComputedStyle(unchecked).visibility).toBe("hidden");
   });
 });
