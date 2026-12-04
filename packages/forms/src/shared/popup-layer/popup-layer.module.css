@@ -20,11 +20,18 @@
      label wrap rather than widen the popup. */
   min-width: min(var(--anchor-width), var(--available-width));
   max-width: var(--available-width);
-  max-height: var(--available-height);
   overflow-wrap: anywhere;
 
   --list-description-color: var(--palette-on-tint);
   --list-icon-color: var(--palette-on-tint);
+}
+
+/* Aligned with its trigger (`data-side="none"`), a Select popup is sized from
+   the viewport by Base UI, which scrolls the selected row onto the trigger.
+   `--available-height` there is only the room on one side of the trigger, so
+   the cap applies only while the popup is anchored beside it. */
+.popup-layer-popup:not([data-side="none"]) {
+  max-height: var(--available-height);
 }
 
 /* The list is the scroll container, so every box between it and the capped

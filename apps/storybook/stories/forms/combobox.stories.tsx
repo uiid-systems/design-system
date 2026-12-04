@@ -90,7 +90,7 @@ export const Uncontrolled: Story = { render: () => <Examples.Uncontrolled /> };
 export const Multiple: Story = { render: () => <Examples.Multiple /> };
 export const Grouped: Story = { render: () => <Examples.Grouped /> };
 
-/* A hundred options in a 320px viewport: the popup stays inside the viewport, its list scrolls, and a long option wraps. */
+/* A hundred options in a 320px viewport: the popup stays inside the viewport, its list scrolls, and a long option wraps. The input fills the viewport edge to edge, wider than the room Base UI's collision padding leaves, so the popup's width has to yield to the available width rather than match the input. */
 export const LongList: Story = {
   globals: { viewport: { value: "mobile1" } },
   render: () => <Combobox label="Option" items={LONG_LIST_ITEMS} defaultOpen />,
