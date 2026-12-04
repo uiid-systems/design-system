@@ -27,7 +27,8 @@ const strictSanitizer = (value: string): string | null =>
 
 /**
  * A wide table or code block scrolls sideways, and Safari leaves a scroll container out of the tab
- * order, so each takes focus itself, as a named region, for keyboard users to reach and scroll it.
+ * order, so each takes focus itself, as a named group (not a region, which would make every block
+ * a landmark), for keyboard users to reach and scroll it.
  * Tables take Markdown's own styles and scroller: Prose leaves them alone, since it also renders
  * HTML whose tables may be layout. A `codeBlock` override replaces the whole `<pre>`, so this one
  * never reaches it.
@@ -36,7 +37,7 @@ const BLOCK_OVERRIDES = {
   pre: {
     props: {
       tabIndex: 0,
-      role: "region",
+      role: "group",
       "aria-label": "Code block",
       className: styles["pre"],
     },

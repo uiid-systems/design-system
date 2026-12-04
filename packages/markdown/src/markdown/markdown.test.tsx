@@ -327,9 +327,10 @@ describe("Markdown", () => {
 
     const both = `${table}\n\n\`\`\`ts\nconst a = 1;\n\`\`\``;
 
-    /** The table's scroller and the code block: focusable, named regions. */
-    const expectFocusableRegions = () => {
-      const scroller = screen.getByRole("region", { name: "Table" });
+    /** The table's scroller and the code block: focusable, named groups, not landmarks. */
+    const expectFocusableGroups = () => {
+      expect(screen.queryByRole("region")).toBeNull();
+      const scroller = screen.getByRole("group", { name: "Table" });
       expect(scroller).toHaveAttribute("tabindex", "0");
       expect(scroller).toHaveClass(styles["scroller"]!);
       const table = scroller.firstElementChild!;
@@ -337,7 +338,7 @@ describe("Markdown", () => {
       expect(table).toHaveClass(styles["table"]!);
       expect(table).not.toHaveAttribute("tabindex");
 
-      const pre = screen.getByRole("region", { name: "Code block" });
+      const pre = screen.getByRole("group", { name: "Code block" });
       expect(pre.tagName).toBe("PRE");
       expect(pre).toHaveAttribute("tabindex", "0");
       expect(pre).toHaveClass(styles["pre"]!);
@@ -346,13 +347,13 @@ describe("Markdown", () => {
     it("wraps a table in a focusable scroller and makes a code block focusable", () => {
       render(<Markdown>{both}</Markdown>);
 
-      expectFocusableRegions();
+      expectFocusableGroups();
     });
 
     it("does the same with reveal on", () => {
       render(<Markdown reveal>{both}</Markdown>);
 
-      expectFocusableRegions();
+      expectFocusableGroups();
     });
 
     it("keeps a column's alignment from the divider row", () => {
@@ -379,7 +380,7 @@ describe("Markdown", () => {
       const el = container.querySelector("table")!;
       expect(el).not.toHaveClass(styles["table"]!);
       expect(el.parentElement).not.toHaveClass(styles["scroller"]!);
-      expect(screen.queryByRole("region")).toBeNull();
+      expect(screen.queryByRole("group")).toBeNull();
     });
 
     it("keeps the link and image overrides alongside them", () => {
@@ -389,7 +390,7 @@ describe("Markdown", () => {
         </Markdown>,
       );
 
-      expect(screen.getByRole("region", { name: "Table" })).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "Table" })).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "the docs" })).toHaveAttribute(
         "data-override",
         "a",
@@ -602,7 +603,7 @@ describe("Markdown", () => {
 
       const plain = markup();
       expect(plain).toContain(
-        `<pre tabindex="0" role="region" aria-label="Code block" class="${styles["pre"]}"><code class="language-ts lang-ts">const a = 1;</code></pre>`,
+        `<pre tabindex="0" role="group" aria-label="Code block" class="${styles["pre"]}"><code class="language-ts lang-ts">const a = 1;</code></pre>`,
       );
       expect(markup(overrides)).toBe(plain);
     });

@@ -7,11 +7,15 @@
   inline-size: fit-content;
   max-inline-size: 100%;
   overflow-x: auto;
+}
 
-  /*
-   * This layer comes after Prose's, so these replace its rhythm for a `div` child (2em above and
-   * below): a table sits in the text like a paragraph, 1.25em below the block before it.
-   */
+/*
+ * This layer comes after Prose's, so these replace its rhythm for a top-level `div` (2em above and
+ * below): a table sits in the text like a paragraph, 1.25em below the block before it. Not in a
+ * list item or a quote, where it keeps Prose's tighter spacing. Matched by context rather than by
+ * the root's `data-slot`, which a wrapper such as `MessageResponse` replaces.
+ */
+.scroller:not(:is(li, blockquote) > *) {
   margin-block-end: 0;
 
   &:not(:first-child) {
@@ -38,6 +42,13 @@
 .table {
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
+
+  /*
+   * An ancestor may break long words anywhere (a chat `MessageContent` does), which would let every
+   * cell shrink to a character's width, so a wide table would squeeze and split its numbers rather
+   * than scroll. Cells keep their real minimum width here.
+   */
+  overflow-wrap: normal;
 
   /*
    * A rule under each row and nothing else: no outer box, no vertical lines. A column's own

@@ -98,11 +98,11 @@ Overrides work with `streaming` and `reveal`: words inside a link fade in as the
 
 ## Tables
 
-A pipe table gets a rule under each row, cell padding, a heavier header row and tabular numerals, with no outer box, vertical lines or striping. A column's alignment from the divider row (`:---:`, `---:`) is kept. Each table sits in a `<div>` sized to it, and a table wider than its container scrolls sideways inside that wrapper rather than widening the page. The `<table>` itself keeps its table display, so its semantics hold in every browser. Inside a flex row, the item holding `Markdown` needs `min-width: 0` for the scroll to start, as `Message` already sets.
+A pipe table gets a rule under each row, cell padding, a heavier header row and tabular numerals, with no outer box, vertical lines or striping. A column's alignment from the divider row (`:---:`, `---:`) is kept. Each table sits in a `<div>` sized to it, and a table wider than its container scrolls sideways inside that wrapper rather than widening the page. The `<table>` itself keeps its table display, so its semantics hold in every browser. Cells never break a word, even inside a container that breaks long words anywhere, such as `MessageContent`, so a wide table scrolls rather than splitting its numbers. Inside a flex row, the item holding `Markdown` needs `min-width: 0` for the scroll to start, as `Message` already sets.
 
 These styles belong to `Markdown`, not `Prose`: a `<table>` you render inside `Prose` yourself is left alone, since HTML tables are sometimes layout.
 
-The table's wrapper and each plain code block are focusable regions, named "Table" and "Code block", because Safari leaves a scroll container out of the tab order, so a keyboard user could not otherwise reach one that scrolls. Both show the focus ring. Every table and code block is a tab stop, including ones that fit and do not scroll. A `codeBlock` override replaces the `<pre>`, so it decides its own focus.
+The table's wrapper and each plain code block are focusable groups, named "Table" and "Code block" (groups rather than regions, so a long transcript does not fill the landmark list), because Safari leaves a scroll container out of the tab order, so a keyboard user could not otherwise reach one that scrolls. Both show the focus ring. Every table and code block is a tab stop, including ones that fit and do not scroll. A `codeBlock` override replaces the `<pre>`, so it decides its own focus.
 
 ## Code blocks
 

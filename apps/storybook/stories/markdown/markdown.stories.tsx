@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Message, MessageContent } from "@uiid/ai";
 import { Markdown, Stack } from "@uiid/design-system";
-import { expect } from "storybook/test";
+import { expect, userEvent } from "storybook/test";
 
 import * as Examples from "../../../../packages/markdown/src/markdown/markdown.examples";
 
@@ -43,6 +44,50 @@ export const StreamingReveal: Story = {
 
 const TABLES_WIDTH = 360;
 
+/** Whether an element's text lays out on one line. */
+const isOneLine = (el: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  return (
+    new Set([...range.getClientRects()].map((rect) => rect.top)).size === 1
+  );
+};
+
+/**
+ * The two table scrollers of `Examples.Tables` inside `column`: the wide one really scrolls
+ * sideways, nothing spills out of the column, and the narrow one fits and hugs its table.
+ */
+const expectTablesScroll = async (column: HTMLElement) => {
+  const scrollers = [
+    ...column.querySelectorAll<HTMLElement>(
+      '[role="group"][aria-label="Table"]',
+    ),
+  ];
+  await expect(scrollers).toHaveLength(2);
+  const [narrow, wide] = scrollers as [HTMLElement, HTMLElement];
+
+  // The wide table overflows its scroller, which scrolls it; nothing spills past the column.
+  await expect(wide.scrollWidth).toBeGreaterThan(wide.clientWidth);
+  wide.scrollLeft = 100;
+  await expect(wide.scrollLeft).toBeGreaterThan(0);
+  wide.scrollLeft = 0;
+  await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
+
+  // Its cells keep their real width: a long number stays on one line rather than breaking.
+  const total = [...wide.querySelectorAll("td")].find(
+    (td) => td.textContent === "1,798,810",
+  )!;
+  await expect(isOneLine(total)).toBe(true);
+
+  // The narrow table fits, and its scroller hugs it rather than filling the column.
+  await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);
+  await expect(narrow.getBoundingClientRect().width).toBeLessThan(
+    column.clientWidth,
+  );
+
+  return { narrow, wide };
+};
+
 /** A narrow table and a wide one in a 360px column: the wide one scrolls inside its scroller. */
 export const Tables: Story = {
   render: () => (
@@ -52,26 +97,14 @@ export const Tables: Story = {
   ),
   play: async ({ canvasElement }) => {
     const column = canvasElement.firstElementChild as HTMLElement;
-    const scrollers = [
-      ...canvasElement.querySelectorAll<HTMLElement>(
-        '[role="region"][aria-label="Table"]',
-      ),
-    ];
-    await expect(scrollers).toHaveLength(2);
-    const [narrow, wide] = scrollers as [HTMLElement, HTMLElement];
+    const { narrow, wide } = await expectTablesScroll(column);
 
-    // The wide table scrolls inside its scroller; the column keeps its width.
-    await expect(column.getBoundingClientRect().width).toBe(TABLES_WIDTH);
-    await expect(wide.scrollWidth).toBeGreaterThan(wide.clientWidth);
-    await expect(wide.getBoundingClientRect().width).toBeLessThanOrEqual(
-      TABLES_WIDTH,
-    );
-
-    // The narrow table fits, and its scroller hugs it rather than filling the column.
-    await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);
-    await expect(narrow.getBoundingClientRect().width).toBeLessThan(
-      TABLES_WIDTH,
-    );
+    // A keyboard reaches the wide scroller, and it shows the focus ring.
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(wide).toHaveFocus();
+    await expect(getComputedStyle(wide).outlineStyle).not.toBe("none");
+    wide.blur();
 
     // The table stays a table, so its semantics survive.
     const table = narrow.querySelector("table")!;
@@ -89,6 +122,25 @@ export const Tables: Story = {
     await expect(getComputedStyle(table.querySelector("th")!).fontWeight).toBe(
       "600",
     );
+  },
+};
+
+/**
+ * The same tables in an assistant turn at 360px. `MessageContent` breaks long words anywhere,
+ * which must not reach the table's cells, or the wide table would squeeze instead of scrolling.
+ */
+export const TablesInMessage: Story = {
+  render: () => (
+    <Stack w={TABLES_WIDTH}>
+      <Message from="assistant">
+        <MessageContent>
+          <Examples.Tables />
+        </MessageContent>
+      </Message>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectTablesScroll(canvasElement.firstElementChild as HTMLElement);
   },
 };
 
