@@ -66,6 +66,14 @@ function specifiers(file: string, text: string): string[] {
   return moduleSpecifiers(text).map((found) => found.specifier);
 }
 
+// `pnpm recipes:verify` runs from a checkout with the root's Playwright, so
+// its files' `playwright` import is the one excused. The rest of
+// @uiid/recipes, its CLI included, is checked like any package: it declares
+// no dependency, so it may import nothing outside Node.
+const isExcused = (file: string, name: string) =>
+  name === "playwright" &&
+  /[\\/]recipes[\\/]src[\\/]verify[\w-]*\.ts$/.test(file);
+
 const packages = readdirSync(PACKAGES_DIR)
   .filter((name) => {
     try {
@@ -87,7 +95,9 @@ const packages = readdirSync(PACKAGES_DIR)
       if (COMPOSES_FROM_GLOBAL.test(text)) composesFromGlobal = true;
       for (const specifier of specifiers(file, text)) {
         const name = packageName(specifier);
-        if (name && name !== pkg.name) imported.add(name);
+        if (name && name !== pkg.name && !isExcused(file, name)) {
+          imported.add(name);
+        }
       }
     }
 

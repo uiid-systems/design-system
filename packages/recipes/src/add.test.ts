@@ -168,6 +168,13 @@ const caseInsensitive = () => {
 const workspaceRefusal = (names: string) =>
   `The recipe's manifest has no published range yet for ${names}, only a workspace: range that resolves inside the UIID repository alone, so add cannot install ${names.includes(" and ") ? "them" : "it"} here: run add in an app inside the UIID repository's workspace until the recipe has a published range.`;
 
+/** The install arguments for the real app shell manifest. */
+const PUBLISHED_ARGS = [
+  "@uiid/design-system@^0.10.0",
+  "@uiid/icons@^0.10.0",
+  "jotai@^3.0.2",
+];
+
 /** The snapshot of an app after `add`: `before`, plus the recipe in FILES and the starter nav.ts. */
 const withRecipe = (before: Record<string, string>) =>
   withFiles(before, { ...FILES, "nav.ts": NAV_TEMPLATE });
@@ -1211,9 +1218,8 @@ describe("the layout wiring", () => {
 });
 
 describe("the app shell recipe", () => {
-  // A fake repository whose workspace holds apps/*, so the real manifest's
-  // workspace: ranges pass through. Reads this package's recipe; writes only
-  // into the temp directory.
+  // A fake repository whose workspace holds apps/*. Reads this package's
+  // recipe; writes only into the temp directory.
   const inWorkspace = () => {
     const repo = tempDir();
     write(repo, {
@@ -1226,7 +1232,7 @@ describe("the app shell recipe", () => {
     return { repo, app: join(repo, "apps/web") };
   };
 
-  it("copies byte for byte into a workspace app, passing workspace: ranges through", () => {
+  it("copies byte for byte into a workspace app, passing its published ranges through", () => {
     const { repo, app } = inWorkspace();
     const { code, calls } = cli(["add", "app-shell"], {
       cwd: app,
@@ -1246,32 +1252,74 @@ describe("the app shell recipe", () => {
     expect(calls).toEqual([
       {
         command: "pnpm",
-        args: [
-          "add",
-          "@uiid/design-system@workspace:*",
-          "@uiid/icons@workspace:*",
-          "jotai@^3.0.2",
-        ],
+        args: ["add", ...PUBLISHED_ARGS],
         cwd: app,
       },
     ]);
   });
 
-  it("is refused outside the workspace, until its manifest has published ranges", () => {
+  it("installs into an app outside the workspace with the app's own package manager", () => {
     const { repo } = inWorkspace();
     const app = makeApp();
-    expect(refuse(app, { recipesRoot: RECIPES_ROOT, repoRoot: repo })).toBe(
-      workspaceRefusal(`"@uiid/design-system" and "@uiid/icons"`),
-    );
+    const { code, calls } = cli(["add", "app-shell"], {
+      cwd: app,
+      recipesRoot: RECIPES_ROOT,
+      repoRoot: repo,
+    });
+    expect(code).toBe(0);
+    expect(calls).toEqual([
+      { command: "pnpm", args: ["add", ...PUBLISHED_ARGS], cwd: app },
+    ]);
   });
 
-  it("is refused in a directory of the repository that is not a workspace member", () => {
+  it("installs into a directory of the repository that is not a workspace member, from its own lockfile", () => {
     const { repo } = inWorkspace();
     const app = join(repo, "scratch/web");
-    write(app, APP);
-    expect(refuse(app, { recipesRoot: RECIPES_ROOT, repoRoot: repo })).toBe(
-      workspaceRefusal(`"@uiid/design-system" and "@uiid/icons"`),
-    );
+    const files: Record<string, string> = { ...APP };
+    delete files["pnpm-lock.yaml"];
+    write(app, { ...files, "package-lock.json": "{}\n" });
+    const { code, calls } = cli(["add", "app-shell"], {
+      cwd: app,
+      recipesRoot: RECIPES_ROOT,
+      repoRoot: repo,
+    });
+    expect(code).toBe(0);
+    expect(calls).toEqual([
+      { command: "npm", args: ["install", ...PUBLISHED_ARGS], cwd: app },
+    ]);
+  });
+});
+
+describe("the app shell manifest", () => {
+  const manifest = JSON.parse(
+    readFileSync(join(RECIPES_ROOT, "app-shell/recipe.json"), "utf8"),
+  );
+  const uiid = Object.entries<string>(manifest.dependencies).filter(([name]) =>
+    name.startsWith("@uiid/"),
+  );
+
+  // Requirement 8: a fresh app depends on the published packages, as a
+  // stranger's would, from the first release the shell works on. All
+  // @uiid/* packages share one version, so they share one range.
+  it("gives every @uiid/* package one published caret range, never workspace:", () => {
+    expect(uiid.map(([name]) => name)).toEqual([
+      "@uiid/design-system",
+      "@uiid/icons",
+    ]);
+    const ranges = new Set(uiid.map(([, range]) => range));
+    expect(ranges.size).toBe(1);
+    expect([...ranges][0]).toMatch(/^\^\d+\.\d+\.\d+$/);
+  });
+
+  it("names a release no later than this repository's version", () => {
+    const repo = JSON.parse(
+      readFileSync(join(REPO_ROOT, "package.json"), "utf8"),
+    ).version as string;
+    const floor = uiid[0][1].slice(1);
+    const parts = (v: string) => v.split(".").map(Number);
+    const [a, b] = [parts(floor), parts(repo)];
+    const cmp = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+    expect(cmp).toBeLessThanOrEqual(0);
   });
 });
 

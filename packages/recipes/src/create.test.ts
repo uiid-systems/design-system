@@ -108,6 +108,13 @@ const scaffoldArgs = (name: string, ...extra: string[]) => [
   ...extra,
 ];
 
+/** The install arguments for the real app shell manifest. */
+const PUBLISHED_ARGS = [
+  "@uiid/design-system@^0.10.0",
+  "@uiid/icons@^0.10.0",
+  "jotai@^3.0.2",
+];
+
 type Call = { command: string; args: string[]; cwd: string };
 
 const cli = (
@@ -527,15 +534,14 @@ describe("create refuses before running anything", () => {
     },
   );
 
-  it("the app shell outside this repository's workspace, until its manifest has published ranges", () => {
+  it("a workspace: range outside this repository's workspace", () => {
     const parent = tempDir();
-    expect(
-      refuse(parent, ["create", "web"], {
-        recipesRoot: RECIPES_ROOT,
-        repoRoot: REPO_ROOT,
-      }),
-    ).toBe(
-      `The recipe's manifest has no published range yet for "@uiid/design-system" and "@uiid/icons", only a workspace: range that resolves inside the UIID repository alone, so create cannot install them in ${q(join(parent, "web"))}: name a directory inside the UIID repository's workspace until the recipe has a published range.`,
+    const recipes = makeRecipes({
+      ...MANIFEST,
+      dependencies: { "@uiid/design-system": "workspace:*", jotai: "^3.0.2" },
+    });
+    expect(refuse(parent, ["create", "web"], { recipesRoot: recipes })).toBe(
+      `The recipe's manifest has no published range yet for "@uiid/design-system", only a workspace: range that resolves inside the UIID repository alone, so create cannot install it in ${q(join(parent, "web"))}: name a directory inside the UIID repository's workspace until the recipe has a published range.`,
     );
   });
 
@@ -947,9 +953,8 @@ describe("create fails after the scaffold, leaving the directory in place", () =
 });
 
 describe("create with the app shell recipe", () => {
-  // A fake repository whose workspace holds apps/*, so the real manifest's
-  // workspace: ranges pass through. Reads this package's recipe; writes only
-  // into the temp directory.
+  // A fake repository whose workspace holds apps/*. Reads this package's
+  // recipe; writes only into the temp directory.
   const inWorkspace = () => {
     const repo = tempDir();
     write(repo, {
@@ -984,12 +989,7 @@ describe("create with the app shell recipe", () => {
       },
       {
         command: "pnpm",
-        args: [
-          "add",
-          "@uiid/design-system@workspace:*",
-          "@uiid/icons@workspace:*",
-          "jotai@^3.0.2",
-        ],
+        args: ["add", ...PUBLISHED_ARGS],
         cwd: root,
       },
     ]);
@@ -1031,16 +1031,41 @@ describe("create with the app shell recipe", () => {
     );
   });
 
-  it("is refused in a directory of the repository that is not a workspace member", () => {
+  // Where recipes:verify puts its app: inside the repository, outside the
+  // workspace. It is scaffolded and installed with npm, from the registry.
+  it("makes an app in a directory of the repository that is not a workspace member with npm", () => {
     const repo = inWorkspace();
-    expect(
-      refuse(repo, ["create", "web"], {
-        recipesRoot: RECIPES_ROOT,
-        repoRoot: repo,
-      }),
-    ).toMatch(
-      /^The recipe's manifest has no published range yet for "@uiid\/design-system" and "@uiid\/icons", .* so create cannot install them in /,
-    );
+    mkdirSync(join(repo, ".verify"));
+    const root = join(repo, ".verify/web");
+    const { code, err, calls } = cli(["create", ".verify/web"], {
+      cwd: repo,
+      recipesRoot: RECIPES_ROOT,
+      repoRoot: repo,
+    });
+    expect(err).toBe("");
+    expect(code).toBe(0);
+    expect(calls).toEqual([
+      { command: "npx", args: scaffoldArgs("web"), cwd: join(repo, ".verify") },
+      { command: "npm", args: ["install", ...PUBLISHED_ARGS], cwd: root },
+    ]);
+  });
+
+  it("makes an app outside any repository with npm", () => {
+    const parent = tempDir();
+    const { code, calls } = cli(["create", "web"], {
+      cwd: parent,
+      recipesRoot: RECIPES_ROOT,
+      repoRoot: REPO_ROOT,
+    });
+    expect(code).toBe(0);
+    expect(calls).toEqual([
+      { command: "npx", args: scaffoldArgs("web"), cwd: parent },
+      {
+        command: "npm",
+        args: ["install", ...PUBLISHED_ARGS],
+        cwd: join(parent, "web"),
+      },
+    ]);
   });
 });
 

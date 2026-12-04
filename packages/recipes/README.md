@@ -45,9 +45,9 @@ node packages/recipes/src/cli.mjs add app-shell --cwd ../my-app
 node packages/recipes/src/cli.mjs create ../my-app
 ```
 
-Today both examples are refused: the app-shell recipe is refused for any app outside this repo's workspace until its manifest has a published range for the `@uiid/*` packages (see [The manifest](#the-manifest)). Inside the workspace, such as an app under `apps/`, both run.
+The app shell installs the published `@uiid/*` packages from the npm registry (see [The manifest](#the-manifest)), so both run for an app anywhere, in this repo or outside it.
 
-Both commands run a package manager, which runs the project's own install scripts and config, so run either command only in a project you trust.
+Both commands run a package manager, which runs the project's own install scripts and config, so run either command only in a project you trust. Both also install from the npm registry you have configured, by default the public one, the scaffold through `create-next-app@16`, which takes the newest 16.x, so trust rests on what is published there as well.
 
 | Flag          | Meaning                                                                                                    |
 | ------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -101,7 +101,7 @@ The app must look like a new Next.js App Router app with TypeScript and the `@/*
 
 The `--cwd` directory is resolved to its real path first, so the app may be reached through a link; below that, nothing is.
 
-The lockfile is looked for at the app's root: `pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, `bun.lock` or `bun.lockb` (the two bun files count as one manager). An app that is a member of this repo's workspace, by `pnpm-workspace.yaml`, uses the workspace root's lockfile instead, since a member has none of its own. Only a member gets `workspace:` ranges, passed through as written; no range is ever rewritten.
+The lockfile is looked for at the app's root: `pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, `bun.lock` or `bun.lockb` (the two bun files count as one manager). An app that is a member of this repo's workspace, by `pnpm-workspace.yaml`, uses the workspace root's lockfile instead, since a member has none of its own. A directory inside this repo that is not a member, such as the one `pnpm recipes:verify` uses, is treated like any app outside it. Only a member may get a `workspace:` range, passed through as written; no range is ever rewritten.
 
 ### What it refuses in a recipe
 
@@ -113,7 +113,7 @@ The two range shapes are a plain semver version or range with no protocol, which
 
 `uiid-recipes create <dir>` makes a new Next.js app in `<dir>` and puts the app shell in it, so one command turns an empty directory into an app that runs on the shell. It always applies the one recipe, `app-shell`, and takes no recipe argument.
 
-`create` cannot complete for a directory outside this repo's workspace until the app-shell manifest has a published range for the `@uiid/*` packages: it is refused before anything runs, as `add` is. A new directory under `apps/` is a workspace member and runs.
+`pnpm recipes:verify` runs `create` for real and checks the app it makes; see [Verify the install end to end](#verify-the-install-end-to-end).
 
 ### What it does
 
@@ -160,6 +160,37 @@ Each of these leaves the directory in place, as above.
 | `app/layout.tsx`, `app/globals.css` or `app/page.tsx` is missing, not a regular file, or a symlink                                                            |
 | A write fails, including a file that appeared, or stopped being a regular file, after the checks                                                              |
 | The install exits non-zero or cannot start                                                                                                                    |
+
+## Verify the install end to end
+
+`pnpm recipes:verify`, run from the repo root, proves that `create` turns an empty directory into a working app. The unit tests stub the scaffold and the registry; this does neither. It runs the real create-next-app and installs from the npm registry, so it needs network access and takes minutes, and it is not part of `pnpm test:run`. It needs what `create` needs, plus the Chromium that Playwright, a root devDependency, downloads.
+
+It runs twelve steps and stops at the first that fails:
+
+1. Launches headless Chromium once, before anything is deleted.
+2. Deletes `.recipes-verify/` at the repo root, left by the last run, and makes it again.
+3. Runs `uiid-recipes create .recipes-verify/my-app` through the real bin, `src/cli.mjs`.
+4. Checks that the app's copy of the recipe is byte for byte `files/`, and that each of the manifest's dependencies is listed in `package.json` and installed in `node_modules` as a real directory, not a link into this repo, at a version the manifest's range allows. The range saved in `package.json` is not compared, because npm saves `^<installed version>` rather than the range it was given. The version check is a small comparison in `src/verify-app.ts`, not a semver dependency, and reads exactly the range forms a manifest allows: exact, partial, `^` and `~`, each with an optional prerelease. It prints each installed version.
+5. Runs the app's `lint` script, when the scaffold gave it one. `create` asks for no linter, so today this is skipped.
+6. Runs `next typegen`, which writes the `next-env.d.ts` and route types that `tsc` reads.
+7. Runs `tsc --noEmit`.
+8. Runs `next build`.
+9. Starts the build with `next start` on a free port and checks it in Chromium: the starter's three items, Home, Getting Started and Next Steps, are the sidebar's links with their hrefs, in order, and Guides is its one group, checked by its label; clicking Getting Started on the home page navigates without a reload and shows the group open, the item marked current and the crumbs Home, Guides and Getting Started; with the group closed by hand on the home page and saved closed, loading Getting Started shows the same; the toggle hides the sidebar; after a reload the sidebar is still closed; and the toggle opens it again.
+10. Adds one item, Release Notes, to the Guides group in the app's `nav.ts`, and a `page.tsx` for it, editing nothing else.
+11. Runs `next build` again.
+12. Starts the new build and checks that the new page is in the sidebar, marked current, with the crumbs Home, Guides and Release Notes.
+
+Each browser check fails on any page error or console error too, and a check that fails for another reason prints the errors the browser reported before it. Every command runs from an argument list with no shell, in its own process group, with a timeout: 15 minutes for `create`, 10 for a build, 5 for lint and `tsc`, 2 for `next typegen`, and one for the server's first answer. The server counts as ready only when it answers and its process is still running. It is stopped after each check, also when the check fails, and Ctrl-C, a kill or a closed terminal stops every process the run started.
+
+The children get this process's environment without the variables that identify the `pnpm run` script (`npm_config_user_agent`, which create-next-app reads to choose a package manager, `npm_lifecycle_*`, `npm_package_*`, `npm_execpath`, `npm_node_execpath`, `npm_command`, `PNPM_SCRIPT_SRC_DIR` and `INIT_CWD`), without `NODE_PATH` and `FORCE_COLOR`, and without any `PATH` entry inside this repo, such as its `node_modules/.bin` directories. Every other variable is kept, including any other `npm_config_*` setting a person or CI set, such as a registry mirror, a CA file, a proxy or `ignore_scripts`. That also keeps the config pnpm itself exports as `npm_config_*`, which npm may warn about as unknown, and any registry token such as `NPM_TOKEN`, which the install scripts of the scaffold's dependencies can read. Telemetry, colors, npm's audit and funding messages and its update check are turned off.
+
+### The verify directory
+
+`.recipes-verify/` is git-ignored, ignored by oxlint and oxfmt, matched by no `pnpm-workspace.yaml` pattern and outside every test and typecheck glob, so nothing in the repo picks the app up and Turbo never sees it. Because it is no workspace member, `create` treats the app as a stranger's: create-next-app installs it with npm, and the recipe's dependencies come from the registry. create-next-app makes no git repository inside an existing one, so the app has no `.git` of its own. Tests in `src/verify-app.test.ts` fail when the directory stops being git-ignored, becomes a workspace member, or leaves the lint and format ignore lists.
+
+The directory is deleted at the start of a run, never at the end, so a failed run can be inspected. Each step's full output is in `.recipes-verify/logs/`, one file per step, named by its number. A failure prints the step's number and name, one sentence saying what happened, the last lines the command printed, and where the app and the logs are; a failed browser check also prints what the page held and what the server printed.
+
+The entry is `src/verify.ts`; the steps are in `src/verify-app.ts`, whose sequencing, commands, environment, port choice, server wait and output are unit-tested in `src/verify-app.test.ts` with stubs, starting no browser, server, npx or package manager; and the Chromium checks are in `src/verify-browser.ts`. The checks' expectations are constants in `src/verify-app.ts`, and a test fails when they disagree with `templates/nav.ts`.
 
 ## What a project owns afterwards
 
@@ -211,8 +242,8 @@ The starter layout loads Geist through `next/font/google`, as a new Next.js app 
   "name": "app-shell",
   "description": "A Next.js app shell with a sidebar, a header with breadcrumbs, and a main area, all driven by one nav config.",
   "dependencies": {
-    "@uiid/design-system": "workspace:*",
-    "@uiid/icons": "workspace:*",
+    "@uiid/design-system": "^0.10.0",
+    "@uiid/icons": "^0.10.0",
     "jotai": "^3.0.2"
   },
   "templates": {
@@ -227,4 +258,6 @@ The starter layout loads Geist through `next/font/google`, as a new Next.js app 
 }
 ```
 
-The ranges are the ones the docs app uses. `workspace:*` is the range for use inside this repo only: it resolves to the local workspace package, and nothing rewrites it, because `recipe.json` is not a `package.json`. Copied as is into a project outside this repo, it would not install, so `add` refuses the app shell for any app outside this repo's workspace until the manifest has a published range. The `@uiid/*` range for a project outside this repo is not chosen yet.
+A project gets the published `@uiid/*` packages from the npm registry, as a stranger's would, even inside this repo: the docs app uses `workspace:*`, but the manifest never does. The range names the first release the shell works on, `^0.10.0`, and both `@uiid/*` packages share it because they share one version. Before 1.0.0 a caret range stays within its minor, so `^0.10.0` takes any 0.10.x and not 0.11.0. A recipe change that needs an unreleased library change waits for that release. `pnpm recipes:verify` installs fresh, so npm gives its app the newest release inside the range, not the floor: it fails when no published release has what the recipe needs, but it cannot tell when the floor is too low. Before 1.0.0 new features ship as patches, so when the recipe starts using an API from a later release, such as 0.10.3, raise the floor to `^0.10.3` by hand; an app already on an older 0.10.x would otherwise keep it and break. A test in `src/add.test.ts` fails when the two ranges differ, when either is not a caret range, or when either names a release later than this repo's version.
+
+`add` and `create` still refuse a `workspace:` range for an app outside this repo's workspace, since it would not install there; no recipe uses one today.
