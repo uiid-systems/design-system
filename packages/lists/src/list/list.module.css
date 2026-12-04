@@ -52,8 +52,18 @@
   padding-inline-start: 0.5rem;
 }
 
+/*
+ * Icons are sized here rather than through their `size`: CSS outranks the
+ * `width`/`height` attributes an icon sets on its `<svg>`, so the box is the
+ * glyph and the offset below centres the glyph itself. Neither icon shrinks
+ * beside a long label. A group icon reads the same colour name as an item icon,
+ * so a themed popup recolours both.
+ */
 .list-group-icon {
+  flex-shrink: 0;
   width: var(--list-icon-size);
+  height: var(--list-icon-size);
+  color: var(--list-icon-color, var(--shade-foreground));
 }
 
 .list-group-category {
@@ -84,10 +94,16 @@
  *
  * Scoped to the `icon` prop's own class, not every svg in the row: children an
  * item is given, like a Button's icon, keep their own sizing and alignment.
+ *
+ * The row aligns to the start, so the top margin centres the icon on the
+ * label's first line: half the space one line of the label's type leaves
+ * around the icon. The label is size-0 text, which this reads.
  */
 .list-item-icon {
-  transform: translateY(calc(var(--list-icon-size) * 0.25));
+  flex-shrink: 0;
   width: var(--list-icon-size);
+  height: var(--list-icon-size);
+  margin-block-start: calc((var(--text-0-font-size) * var(--text-0-line-height) - var(--list-icon-size)) / 2);
   color: var(--list-icon-color, var(--shade-foreground));
 }
 
