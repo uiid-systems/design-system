@@ -12,8 +12,10 @@
   padding: 1px;
   border-radius: var(--switch-height);
   /* The track hairline rides an inset box-shadow, not an inset outline, so the
-     `outline` slot stays free for the shared focus ring below. */
-  box-shadow: inset 0 0 0 var(--globals-border-width) var(--shade-halftone);
+     `outline` slot stays free for the shared focus ring below. Only its colour
+     varies, through --switch-edge, so no state can shift the geometry. */
+  --switch-edge: var(--shade-halftone);
+  box-shadow: inset 0 0 0 var(--globals-border-width) var(--switch-edge);
   background-color: var(--switch-bg);
   transition-property: box-shadow, background-color;
   transition-timing-function: var(--globals-transition-easing);
@@ -21,10 +23,17 @@
   width: var(--switch-width);
   height: var(--switch-height);
 
-  /* The track's hairline stays on --shade-halftone in every state: it is the
-     control's edge, not its fill, so a hue marks the "on" surface only. */
+  /* The track's hairline stays on --shade-halftone whether on or off: it is
+     the control's edge, not its fill, so a hue marks the "on" surface only. */
   &[data-checked] {
     background-color: var(--control-fill, var(--shade-halftone));
+  }
+
+  /* composes-invalid sets `border-color`, which a hairline drawn as a
+     box-shadow never reads. Its --palette-text is the same red an invalid
+     Input's border takes, and it wins over a `color` hue's by layer order. */
+  &:where([data-invalid], [aria-invalid="true"]) {
+    --switch-edge: var(--palette-text);
   }
 
   &:focus-visible {
@@ -60,6 +69,12 @@
   &[data-checked] {
     background-color: var(--control-on-fill, var(--switch-fg));
     translate: calc(var(--switch-width) - var(--switch-height)) 0;
+  }
+
+  /* Right to left the track starts at its right edge, so the thumb travels
+     the same distance the other way to reach the inline end. */
+  &[data-checked]:where(:dir(rtl)) {
+    translate: calc(var(--switch-height) - var(--switch-width)) 0;
   }
 }
 
