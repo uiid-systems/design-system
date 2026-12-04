@@ -40,6 +40,10 @@ export const StreamingReveal: Story = {
   render: () => <Examples.StreamingReveal />,
 };
 
+export const Tables: Story = {
+  render: () => <Examples.Tables />,
+};
+
 export const ExternalLinks: Story = {
   render: () => <Examples.ExternalLinks />,
 };

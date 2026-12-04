@@ -1,6 +1,6 @@
 # Markdown
 
-> Renders a markdown string as plain HTML elements inside [`Prose`](../../../typography/src/prose/README.md), and keeps rendering cleanly while that string is still arriving. It is the renderer behind `@uiid/ai`'s message responses, reasoning and tool output, and stands on its own for any markdown you need to show. Parsing is [`markdown-to-jsx`](https://github.com/quantizor/markdown-to-jsx); styling is all `Prose`, and `reveal`'s word animation is a shared rule in `@uiid/tokens/globals.css`, so it ships no CSS of its own.
+> Renders a markdown string as plain HTML elements inside [`Prose`](../../../typography/src/prose/README.md), and keeps rendering cleanly while that string is still arriving. It is the renderer behind `@uiid/ai`'s message responses, reasoning and tool output, and stands on its own for any markdown you need to show. Parsing is [`markdown-to-jsx`](https://github.com/quantizor/markdown-to-jsx); styling is `Prose`'s apart from tables, which Markdown styles itself, and `reveal`'s word animation is a shared rule in `@uiid/tokens/globals.css`.
 
 Use Markdown when you want to:
 
@@ -16,7 +16,7 @@ Read these before you swap it in for another renderer:
 
 - **Raw HTML always renders as text**, with no prop to turn that off. An occasional `<br>` or `<sub>` a model writes shows up literally. A line ending in two spaces still breaks, since that is markdown, not HTML.
 - **Markdown is CommonMark plus GFM.** Pipe tables, `~~strikethrough~~`, task lists, bare-URL autolinks and footnotes parse; anything beyond that, such as math, grid tables or custom containers, renders as text.
-- **Tables, strikethrough, task lists, footnotes and images are unstyled.** `Prose` has no rules for them yet, so they render with browser defaults.
+- **Strikethrough, task lists, footnotes and images are unstyled.** `Prose` has no rules for them yet, so they render with browser defaults.
 - **Only links, images and code blocks can be overridden** (`overrides.a`, `overrides.img`, `overrides.codeBlock`). Headings, inline code and every other element are `Prose`'s.
 - **Ids repeat.** Each heading gets an `id` from its text, and each footnote one from its label (`[^1]` becomes `id="1"`), so a transcript of many messages can hold duplicates.
 - **`streaming` must be off on finished text.** Left on, a stray backtick or `[` the model never closed hides everything after it.
@@ -95,6 +95,14 @@ const overrides: MarkdownOverrides = { a: ExternalLink };
 ```
 
 Overrides work with `streaming` and `reveal`: words inside a link fade in as they would anywhere else.
+
+## Tables
+
+A pipe table gets a rule under each row, cell padding, a heavier header row and tabular numerals, with no outer box, vertical lines or striping. A column's alignment from the divider row (`:---:`, `---:`) is kept. A table wider than its container scrolls sideways inside it rather than widening the page.
+
+These styles belong to `Markdown`, not `Prose`: a `<table>` you render inside `Prose` yourself is left alone, since HTML tables are sometimes layout.
+
+Tables and plain code blocks take `tabIndex={0}`, because Safari leaves a scroll container out of the tab order, so a keyboard user could not otherwise reach one that scrolls. A focused table shows the focus ring. A `codeBlock` override replaces the `<pre>`, so it decides its own focus.
 
 ## Code blocks
 

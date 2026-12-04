@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import { Prose } from "@uiid/typography";
 import { useEffect } from "react";
 import type { ComponentPropsWithoutRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Markdown } from "./markdown";
 import * as Examples from "./markdown.examples";
 import type { MarkdownOverrides } from "./markdown.types";
+
+import styles from "./markdown.module.css";
 
 const overrides: MarkdownOverrides = {
   a: (props: ComponentPropsWithoutRef<"a">) => (
@@ -319,6 +322,85 @@ describe("Markdown", () => {
     });
   });
 
+  describe("tables and code blocks", () => {
+    const table = "| Name | Count |\n| --- | ---: |\n| a | 1 |\n| b | 22 |";
+
+    it("styles a table with Markdown's own class", () => {
+      const { container } = render(<Markdown>{table}</Markdown>);
+
+      expect(container.querySelector("table")).toHaveClass(styles["table"]!);
+    });
+
+    it("puts tables and code blocks in the tab order, so a scrolling one is reachable", () => {
+      const { container } = render(
+        <Markdown>{`${table}\n\n\`\`\`ts\nconst a = 1;\n\`\`\``}</Markdown>,
+      );
+
+      expect(container.querySelector("table")).toHaveAttribute("tabindex", "0");
+      expect(container.querySelector("pre")).toHaveAttribute("tabindex", "0");
+    });
+
+    it("does the same with reveal on", () => {
+      const { container } = render(
+        <Markdown
+          reveal
+        >{`${table}\n\n\`\`\`ts\nconst a = 1;\n\`\`\``}</Markdown>,
+      );
+
+      expect(container.querySelector("table")).toHaveAttribute("tabindex", "0");
+      expect(container.querySelector("table")).toHaveClass(styles["table"]!);
+      expect(container.querySelector("pre")).toHaveAttribute("tabindex", "0");
+    });
+
+    it("leaves a table in plain Prose alone", () => {
+      const { container } = render(
+        <Prose>
+          <table>
+            <tbody>
+              <tr>
+                <td>a</td>
+              </tr>
+            </tbody>
+          </table>
+        </Prose>,
+      );
+
+      const el = container.querySelector("table")!;
+      expect(el).not.toHaveClass(styles["table"]!);
+      expect(el).not.toHaveAttribute("tabindex");
+    });
+
+    it("keeps the link and image overrides alongside them", () => {
+      const { container } = render(
+        <Markdown overrides={overrides}>
+          {`${table}\n\n[the docs](https://example.com)`}
+        </Markdown>,
+      );
+
+      expect(container.querySelector("table")).toHaveAttribute("tabindex", "0");
+      expect(screen.getByRole("link", { name: "the docs" })).toHaveAttribute(
+        "data-override",
+        "a",
+      );
+    });
+
+    it("lets a codeBlock override replace the focusable pre", () => {
+      const Code: NonNullable<MarkdownOverrides["codeBlock"]> = ({ code }) => (
+        <div data-override="codeBlock">{code}</div>
+      );
+      const { container } = render(
+        <Markdown overrides={{ codeBlock: Code }}>
+          {"```ts\nconst a = 1;\n```"}
+        </Markdown>,
+      );
+
+      expect(container.querySelector("pre")).toBeNull();
+      expect(container.querySelector("[data-override]")).not.toHaveAttribute(
+        "tabindex",
+      );
+    });
+  });
+
   describe("overrides", () => {
     it("renders links and images with the given components", () => {
       const { container } = render(
@@ -520,7 +602,7 @@ describe("Markdown", () => {
 
       const plain = markup();
       expect(plain).toContain(
-        '<pre><code class="language-ts lang-ts">const a = 1;</code></pre>',
+        '<pre tabindex="0"><code class="language-ts lang-ts">const a = 1;</code></pre>',
       );
       expect(markup(overrides)).toBe(plain);
     });
@@ -795,6 +877,9 @@ describe("Markdown", () => {
 
     expect(() => render(<Examples.Streaming />)).not.toThrow();
     expect(() => render(<Examples.StreamingReveal />)).not.toThrow();
+
+    const { container: tables } = render(<Examples.Tables />);
+    expect(tables.querySelectorAll("table")).toHaveLength(2);
 
     render(<Examples.ExternalLinks />);
     expect(screen.getByRole("link", { name: "the docs" })).toHaveAttribute(
