@@ -534,6 +534,17 @@ describe("create refuses before running anything", () => {
     },
   );
 
+  it("a workspace: range outside this repository's workspace", () => {
+    const parent = tempDir();
+    const recipes = makeRecipes({
+      ...MANIFEST,
+      dependencies: { "@uiid/design-system": "workspace:*", jotai: "^3.0.2" },
+    });
+    expect(refuse(parent, ["create", "web"], { recipesRoot: recipes })).toBe(
+      `The recipe's manifest has no published range yet for "@uiid/design-system", only a workspace: range that resolves inside the UIID repository alone, so create cannot install it in ${q(join(parent, "web"))}: name a directory inside the UIID repository's workspace until the recipe has a published range.`,
+    );
+  });
+
   it("a workspace member whose workspace has no lockfile", () => {
     const repo = tempDir();
     write(repo, { "pnpm-workspace.yaml": "packages:\n  - apps/*\n" });

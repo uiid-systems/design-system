@@ -105,6 +105,112 @@ async function waitFor(
 }
 
 /**
+ * Waits until React has hydrated the element at `selector`: React keeps its
+ * fiber on each DOM node it owns, under a key starting `__reactFiber$`, in
+ * production builds too. A click before this does nothing in React.
+ */
+async function waitForHydration(page: Page, selector = TOGGLE) {
+  try {
+    await page.waitForFunction(
+      (sel) => {
+        const el = document.querySelector(sel);
+        return (
+          el !== null &&
+          Object.keys(el).some((key) => key.startsWith("__reactFiber$"))
+        );
+      },
+      selector,
+      { timeout: WAIT },
+    );
+  } catch (error) {
+    throw new VerifyFailure(
+      `React did not hydrate ${selector} on ${page.url()} within ${WAIT / 1000} seconds.`,
+      await describePage(page),
+      { cause: error },
+    );
+  }
+}
+
+/** Reads until the value equals `expected` or five seconds pass, then compares as `expectEqual` does. */
+async function expectEventually(
+  page: Page,
+  what: string,
+  read: () => Promise<unknown>,
+  expected: unknown,
+) {
+  const deadline = Date.now() + 5000;
+  let actual = await read();
+  while (
+    JSON.stringify(actual) !== JSON.stringify(expected) &&
+    Date.now() < deadline
+  ) {
+    await page.waitForTimeout(100);
+    actual = await read();
+  }
+  await expectEqual(page, what, actual, expected);
+}
+
+/** The groups' open state the sidebar saved, from localStorage (sidebar.constants.ts). */
+const savedGroups = (page: Page) =>
+  page.evaluate(() => {
+    try {
+      return JSON.parse(localStorage.getItem("uiid-sidebar-groups") ?? "null");
+    } catch {
+      return "not JSON";
+    }
+  });
+
+/**
+ * The nested starter page, however it was reached: its group open, its item
+ * the one current link, and the right breadcrumbs and heading. Each value is
+ * read until it settles, since a client-side navigation renders after the
+ * URL changes.
+ */
+async function checkNested(page: Page, how: string) {
+  const { group, nested } = STARTER;
+  const at = `On ${nested.path} ${how},`;
+  await waitFor(
+    page,
+    CURRENT,
+    "visible",
+    `${at} a visible current link in the sidebar`,
+  );
+  await expectEventually(
+    page,
+    `${at} the group's aria-expanded was`,
+    () => page.getAttribute(trigger(group), "aria-expanded"),
+    "true",
+  );
+  await expectEventually(
+    page,
+    `${at} the sidebar's current links were`,
+    () => texts(page, CURRENT),
+    [nested.label],
+  );
+  await expectEventually(
+    page,
+    `${at} the breadcrumbs were`,
+    () => texts(page, CRUMBS),
+    nested.crumbs,
+  );
+  await expectEventually(
+    page,
+    `${at} the breadcrumbs' aria-current were`,
+    () =>
+      page.$$eval(CRUMBS, (els) =>
+        els.map((el) => el.getAttribute("aria-current")),
+      ),
+    [...nested.crumbs.slice(1).map(() => null), "page"],
+  );
+  await expectEventually(
+    page,
+    `${at} the headings were`,
+    () => texts(page, "h1"),
+    [nested.label],
+  );
+}
+
+/**
  * Clicks until `until` matches. A click that lands before React hydrates
  * does nothing, so it is tried up to three times; a click that worked is
  * never repeated, because each try first waits three seconds for `until`.
@@ -149,7 +255,30 @@ async function withPage(
         errors.push(`console error on ${page.url()}: ${message.text()}`);
       }
     });
-    await check(page);
+    try {
+      await check(page);
+    } catch (error) {
+      // The errors the browser reported most likely explain the failure.
+      const failure =
+        error instanceof VerifyFailure
+          ? error
+          : new VerifyFailure(
+              `A browser check threw ${error instanceof Error ? error.message.split("\n")[0] : String(error)}.`,
+            );
+      throw new VerifyFailure(
+        failure.message,
+        [
+          ...failure.details,
+          ...(errors.length > 0
+            ? [
+                "the browser reported before this failure:",
+                ...errors.map((line) => `  ${line}`),
+              ]
+            : []),
+        ],
+        { cause: error },
+      );
+    }
     if (errors.length > 0) {
       throw new VerifyFailure(
         `The browser reported ${errors.length} error${errors.length === 1 ? "" : "s"} while the checks ran.`,
@@ -179,9 +308,11 @@ export async function preflight(chromium: BrowserType): Promise<string> {
 }
 
 /**
- * The starter: every nav item is in the sidebar; the nested page has its
- * group open, its item current and the right breadcrumbs; the toggle hides
- * the sidebar; and the closed sidebar stays closed across a reload.
+ * The starter: every nav item is in the sidebar; clicking to the nested page
+ * navigates without a reload and leaves its group open, its item current and
+ * the right breadcrumbs; loading it with its group saved closed does the
+ * same; the toggle hides the sidebar; the closed sidebar stays closed across
+ * a reload; and the toggle opens it again.
  */
 export const checkStarter =
   (chromium: BrowserType) =>
@@ -205,54 +336,56 @@ export const checkStarter =
         [group],
       );
 
-      // Closed by hand here, so that finding it open on its own page shows
-      // the group of the current page opens whatever was saved.
+      // Readers move by clicking sidebar links, which navigate without a
+      // reload: the current link and the breadcrumbs must follow the route.
+      await waitForHydration(page, `${SIDEBAR} a[href="/"]`);
+      await page.evaluate(() => {
+        (window as unknown as Record<string, unknown>).__verifyLoaded = true;
+      });
+      await page.click(`${SIDEBAR} a[href=${JSON.stringify(nested.path)}]`, {
+        timeout: WAIT,
+      });
+      try {
+        await page.waitForURL(`${base}${nested.path}`, { timeout: WAIT });
+      } catch (error) {
+        throw new VerifyFailure(
+          `Clicking the ${JSON.stringify(nested.label)} link on the home page did not reach ${nested.path} within ${WAIT / 1000} seconds.`,
+          await describePage(page),
+          { cause: error },
+        );
+      }
+      await expectEqual(
+        page,
+        `After clicking the ${JSON.stringify(nested.label)} link, whether the page was still the one loaded (a client-side navigation) was`,
+        await page.evaluate(
+          () =>
+            (window as unknown as Record<string, unknown>).__verifyLoaded ===
+            true,
+        ),
+        true,
+      );
+      await checkNested(page, "after clicking its sidebar link");
+
+      // Closed by hand on the home page and saved, so that finding it open
+      // on its own page shows the current page's group opens whatever was saved.
+      await open(page, `${base}/`);
+      await waitForHydration(page, trigger(group));
       await clickUntil(
         page,
         trigger(group),
         `${trigger(group)}[aria-expanded="false"]`,
         `Closing the ${JSON.stringify(group)} group on the home page`,
       );
+      await expectEventually(
+        page,
+        `After closing the ${JSON.stringify(group)} group, the saved groups were`,
+        () => savedGroups(page),
+        { [group]: false },
+      );
 
       await open(page, `${base}${nested.path}`);
-      await waitFor(
-        page,
-        CURRENT,
-        "visible",
-        `On ${nested.path}, a visible current link in the sidebar`,
-      );
-      await expectEqual(
-        page,
-        `On ${nested.path}, the group's aria-expanded was`,
-        await page.getAttribute(trigger(group), "aria-expanded"),
-        "true",
-      );
-      await expectEqual(
-        page,
-        `On ${nested.path}, the sidebar's current links were`,
-        await texts(page, CURRENT),
-        [nested.label],
-      );
-      await expectEqual(
-        page,
-        `On ${nested.path}, the breadcrumbs were`,
-        await texts(page, CRUMBS),
-        nested.crumbs,
-      );
-      await expectEqual(
-        page,
-        `On ${nested.path}, the breadcrumbs' aria-current were`,
-        await page.$$eval(CRUMBS, (els) =>
-          els.map((el) => el.getAttribute("aria-current")),
-        ),
-        [...nested.crumbs.slice(1).map(() => null), "page"],
-      );
-      await expectEqual(
-        page,
-        `On ${nested.path}, the headings were`,
-        await texts(page, "h1"),
-        [nested.label],
-      );
+      await waitForHydration(page, trigger(group));
+      await checkNested(page, "loaded with its group saved closed");
 
       await waitFor(page, SIDEBAR, "visible", "The sidebar showing");
       await clickUntil(
@@ -288,11 +421,32 @@ export const checkStarter =
         "hidden",
         "The sidebar staying hidden after a reload",
       );
+      await waitForHydration(page);
       await waitFor(
         page,
         `${TOGGLE}[aria-expanded="false"]`,
         "attached",
         "The toggle reading closed after a reload",
+      );
+
+      // The toggle opens it again, or a reader is left without navigation.
+      await clickUntil(
+        page,
+        TOGGLE,
+        `${TOGGLE}[aria-expanded="true"]`,
+        "Reopening the sidebar with the toggle",
+      );
+      await waitFor(
+        page,
+        SIDEBAR,
+        "visible",
+        "The sidebar showing again after the toggle reopened it",
+      );
+      await expectEqual(
+        page,
+        "After reopening the sidebar, <html data-sidebar> was",
+        await page.getAttribute("html", "data-sidebar"),
+        null,
       );
     });
 

@@ -66,10 +66,13 @@ function specifiers(file: string, text: string): string[] {
   return moduleSpecifiers(text).map((found) => found.specifier);
 }
 
-// @uiid/recipes ships no component and is never installed as a dependency: it
-// runs from a checkout, with the root's devDependencies, such as Playwright
-// for `pnpm recipes:verify`. What it declares cannot break a consumer.
-const NOT_A_DEPENDENCY = new Set(["@uiid/recipes"]);
+// `pnpm recipes:verify` runs from a checkout with the root's Playwright, so
+// its files' `playwright` import is the one excused. The rest of
+// @uiid/recipes, its CLI included, is checked like any package: it declares
+// no dependency, so it may import nothing outside Node.
+const isExcused = (file: string, name: string) =>
+  name === "playwright" &&
+  /[\\/]recipes[\\/]src[\\/]verify[\w-]*\.ts$/.test(file);
 
 const packages = readdirSync(PACKAGES_DIR)
   .filter((name) => {
@@ -79,14 +82,10 @@ const packages = readdirSync(PACKAGES_DIR)
       return false;
     }
   })
-  .map((dir) => ({
-    dir,
-    pkg: JSON.parse(
+  .map((dir) => {
+    const pkg = JSON.parse(
       readFileSync(join(PACKAGES_DIR, dir, "package.json"), "utf8"),
-    ),
-  }))
-  .filter(({ pkg }) => !NOT_A_DEPENDENCY.has(pkg.name))
-  .map(({ dir, pkg }) => {
+    );
     const imported = new Set<string>();
     let composesFromGlobal = false;
 
@@ -96,7 +95,9 @@ const packages = readdirSync(PACKAGES_DIR)
       if (COMPOSES_FROM_GLOBAL.test(text)) composesFromGlobal = true;
       for (const specifier of specifiers(file, text)) {
         const name = packageName(specifier);
-        if (name && name !== pkg.name) imported.add(name);
+        if (name && name !== pkg.name && !isExcused(file, name)) {
+          imported.add(name);
+        }
       }
     }
 

@@ -208,14 +208,21 @@ export function checkVerifyDir({ repoRoot, verifyDir, app }: VerifyPaths) {
   }
 }
 
-/** What `pnpm run` adds for its scripts, which must not reach npm or Next.js. */
-const DROPPED = /^(?:npm_|pnpm_)|^(?:NODE_PATH|INIT_CWD|FORCE_COLOR)$/i;
+/**
+ * What `pnpm run` adds for its scripts, which must not reach npm or Next.js,
+ * plus `NODE_PATH` and `FORCE_COLOR`, which would undo a clean resolution and
+ * `NO_COLOR`. Every other variable, `npm_config_*` settings a person or CI set
+ * included, is kept.
+ */
+const DROPPED =
+  /^(?:npm_config_user_agent|npm_lifecycle_\w+|npm_package_\w+|npm_execpath|npm_node_execpath|npm_command|PNPM_SCRIPT_SRC_DIR|INIT_CWD|NODE_PATH|FORCE_COLOR)$/;
 
 /**
- * The environment every child gets: this process's, without what `pnpm run`
- * set for this script (its `npm_config_*` settings, its user agent, which
- * create-next-app reads, and this repository's bin directories on `PATH`),
- * plus settings that keep the output short and nothing phoning home.
+ * The environment every child gets: this process's, without the variables
+ * in `DROPPED` (the user agent among them, which create-next-app reads to
+ * choose a package manager) and without any `PATH` entry inside this
+ * repository, plus settings that keep the output short and nothing phoning
+ * home.
  */
 export function childEnv(
   env: Record<string, string | undefined>,
@@ -524,7 +531,8 @@ export async function waitForServer(
     if (exited()) return "exited";
     try {
       await fetch(url, { signal: AbortSignal.timeout(5000) });
-      return "ready";
+      // An answer from a port the server never bound is not the server's.
+      return exited() ? "exited" : "ready";
     } catch {
       // Not listening yet.
     }
@@ -843,12 +851,15 @@ export async function runVerify(
   io.log(
     `recipes:verify: makes an app with uiid-recipes create in ${show(app)} and checks it, in ${STEPS.length} steps.`,
   );
+  // Set once the guard has passed and the delete starts.
+  let touched = false;
   try {
     begin("check that Playwright can launch Chromium");
     io.log(`      ${await io.preflight()}`);
 
     begin(`delete ${show(verifyDir)}, left by the last run, and make it again`);
     checkVerifyDir(paths);
+    touched = true;
     rmSync(verifyDir, { recursive: true, force: true });
     mkdirSync(logs, { recursive: true });
 
@@ -905,7 +916,7 @@ export async function runVerify(
     );
     for (const line of failure.details) io.log(`  ${line}`);
     io.log(
-      index <= 1
+      !touched
         ? `  Nothing was deleted or made.`
         : `  The app and the logs are left in ${show(verifyDir)} to inspect; the next run deletes them first.`,
     );

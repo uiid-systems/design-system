@@ -40,6 +40,7 @@ import {
   EXTRA_PAGE,
   freePort,
   lintStep,
+  passed,
   runStep,
   runVerify,
   satisfies,
@@ -131,15 +132,19 @@ describe("the verify directory", () => {
 describe("childEnv", () => {
   const repo = "/repo";
 
-  it("drops what pnpm sets for its scripts, and Node's module path", () => {
+  it("drops what pnpm run adds for its scripts, Node's module path and FORCE_COLOR", () => {
     const env = childEnv(
       {
         HOME: "/home/me",
         npm_config_user_agent: "pnpm/10",
-        NPM_CONFIG_REGISTRY: "http://x",
+        npm_lifecycle_event: "recipes:verify",
+        npm_lifecycle_script: "node packages/recipes/src/verify.ts",
         npm_package_name: "@uiid/design-system",
+        npm_package_version: "0.10.0",
+        npm_execpath: "/pnpm.cjs",
+        npm_node_execpath: "/bin/node",
+        npm_command: "run-script",
         PNPM_SCRIPT_SRC_DIR: repo,
-        pnpm_config_verify_deps_before_run: "false",
         NODE_PATH: "/repo/node_modules",
         INIT_CWD: repo,
         FORCE_COLOR: "1",
@@ -157,7 +162,17 @@ describe("childEnv", () => {
     });
   });
 
-  it("takes this repository's bin directories off PATH, keeping the rest in order", () => {
+  it("keeps npm settings a person or CI set, such as a registry, a CA file or ignore-scripts", () => {
+    const set = {
+      npm_config_registry: "https://mirror.example/",
+      NPM_CONFIG_CAFILE: "/etc/ca.pem",
+      npm_config_ignore_scripts: "true",
+      npm_config_https_proxy: "http://proxy:3128",
+    };
+    expect(childEnv(set, repo)).toMatchObject(set);
+  });
+
+  it("takes every PATH entry inside this repository off PATH, keeping the rest in order", () => {
     const PATH = [
       "/repo/node_modules/.bin",
       "/usr/local/bin",
@@ -241,6 +256,17 @@ describe("describeExit", () => {
     [{ startError: "ENOENT" }, "tsc could not start (ENOENT)"],
   ])("says what happened to the step: %j", (r, sentence) => {
     expect(describeExit(step, result(r))).toBe(sentence);
+  });
+
+  it.each([
+    [{ code: 0 }, true],
+    [{ code: 1 }, false],
+    [{ code: null, signal: "SIGKILL" }, false],
+    [{ code: null, signal: null }, false],
+    [{ code: 0, timedOut: true }, false],
+    [{ code: 0, startError: "ENOENT" }, false],
+  ])("counts %j as passed: %s", (r, expected) => {
+    expect(passed(result(r))).toBe(expected);
   });
 });
 
@@ -339,6 +365,20 @@ describe("waitForServer", () => {
     };
     expect(await waitForServer("http://x", options(fetch))).toBe("ready");
     expect(calls).toBe(3);
+  });
+
+  it("does not count an answer once the server has exited, which another process gave", async () => {
+    let exited = false;
+    const fetch = async () => {
+      exited = true;
+      return {};
+    };
+    expect(
+      await waitForServer(
+        "http://x",
+        options(fetch, () => exited),
+      ),
+    ).toBe("exited");
   });
 
   it("stops when the server exits", async () => {
@@ -742,6 +782,23 @@ describe("runVerify", () => {
     expect(out).toContain(
       `recipes:verify: FAILED at step 4/12, inspect: The app has "@uiid/icons" "0.11.0" installed, which is outside the manifest's range "^0.10.0".`,
     );
+  });
+
+  it("runs the directory guard before any delete, so a bad verify directory loses nothing", async () => {
+    const { paths, io, out, events } = setup();
+    write(paths.repoRoot, { "sentinel.txt": "keep\n" });
+    const unsafe = { ...paths, verifyDir: paths.repoRoot };
+    expect(await runVerify(unsafe, io)).toBe(1);
+    expect(events).toEqual(["preflight"]);
+    expect(readFileSync(join(paths.repoRoot, "sentinel.txt"), "utf8")).toBe(
+      "keep\n",
+    );
+    expect(
+      out.find((line) => line.startsWith("recipes:verify: FAILED")),
+    ).toMatch(
+      /^recipes:verify: FAILED at step 2\/12, clean: .* is not a directory directly inside the repository, so verify will not delete it/,
+    );
+    expect(out.at(-1)).toBe(`  Nothing was deleted or made.`);
   });
 
   it("deletes nothing when the preflight fails", async () => {

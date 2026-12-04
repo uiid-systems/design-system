@@ -23,14 +23,16 @@ import { checkAdded, checkStarter, preflight } from "./verify-browser.ts";
 const env = childEnv(process.env, REPO_ROOT);
 const log = (line: string) => console.log(line);
 
-// Ctrl-C stops every child with everything it started, including the server.
-for (const signal of ["SIGINT", "SIGTERM"] as const) {
+// Ctrl-C, a kill or a closed terminal stops every child with everything it
+// started, including the server, then exits 128 plus the signal's number.
+const SIGNALS = { SIGHUP: 129, SIGINT: 130, SIGTERM: 143 } as const;
+for (const [signal, code] of Object.entries(SIGNALS)) {
   process.once(signal, () => {
     stopAll();
     console.log(
       `\nrecipes:verify: stopped by ${signal}, with every process it started; ${q(VERIFY_DIR)} is left as it was.`,
     );
-    process.exit(130);
+    process.exit(code);
   });
 }
 

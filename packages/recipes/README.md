@@ -47,7 +47,7 @@ node packages/recipes/src/cli.mjs create ../my-app
 
 The app shell installs the published `@uiid/*` packages from the npm registry (see [The manifest](#the-manifest)), so both run for an app anywhere, in this repo or outside it.
 
-Both commands run a package manager, which runs the project's own install scripts and config, so run either command only in a project you trust.
+Both commands run a package manager, which runs the project's own install scripts and config, so run either command only in a project you trust. Both also install from the public npm registry, the scaffold through `create-next-app@16`, which takes the newest 16.x, so trust rests on what is published there as well.
 
 | Flag          | Meaning                                                                                                    |
 | ------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -175,14 +175,14 @@ It runs twelve steps and stops at the first that fails:
 6. Runs `next typegen`, which writes the `next-env.d.ts` and route types that `tsc` reads.
 7. Runs `tsc --noEmit`.
 8. Runs `next build`.
-9. Starts the build with `next start` on a free port and checks it in Chromium: every starter nav item is a sidebar link with its href, in order; with the Guides group closed by hand on the home page, its nested page still shows the group open, its item marked current and the crumbs Home, Guides and Getting Started; the toggle hides the sidebar; and after a reload the sidebar is still closed.
+9. Starts the build with `next start` on a free port and checks it in Chromium: the starter's three items, Home, Getting Started and Next Steps, are the sidebar's links with their hrefs, in order, and Guides is its one group, checked by its label; clicking Getting Started on the home page navigates without a reload and shows the group open, the item marked current and the crumbs Home, Guides and Getting Started; with the group closed by hand on the home page and saved closed, loading Getting Started shows the same; the toggle hides the sidebar; after a reload the sidebar is still closed; and the toggle opens it again.
 10. Adds one item, Release Notes, to the Guides group in the app's `nav.ts`, and a `page.tsx` for it, editing nothing else.
 11. Runs `next build` again.
 12. Starts the new build and checks that the new page is in the sidebar, marked current, with the crumbs Home, Guides and Release Notes.
 
-Each browser check fails on any page error or console error too. Every command runs from an argument list with no shell, in its own process group, with a timeout: 15 minutes for `create`, 10 for a build, 5 for lint and `tsc`, 2 for `next typegen`, and one for the server's first answer. The server is stopped after each check, also when the check fails, and Ctrl-C stops every process the run started.
+Each browser check fails on any page error or console error too, and a check that fails for another reason prints the errors the browser reported before it. Every command runs from an argument list with no shell, in its own process group, with a timeout: 15 minutes for `create`, 10 for a build, 5 for lint and `tsc`, 2 for `next typegen`, and one for the server's first answer. The server counts as ready only when it answers and its process is still running. It is stopped after each check, also when the check fails, and Ctrl-C, a kill or a closed terminal stops every process the run started.
 
-The children get this process's environment without what `pnpm run` adds for its scripts: every `npm_*` and `pnpm_*` variable, including the user agent create-next-app reads to choose a package manager, `NODE_PATH`, and this repo's `node_modules/.bin` directories on `PATH`. Telemetry, colors, npm's audit and funding messages and its update check are turned off.
+The children get this process's environment without what `pnpm run` adds for its scripts (`npm_config_user_agent`, which create-next-app reads to choose a package manager, `npm_lifecycle_*`, `npm_package_*`, `npm_execpath`, `npm_node_execpath`, `npm_command`, `PNPM_SCRIPT_SRC_DIR` and `INIT_CWD`), without `NODE_PATH` and `FORCE_COLOR`, and without any `PATH` entry inside this repo, such as its `node_modules/.bin` directories. Every other variable is kept, including any other `npm_config_*` setting a person or CI set, such as a registry mirror, a CA file, a proxy or `ignore_scripts`. Telemetry, colors, npm's audit and funding messages and its update check are turned off.
 
 ### The verify directory
 
@@ -258,6 +258,6 @@ The starter layout loads Geist through `next/font/google`, as a new Next.js app 
 }
 ```
 
-A project gets the published `@uiid/*` packages from the npm registry, as a stranger's would, even inside this repo: the docs app uses `workspace:*`, but the manifest never does. The range names the first release the shell works on, `^0.10.0`, and both `@uiid/*` packages share it because they share one version. Before 1.0.0 a caret range stays within its minor, so `^0.10.0` takes any 0.10.x and not 0.11.0. A recipe change that needs an unreleased library change waits for that release, then raises the range; `pnpm recipes:verify` fails until it does, because its app installs from the registry. A test in `src/add.test.ts` fails when the two ranges differ, when either is not a caret range, or when either names a release later than this repo's version.
+A project gets the published `@uiid/*` packages from the npm registry, as a stranger's would, even inside this repo: the docs app uses `workspace:*`, but the manifest never does. The range names the first release the shell works on, `^0.10.0`, and both `@uiid/*` packages share it because they share one version. Before 1.0.0 a caret range stays within its minor, so `^0.10.0` takes any 0.10.x and not 0.11.0. A recipe change that needs an unreleased library change waits for that release. `pnpm recipes:verify` installs fresh, so npm gives its app the newest release inside the range, not the floor: it fails when no published release has what the recipe needs, but it cannot tell when the floor is too low. Before 1.0.0 new features ship as patches, so when the recipe starts using an API from a later release, such as 0.10.3, raise the floor to `^0.10.3` by hand; an app already on an older 0.10.x would otherwise keep it and break. A test in `src/add.test.ts` fails when the two ranges differ, when either is not a caret range, or when either names a release later than this repo's version.
 
 `add` and `create` still refuse a `workspace:` range for an app outside this repo's workspace, since it would not install there; no recipe uses one today.
