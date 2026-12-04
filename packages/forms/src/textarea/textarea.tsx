@@ -5,7 +5,7 @@ import { cx, definedProps, prepareComponentProps } from "@uiid/utils";
 
 import { Field } from "../field/field";
 import { FieldControl } from "../field/subcomponents";
-import { hasInputSlots } from "../input/input.utils";
+import { hasInputSlots, isInputDisabled } from "../input/input.utils";
 import { InputWrapper } from "../input/subcomponents";
 import { TEXTAREA_DEFAULT_ROWS } from "./textarea.constants";
 import type { TextareaProps } from "./textarea.types";
@@ -75,7 +75,7 @@ export const Textarea = ({
         w={w}
         variant={variant}
         color={color}
-        disabled={disabled}
+        disabled={isInputDisabled(disabled, props["aria-disabled"])}
       >
         {/*
           `id`, `value`, `defaultValue`, `autoFocus` and `disabled` must reach

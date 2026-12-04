@@ -4,7 +4,7 @@ import { definedProps } from "@uiid/utils";
 
 import { Field } from "../field/field";
 import type { InputProps } from "./input.types";
-import { hasInputSlots } from "./input.utils";
+import { hasInputSlots, isInputDisabled } from "./input.utils";
 import { InputControl, InputWrapper } from "./subcomponents";
 
 export const Input = ({
@@ -52,7 +52,7 @@ export const Input = ({
         w={w}
         variant={variant}
         color={color}
-        disabled={disabled}
+        disabled={isInputDisabled(disabled, props["aria-disabled"])}
       >
         <InputControl
           name={name}

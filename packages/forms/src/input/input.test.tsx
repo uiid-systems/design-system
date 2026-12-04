@@ -706,6 +706,47 @@ describe("Input inert slots", () => {
     ).toHaveAttribute("inert");
   });
 
+  it.each([true, "true"] as const)(
+    "makes the slots inert while the input is aria-disabled=%s",
+    async (ariaDisabled) => {
+      const user = userEvent.setup();
+      const { container } = render(
+        <Input
+          before="$"
+          after={<button type="button">Go</button>}
+          aria-disabled={ariaDisabled}
+        />,
+      );
+
+      expect(
+        container.querySelector("[data-slot='input-before']"),
+      ).toHaveAttribute("inert");
+      expect(
+        container.querySelector("[data-slot='input-after']"),
+      ).toHaveAttribute("inert");
+
+      await user.tab();
+      await user.tab();
+      expect(screen.getByRole("button", { name: "Go" })).not.toHaveFocus();
+    },
+  );
+
+  it.each([false, "false"] as const)(
+    "leaves the slots interactive while the input is aria-disabled=%s",
+    (ariaDisabled) => {
+      const { container } = render(
+        <Input before="$" after="USD" aria-disabled={ariaDisabled} />,
+      );
+
+      expect(
+        container.querySelector("[data-slot='input-before']"),
+      ).not.toHaveAttribute("inert");
+      expect(
+        container.querySelector("[data-slot='input-after']"),
+      ).not.toHaveAttribute("inert");
+    },
+  );
+
   it("leaves the slots interactive while the input is enabled", () => {
     const { container } = render(<Input before="$" after="USD" />);
 
