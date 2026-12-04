@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { SettingsIcon } from "@uiid/icons/settings";
 import { PALETTE_HUES, paletteColorStyles } from "@uiid/tokens";
 
 import { Card } from "./card";
@@ -7,6 +8,7 @@ import { CARD_DEFAULT_COLOR } from "./card.constants";
 import type { CardProps } from "./card.types";
 
 import styles from "./card.module.css";
+import cardCss from "./card.module.css?raw";
 
 const PADDING_KEYS = ["pt", "pb", "pl", "pr", "p", "px", "py"] as const;
 
@@ -87,6 +89,102 @@ describe("Card", () => {
     const heading = screen.getByRole("heading", { level: 2 });
     expect(heading).toHaveAttribute("data-slot", "card-title");
     expect(heading).toHaveAttribute("data-ui-ay", "center");
+  });
+
+  /*
+   * The test DOM loads no CSS, so these read the title icon rule off the
+   * stylesheet source and run its selector against the rendered card.
+   */
+  describe("title icon size", () => {
+    const source = cardCss.replace(/\/\*[\s\S]*?\*\//g, "");
+    const [, rawSelector = "", declarations = ""] =
+      source.match(/([^{}]*card-title[^{}]*svg[^{}]*)\{([^}]*)\}/) ?? [];
+    const selector = rawSelector
+      .trim()
+      .replace(/\.card-header\b/g, `.${styles["card-header"]}`);
+
+    /** The selector with every top-level `:where(…)` removed. */
+    const outsideWhere = (value: string) => {
+      let depth = 0;
+      let rest = "";
+      for (let i = 0; i < value.length; i += 1) {
+        if (depth === 0 && value.startsWith(":where(", i)) {
+          depth = 1;
+          i += ":where(".length - 1;
+          continue;
+        }
+        if (depth > 0) {
+          if (value[i] === "(") depth += 1;
+          if (value[i] === ")") depth -= 1;
+          continue;
+        }
+        rest += value[i];
+      }
+      return rest;
+    };
+
+    it("sizes an svg in the title from --card-icon-size", () => {
+      expect(declarations).toContain("width: var(--card-icon-size)");
+      expect(declarations).toContain("height: var(--card-icon-size)");
+    });
+
+    it("has zero specificity, so a class or style still sizes the icon", () => {
+      expect(selector).not.toBe("");
+      expect(outsideWhere(selector).trim()).toBe("");
+    });
+
+    it("matches an unsized icon in the title", () => {
+      render(
+        <Card
+          title={
+            <>
+              <SettingsIcon data-testid="icon" />
+              Billing
+            </>
+          }
+        />,
+      );
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(true);
+    });
+
+    it("matches an svg with no width in the title", () => {
+      render(
+        <Card
+          title={
+            <>
+              <svg data-testid="icon" />
+              Billing
+            </>
+          }
+        />,
+      );
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(true);
+    });
+
+    it("leaves an icon with an explicit size alone", () => {
+      render(
+        <Card
+          title={
+            <>
+              <SettingsIcon data-testid="icon" size={32} />
+              Billing
+            </>
+          }
+        />,
+      );
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(false);
+    });
+
+    it("leaves an icon outside the title alone", () => {
+      render(
+        <Card title="Billing">{<SettingsIcon data-testid="icon" />}</Card>,
+      );
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(false);
+    });
   });
 
   it("renders children in the body", () => {
