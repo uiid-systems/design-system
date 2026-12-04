@@ -3,6 +3,7 @@ import { Select } from "@uiid/design-system";
 
 import * as Examples from "../../../../packages/forms/src/select/select.examples";
 import { MOCK_SELECT_ITEMS } from "../../../../packages/forms/src/select/select.mocks";
+import { expectPopupWithinViewport, LONG_LIST_ITEMS } from "./popup-bounds";
 
 const meta = {
   title: "Forms/Select",
@@ -106,3 +107,17 @@ export const TriggerText: Story = {
 };
 export const Grouped: Story = { render: () => <Examples.Grouped /> };
 export const Backdrop: Story = { render: () => <Examples.Backdrop /> };
+
+/* A hundred options, anchored below the trigger, in a 320px viewport: the popup stays inside the viewport, its list scrolls, and a long option wraps. */
+export const LongList: Story = {
+  globals: { viewport: { value: "mobile1" } },
+  render: () => (
+    <Select
+      label="Option"
+      items={LONG_LIST_ITEMS.map((item) => ({ label: item, value: item }))}
+      defaultOpen
+      PositionerProps={{ alignItemWithTrigger: false }}
+    />
+  ),
+  play: () => expectPopupWithinViewport("select-popup"),
+};

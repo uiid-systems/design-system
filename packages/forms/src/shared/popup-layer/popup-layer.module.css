@@ -13,10 +13,37 @@
  */
 .popup-layer-popup {
   composes: composes-popup from global;
-  min-width: var(--anchor-width);
+
+  /* At least as wide as the trigger, and never wider or taller than the room
+     beside it, which wins: a trigger flush with the viewport edge is wider than
+     the room Base UI's collision padding leaves. `anywhere` lets an unbroken
+     label wrap rather than widen the popup. */
+  min-width: min(var(--anchor-width), var(--available-width));
+  max-width: var(--available-width);
+  max-height: var(--available-height);
+  overflow-wrap: anywhere;
 
   --list-description-color: var(--palette-on-tint);
   --list-icon-color: var(--palette-on-tint);
+}
+
+/* The list is the scroll container, so every box between it and the capped
+   popup has to be allowed to shrink below its content. */
+.popup-layer-popup > [data-slot="card-inner-container"] {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/*
+ * Base UI scrolls Select's list inline only while the popup is aligned with
+ * the trigger, and never scrolls Combobox's or Autocomplete's. Anchored below
+ * the trigger, the list would otherwise run past the capped popup.
+ */
+.popup-layer-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .popup-layer-item {

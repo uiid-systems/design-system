@@ -3,6 +3,7 @@ import { Combobox } from "@uiid/design-system";
 
 import * as Examples from "../../../../packages/forms/src/combobox/combobox.examples";
 import { MOCK_COMBOBOX_ITEMS } from "../../../../packages/forms/src/combobox/combobox.mocks";
+import { expectPopupWithinViewport, LONG_LIST_ITEMS } from "./popup-bounds";
 
 const meta = {
   title: "Forms/Combobox",
@@ -88,3 +89,10 @@ export const Controlled: Story = { render: () => <Examples.Controlled /> };
 export const Uncontrolled: Story = { render: () => <Examples.Uncontrolled /> };
 export const Multiple: Story = { render: () => <Examples.Multiple /> };
 export const Grouped: Story = { render: () => <Examples.Grouped /> };
+
+/* A hundred options in a 320px viewport: the popup stays inside the viewport, its list scrolls, and a long option wraps. */
+export const LongList: Story = {
+  globals: { viewport: { value: "mobile1" } },
+  render: () => <Combobox label="Option" items={LONG_LIST_ITEMS} defaultOpen />,
+  play: () => expectPopupWithinViewport("combobox-popup"),
+};

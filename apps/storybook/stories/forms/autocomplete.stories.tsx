@@ -3,6 +3,7 @@ import { Autocomplete } from "@uiid/design-system";
 
 import * as Examples from "../../../../packages/forms/src/autocomplete/autocomplete.examples";
 import { MOCK_AUTOCOMPLETE_ITEMS } from "../../../../packages/forms/src/autocomplete/autocomplete.mocks";
+import { expectPopupWithinViewport, LONG_LIST_ITEMS } from "./popup-bounds";
 
 const meta = {
   title: "Forms/Autocomplete",
@@ -89,3 +90,12 @@ export const Invalid: Story = { render: () => <Examples.Invalid /> };
 export const Controlled: Story = { render: () => <Examples.Controlled /> };
 export const Uncontrolled: Story = { render: () => <Examples.Uncontrolled /> };
 export const Grouped: Story = { render: () => <Examples.Grouped /> };
+
+/* A hundred options in a 320px viewport: the popup stays inside the viewport, its list scrolls, and a long option wraps. */
+export const LongList: Story = {
+  globals: { viewport: { value: "mobile1" } },
+  render: () => (
+    <Autocomplete label="Option" items={LONG_LIST_ITEMS} defaultOpen />
+  ),
+  play: () => expectPopupWithinViewport("autocomplete-popup"),
+};
