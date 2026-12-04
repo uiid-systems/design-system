@@ -47,7 +47,7 @@ node packages/recipes/src/cli.mjs create ../my-app
 
 The app shell installs the published `@uiid/*` packages from the npm registry (see [The manifest](#the-manifest)), so both run for an app anywhere, in this repo or outside it.
 
-Both commands run a package manager, which runs the project's own install scripts and config, so run either command only in a project you trust. Both also install from the public npm registry, the scaffold through `create-next-app@16`, which takes the newest 16.x, so trust rests on what is published there as well.
+Both commands run a package manager, which runs the project's own install scripts and config, so run either command only in a project you trust. Both also install from the npm registry you have configured, by default the public one, the scaffold through `create-next-app@16`, which takes the newest 16.x, so trust rests on what is published there as well.
 
 | Flag          | Meaning                                                                                                    |
 | ------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -182,7 +182,7 @@ It runs twelve steps and stops at the first that fails:
 
 Each browser check fails on any page error or console error too, and a check that fails for another reason prints the errors the browser reported before it. Every command runs from an argument list with no shell, in its own process group, with a timeout: 15 minutes for `create`, 10 for a build, 5 for lint and `tsc`, 2 for `next typegen`, and one for the server's first answer. The server counts as ready only when it answers and its process is still running. It is stopped after each check, also when the check fails, and Ctrl-C, a kill or a closed terminal stops every process the run started.
 
-The children get this process's environment without what `pnpm run` adds for its scripts (`npm_config_user_agent`, which create-next-app reads to choose a package manager, `npm_lifecycle_*`, `npm_package_*`, `npm_execpath`, `npm_node_execpath`, `npm_command`, `PNPM_SCRIPT_SRC_DIR` and `INIT_CWD`), without `NODE_PATH` and `FORCE_COLOR`, and without any `PATH` entry inside this repo, such as its `node_modules/.bin` directories. Every other variable is kept, including any other `npm_config_*` setting a person or CI set, such as a registry mirror, a CA file, a proxy or `ignore_scripts`. Telemetry, colors, npm's audit and funding messages and its update check are turned off.
+The children get this process's environment without the variables that identify the `pnpm run` script (`npm_config_user_agent`, which create-next-app reads to choose a package manager, `npm_lifecycle_*`, `npm_package_*`, `npm_execpath`, `npm_node_execpath`, `npm_command`, `PNPM_SCRIPT_SRC_DIR` and `INIT_CWD`), without `NODE_PATH` and `FORCE_COLOR`, and without any `PATH` entry inside this repo, such as its `node_modules/.bin` directories. Every other variable is kept, including any other `npm_config_*` setting a person or CI set, such as a registry mirror, a CA file, a proxy or `ignore_scripts`. That also keeps the config pnpm itself exports as `npm_config_*`, which npm may warn about as unknown, and any registry token such as `NPM_TOKEN`, which the install scripts of the scaffold's dependencies can read. Telemetry, colors, npm's audit and funding messages and its update check are turned off.
 
 ### The verify directory
 

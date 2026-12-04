@@ -10,7 +10,7 @@
  *
  * Every child runs from an argument array with no shell, in its own process
  * group so it can be stopped with everything it started, with a timeout, and
- * with an environment cleaned of what `pnpm run` adds. Its output goes to a
+ * with an environment cleaned of what identifies the `pnpm run` script. Its output goes to a
  * log file under the verify directory; on failure the last lines are
  * printed. The verify directory is deleted at the start of a run, never at
  * the end, so a failed run can be inspected.
@@ -209,7 +209,7 @@ export function checkVerifyDir({ repoRoot, verifyDir, app }: VerifyPaths) {
 }
 
 /**
- * What `pnpm run` adds for its scripts, which must not reach npm or Next.js,
+ * The variables that identify the `pnpm run` script, which must not reach npm or Next.js,
  * plus `NODE_PATH` and `FORCE_COLOR`, which would undo a clean resolution and
  * `NO_COLOR`. Every other variable, `npm_config_*` settings a person or CI set
  * included, is kept.
@@ -353,7 +353,7 @@ function signalGroup(child: ChildProcess, signal: NodeJS.Signals) {
   }
 }
 
-/** Kills every child verify started, with everything they started. For SIGINT. */
+/** Kills every child verify started, with everything they started. For a signal. */
 export function stopAll(): void {
   for (const child of live) signalGroup(child, "SIGKILL");
 }
