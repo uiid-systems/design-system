@@ -1,6 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Group, Badge, Status } from "@uiid/design-system";
 import { CircleCheckIcon } from "@uiid/icons/circle-check";
+import { expect } from "storybook/test";
+
+/** The box of an element's own text, leaving out its child elements. */
+const textRect = (element: Element) => {
+  const node = [...element.childNodes].find(
+    (child) => child.nodeType === Node.TEXT_NODE && child.textContent?.trim(),
+  )!;
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  return range.getBoundingClientRect();
+};
 
 const meta = {
   title: "Indicators/Badge",
@@ -72,6 +83,20 @@ export const WithIcon: Story = {
       ))}
     </Group>
   ),
+  play: async ({ canvasElement }) => {
+    const labels = [
+      ...canvasElement.querySelectorAll('[data-slot="badge-text"]'),
+    ];
+    await expect(labels).toHaveLength(3);
+    for (const label of labels) {
+      const icon = label.querySelector("svg")!.getBoundingClientRect();
+      const text = textRect(label);
+      // --badge-icon-size (0.875rem), not lucide's 24px default.
+      await expect(icon.height).toBeCloseTo(14, 0);
+      // --badge-gap (0.25rem) between the icon and the label.
+      await expect(Math.abs(text.left - icon.right - 4)).toBeLessThanOrEqual(1);
+    }
+  },
 };
 
 /* A dot-only Status lines up with the label. */
@@ -82,4 +107,13 @@ export const WithStatus: Story = {
       Online
     </Badge>
   ),
+  play: async ({ canvasElement }) => {
+    const label = canvasElement.querySelector('[data-slot="badge-text"]')!;
+    const dot = label
+      .querySelector('[data-slot="status-dot"]')!
+      .getBoundingClientRect();
+    const text = textRect(label);
+    const centre = (rect: DOMRect) => rect.top + rect.height / 2;
+    await expect(Math.abs(centre(dot) - centre(text))).toBeLessThanOrEqual(1);
+  },
 };

@@ -7,7 +7,7 @@ Use Badge when you want to:
 - Tag an item with a short word or a number — "New", "Beta", "3"
 - Set the padding with `size` (`small`, `medium`, `large`); the label stays on step `-1` in bold at every size, and `medium` is the default
 - Tint it with a palette `color` (`red`, `blue`, …) — the surface and text both come from that hue. Without one it is a solid `foreground` pill with `background` text
-- Lead the label with an icon or a dot-only [Status](../status/README.md): `<Badge><CircleCheckIcon />Paid</Badge>`. Children sit in one centred row with a small gap, and a bare `svg` is sized to the badge, so pass the icon without a `size`
+- Lead the label with an icon or a dot-only [Status](../status/README.md): `<Badge><CircleCheckIcon />Paid</Badge>`. Children sit in one centred row with a small gap, and a bare `svg` is sized to the badge, so pass the icon without a `size`. Each child is its own item in that row, so a label mixing text and elements (`Plan: <strong>Pro</strong>`) is spaced by the gap rather than by its own spaces; wrap a rich label in one `<span>` to keep it together
 
 The root renders a `Group`, so it takes layout props (`gap`, `p`, `ax`, `ay`, …). It defaults to `ay="center"`; pass it to change that. Spacing between an icon and the label comes from the label row, not the root's `gap`. Remaining props are forwarded to the root.
 
