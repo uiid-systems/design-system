@@ -22,7 +22,7 @@ const loading = (element: HTMLElement) =>
 const tooltipWrapper = () =>
   document.querySelector('[data-slot="button-tooltip-wrapper"]');
 /* Disabled through aria-disabled, so the element stays focusable. */
-const expectWaiting = (element: HTMLElement) => {
+const expectFocusableDisabled = (element: HTMLElement) => {
   expect(element).toHaveAttribute("aria-disabled", "true");
   expect(element).not.toHaveAttribute("disabled");
 };
@@ -71,7 +71,7 @@ describe("PromptInputSubmit", () => {
 
       const send = button("Send");
       expect(send).toHaveAttribute("type", "button");
-      expectWaiting(send);
+      expectFocusableDisabled(send);
       expect(icon(send)).toContain("lucide-arrow-up");
       expect(
         screen.queryByRole("button", { name: "Stop" }),
@@ -88,7 +88,7 @@ describe("PromptInputSubmit", () => {
   it("stays disabled while generating without onStop even if a caller passes disabled={false}", () => {
     render(<PromptInputSubmit status="streaming" disabled={false} />);
 
-    expectWaiting(button("Send"));
+    expectFocusableDisabled(button("Send"));
   });
 
   it("is disabled like any Button, through aria-disabled, when the caller disables it while ready", () => {
@@ -116,7 +116,7 @@ describe("PromptInputSubmit", () => {
     for (const status of ["submitted", "streaming"] as const) {
       rerender(<PromptInputSubmit status={status} />);
       expect(button("Send")).toBe(send);
-      expectWaiting(send);
+      expectFocusableDisabled(send);
       expect(send).toHaveFocus();
     }
 
@@ -486,7 +486,7 @@ describe("PromptInput", () => {
       const user = userEvent.setup();
       const { onSubmit, textarea } = renderPromptInput();
       expect(button("Send")).toBeDisabledForUser();
-      expectWaiting(button("Send"));
+      expectFocusableDisabled(button("Send"));
 
       await user.type(textarea, "   ");
       expect(button("Send")).toBeDisabledForUser();
@@ -494,6 +494,12 @@ describe("PromptInput", () => {
       fireEvent.keyDown(textarea, { key: "Enter" });
 
       expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("disables Send on blank text after an error too", () => {
+      renderPromptInput({ status: "error" });
+
+      expect(button("Send")).toBeDisabledForUser();
     });
 
     it("enables Send as text is typed and disables it as the text is cleared, uncontrolled", async () => {
@@ -580,7 +586,11 @@ describe("PromptInput", () => {
     });
 
     it("disables the textarea and the submit button together", () => {
-      const { textarea } = renderPromptInput({ disabled: true });
+      /* Non-blank text, so only the caller's disabled can disable Send. */
+      const { textarea } = renderPromptInput({
+        disabled: true,
+        defaultValue: "hello",
+      });
 
       expect(textarea).toBeDisabled();
       expect(button("Send")).toBeDisabledForUser();
@@ -642,7 +652,7 @@ describe("PromptInput", () => {
         expect(
           screen.queryByRole("button", { name: "Stop" }),
         ).not.toBeInTheDocument();
-        expectWaiting(button("Send"));
+        expectFocusableDisabled(button("Send"));
 
         fireEvent.click(button("Send"));
 
