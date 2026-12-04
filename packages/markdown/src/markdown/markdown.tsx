@@ -1,9 +1,12 @@
 import { Prose } from "@uiid/typography";
+import { cx } from "@uiid/utils";
 import { memo } from "react";
 
 import type { MarkdownProps } from "./markdown.types";
 import { compileMarkdown } from "./markdown.utils";
 import { MarkdownReveal } from "./subcomponents/markdown-reveal";
+
+import streamStyles from "./markdown-streaming.module.css";
 
 /**
  * Memoized on its props: during a stream the transcript re-renders on every
@@ -19,14 +22,24 @@ export const Markdown = memo(
     streaming = false,
     reveal = false,
     overrides,
+    className,
     ...props
   }: MarkdownProps) =>
     reveal ? (
-      <MarkdownReveal streaming={streaming} overrides={overrides} {...props}>
+      <MarkdownReveal
+        streaming={streaming}
+        overrides={overrides}
+        className={className}
+        {...props}
+      >
         {children}
       </MarkdownReveal>
     ) : (
-      <Prose data-slot="markdown" {...props}>
+      <Prose
+        data-slot="markdown"
+        className={cx(streaming && streamStyles["streaming"], className)}
+        {...props}
+      >
         {compileMarkdown(children, { streaming, overrides })}
       </Prose>
     ),

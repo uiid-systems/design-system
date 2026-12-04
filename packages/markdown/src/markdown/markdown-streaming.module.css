@@ -1,0 +1,10 @@
+/*
+ * While text streams or reveals, wrap greedily. Prose's `text-wrap: pretty`
+ * (from composes-text) and its headings' `balance` re-break lines as words
+ * arrive, moving words the reader has already seen. Settled text drops the
+ * class and wraps as Prose does.
+ */
+.streaming,
+.streaming > :is(h1, h2, h3, h4, h5, h6) {
+  text-wrap: wrap;
+}
