@@ -9,3 +9,15 @@
     color: var(--shade-foreground);
   }
 }
+
+/* The label row stands in for the trigger until text arrives: the same muted
+   line and icon size, with no hover since there is nothing to press. */
+.label {
+  color: var(--shade-muted);
+}
+
+:where(.label) svg {
+  width: var(--globals-icon-size);
+  height: var(--globals-icon-size);
+  flex-shrink: 0;
+}
