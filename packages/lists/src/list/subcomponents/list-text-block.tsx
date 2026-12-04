@@ -1,4 +1,5 @@
 import { ConditionalRender, Stack } from "@uiid/layout";
+import { isRenderable } from "@uiid/utils";
 
 import type { ListItemProps } from "../list.types";
 import { ListDescription } from "./list-description";
@@ -11,13 +12,15 @@ export const ListTextBlock = ({
   description,
   ...props
 }: ListTextBlockProps) => {
+  const hasDescription = isRenderable(description);
+
   return (
     <ConditionalRender
-      condition={!!description}
+      condition={hasDescription}
       render={<Stack data-slot="list-text-block" mb={2} {...props} />}
     >
       <ListLabel>{label}</ListLabel>
-      {description && <ListDescription>{description}</ListDescription>}
+      {hasDescription && <ListDescription>{description}</ListDescription>}
     </ConditionalRender>
   );
 };
