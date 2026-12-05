@@ -126,7 +126,7 @@ export const LongList: Story = {
   play: () => expectPopupWithinViewport("select-popup"),
 };
 
-/* A hundred options aligned with a trigger in the lower half of the viewport, with a mid-list value selected: the popup stays inside the viewport and the selected option is inside the popup. */
+/* A hundred options aligned with a trigger in the lower half of the viewport, with a mid-list value selected: the popup keeps Base UI's height instead of the room above the trigger, stays inside the viewport, and the selected option is in view inside it. */
 export const LongListAligned: Story = {
   globals: { viewport: { value: "tablet" } },
   render: () => (
