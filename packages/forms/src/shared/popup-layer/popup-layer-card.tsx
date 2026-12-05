@@ -41,6 +41,12 @@ export const popupLayerCard = ({
 export const popupLayerPopupClassName = styles["popup-layer-popup"];
 
 /**
+ * The class every picker's list wears, so the list scrolls inside the capped
+ * popup in any placement.
+ */
+export const popupLayerListClassName = styles["popup-layer-list"];
+
+/**
  * The `render` for every picker's group label: Select's, Combobox's and
  * Autocomplete's. No `shade`, so the label inherits the popup `Card`'s
  * `--palette-on-tint` and tracks the hue, where a pinned muted shade stayed

@@ -15,6 +15,7 @@ import { resolveItemLabel } from "../item-utils";
 import {
   popupLayerCard,
   popupLayerGroupLabel,
+  popupLayerListClassName,
   popupLayerPopupClassName,
   type PopupLayerCardOptions,
 } from "./popup-layer-card";
@@ -111,7 +112,11 @@ export const PopupLayerList = ({
   ...props
 }: WithSlot<BasePopupLayerTypes.List.Props>) => {
   return (
-    <BasePopupLayer.List data-slot={slot} render={<List w="full" />} {...props}>
+    <BasePopupLayer.List
+      data-slot={slot}
+      render={<List w="full" className={popupLayerListClassName} />}
+      {...props}
+    >
       {children}
     </BasePopupLayer.List>
   );

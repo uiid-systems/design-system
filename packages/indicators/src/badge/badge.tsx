@@ -19,7 +19,6 @@ export const Badge = ({
       data-slot="badge"
       className={cx(styles["badge"], badgeVariants({ size, color }), className)}
       ay="center"
-      gap={1}
       {...props}
     >
       <Text

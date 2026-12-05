@@ -56,12 +56,3 @@
   flex-shrink: 0;
   white-space: nowrap;
 }
-
-/* The state icon rides inline inside the badge's own Text, so it sizes to the
-   label and sits on its baseline. */
-.status svg {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.125em;
-  margin-inline-end: 0.25em;
-}

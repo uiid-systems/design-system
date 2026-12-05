@@ -1,4 +1,5 @@
 import { ConditionalRender, Group } from "@uiid/layout";
+import { isRenderable } from "@uiid/utils";
 
 import { ICON_SIZE_LARGE } from "../list.constants";
 import type { ListItemProps } from "../list.types";
@@ -26,7 +27,9 @@ export const ListItem = ({
       className={className}
       {...props}
     >
-      {children || (
+      {isRenderable(children) ? (
+        children
+      ) : (
         <ConditionalRender
           condition={!!Icon}
           render={<Group gap={2} ay="start" w="full" />}

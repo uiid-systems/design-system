@@ -1,6 +1,6 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { ListItem } from "@uiid/lists";
-import { cx } from "@uiid/utils";
+import { cx, isRenderable } from "@uiid/utils";
 
 import type { MenuCheckboxItemProps } from "../menu.types";
 import { MenuCheckboxItemIndicator } from "./menu-checkbox-item-indicator";
@@ -24,8 +24,9 @@ export const MenuCheckboxItem = ({
     >
       {/* `children` replace the label block inside `ListItem` and the
           indicator after it, so a custom row places its own
-          `MenuCheckboxItemIndicator`. The check below uses the same falsy test
-          as `ListItem`'s fallback, so the two always agree. */}
+          `MenuCheckboxItemIndicator`. The check below uses the same
+          `isRenderable` test as `ListItem`'s fallback, so the two always
+          agree. */}
       <ListItem
         render={<div />}
         w="full"
@@ -35,7 +36,7 @@ export const MenuCheckboxItem = ({
       >
         {children}
       </ListItem>
-      {!children && <MenuCheckboxItemIndicator />}
+      {!isRenderable(children) && <MenuCheckboxItemIndicator />}
     </BaseMenu.CheckboxItem>
   );
 };

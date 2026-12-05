@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { SettingsIcon } from "@uiid/icons/settings";
 import { PALETTE_HUES, paletteColorStyles } from "@uiid/tokens";
 
 import { Card } from "./card";
@@ -7,6 +8,7 @@ import { CARD_DEFAULT_COLOR } from "./card.constants";
 import type { CardProps } from "./card.types";
 
 import styles from "./card.module.css";
+import cardCss from "./card.module.css?raw";
 
 const PADDING_KEYS = ["pt", "pb", "pl", "pr", "p", "px", "py"] as const;
 
@@ -87,6 +89,136 @@ describe("Card", () => {
     const heading = screen.getByRole("heading", { level: 2 });
     expect(heading).toHaveAttribute("data-slot", "card-title");
     expect(heading).toHaveAttribute("data-ui-ay", "center");
+  });
+
+  /*
+   * The test DOM loads no CSS, so these read the title icon rule off the
+   * stylesheet source and run its selector against the rendered card.
+   */
+  describe("title icon size", () => {
+    const source = cardCss.replace(/\/\*[\s\S]*?\*\//g, "");
+    const [, rawSelector = "", declarations = ""] =
+      source.match(
+        /(:where\(\.card-header\b[^{}]*card-title[^{}]*svg[^{}]*)\{([^}]*)\}/,
+      ) ?? [];
+    /** The declarations, one per entry, so `width` can't match `min-width`. */
+    const declarationList = declarations
+      .split(";")
+      .map((declaration) => declaration.trim())
+      .filter(Boolean);
+
+    /** Renders `icon` beside the text in a composed title. */
+    const renderTitleIcon = (icon: React.ReactNode) =>
+      render(
+        <Card
+          title={
+            <>
+              {icon}
+              Billing
+            </>
+          }
+        />,
+      );
+    /**
+     * Splits `value` on its top-level `:where(…)` wrappers: `outside` is what
+     * sits outside them, `unwrapped` is the selector with the wrappers removed
+     * and their contents kept.
+     */
+    const splitWhere = (value: string) => {
+      let depth = 0;
+      let outside = "";
+      let unwrapped = "";
+      for (let i = 0; i < value.length; i += 1) {
+        if (depth === 0 && value.startsWith(":where(", i)) {
+          depth = 1;
+          i += ":where(".length - 1;
+          continue;
+        }
+        if (depth > 0) {
+          if (value[i] === "(") depth += 1;
+          if (value[i] === ")") depth -= 1;
+          if (depth > 0) unwrapped += value[i];
+          continue;
+        }
+        outside += value[i];
+        unwrapped += value[i];
+      }
+      return { outside, unwrapped };
+    };
+
+    const { outside, unwrapped } = splitWhere(rawSelector.trim());
+    /*
+     * happy-dom drops combinators inside `:where()`, so the selector is matched
+     * with its wrappers removed. They only zero the specificity, which the
+     * test below checks on the source.
+     */
+    const selector = unwrapped.replace(
+      /\.card-header\b/g,
+      `.${styles["card-header"]}`,
+    );
+
+    it("sizes an svg in the title from --card-icon-size", () => {
+      expect(declarationList).toContain("width: var(--card-icon-size)");
+      expect(declarationList).toContain("height: var(--card-icon-size)");
+    });
+
+    /*
+     * Zero specificity is what lets a class or style win. That holds for an
+     * inline style and for unlayered CSS, or CSS in the same or a later layer;
+     * a class in an earlier cascade layer still loses to this rule.
+     */
+    it("has zero specificity, so a class or style still sizes the icon", () => {
+      expect(rawSelector.trim()).not.toBe("");
+      expect(outside.trim()).toBe("");
+    });
+
+    it("matches an unsized icon in the title", () => {
+      renderTitleIcon(<SettingsIcon data-testid="icon" />);
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(true);
+    });
+
+    it("matches an svg with no width in the title", () => {
+      renderTitleIcon(<svg data-testid="icon" />);
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(true);
+    });
+
+    it("leaves an icon with an explicit size alone", () => {
+      renderTitleIcon(<SettingsIcon data-testid="icon" size={32} />);
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(false);
+    });
+
+    /*
+     * Lucide writes 24 when `size` is unset, so `size={24}` can't be told
+     * apart from an unsized icon and takes the card's size. Size a 24px icon
+     * with a class or style instead.
+     */
+    it("treats size={24} as unsized", () => {
+      renderTitleIcon(<SettingsIcon data-testid="icon" size={24} />);
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(true);
+    });
+
+    /* Only a bare icon: one inside a Badge or Kbd in the title is theirs. */
+    it("leaves an icon nested inside a title element alone", () => {
+      renderTitleIcon(
+        <span>
+          <SettingsIcon data-testid="icon" />
+        </span>,
+      );
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(false);
+    });
+
+    it("leaves an icon outside the title alone", () => {
+      render(
+        <Card title="Billing">{<SettingsIcon data-testid="icon" />}</Card>,
+      );
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(false);
+    });
   });
 
   it("renders children in the body", () => {

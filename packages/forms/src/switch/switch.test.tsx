@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
 
+import { borderedRow, rowHas } from "../shared/bordered-row-selectors";
 import { matchesComposition } from "../shared/matches-composition";
 import { Switch } from "./switch";
 import type { SwitchProps } from "./switch.types";
@@ -426,5 +427,34 @@ describe("Switch row disabled treatment", () => {
   it("leaves the row undimmed while the switch is enabled", () => {
     const { container } = render(<Switch label="Dark mode" />);
     expect(matchesComposition(row(container), "disabled-within")).toBe(false);
+  });
+});
+
+/* The bordered row's state rules live in the checkbox module and read the row's
+   own control as a direct child, so the switch has to render there. */
+describe("Switch bordered row", () => {
+  const row = (container: HTMLElement) =>
+    container.querySelector("[data-slot='field-row']");
+
+  it("takes the checked fill from its own switch", () => {
+    const { container: on } = render(
+      <Switch bordered defaultChecked label="Dark mode" />,
+    );
+    expect(rowHas(row(on), borderedRow.checked)).toBe(true);
+
+    const { container: off } = render(<Switch bordered label="Dark mode" />);
+    expect(rowHas(row(off), borderedRow.checked)).toBe(false);
+  });
+
+  it("drops the hover fill while its own switch is read-only", () => {
+    const { container: readOnly } = render(
+      <Switch bordered readOnly label="Dark mode" />,
+    );
+    expect(rowHas(row(readOnly), borderedRow.readOnly)).toBe(true);
+
+    const { container: editable } = render(
+      <Switch bordered label="Dark mode" />,
+    );
+    expect(rowHas(row(editable), borderedRow.readOnly)).toBe(false);
   });
 });

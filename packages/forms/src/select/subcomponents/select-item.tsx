@@ -38,11 +38,18 @@ export const SelectItem = <Value = string,>({
       >
         {children}
       </ListItem>
+      {/* Kept mounted on every row so checking one never changes its width,
+          and with it the popup's; the CSS hides it until the row is
+          selected. `children` replaces Base UI's default `✔️`, which would
+          otherwise land inside the icon and in the row's text. */}
       <BaseSelect.ItemIndicator
         data-slot="select-item-indicator"
         className={styles["select-item-indicator"]}
+        keepMounted
         render={<CheckIcon />}
-      />
+      >
+        {null}
+      </BaseSelect.ItemIndicator>
     </BaseSelect.Item>
   );
 };

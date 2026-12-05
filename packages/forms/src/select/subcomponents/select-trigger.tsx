@@ -2,7 +2,7 @@
 
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { Group } from "@uiid/layout";
-import { cx } from "@uiid/utils";
+import { cx, isRenderable } from "@uiid/utils";
 
 import { inputColorClassName } from "../../input/input.styles";
 import { inputVariants } from "../../input/input.variants";
@@ -22,7 +22,9 @@ export const SelectTrigger = ({
   children,
   ...props
 }: SelectTriggerProps) => {
-  const hasSlots = Boolean(before || after);
+  const hasBefore = isRenderable(before);
+  const hasAfter = isRenderable(after);
+  const hasSlots = hasBefore || hasAfter;
 
   return (
     <BaseSelect.Trigger
@@ -53,13 +55,13 @@ export const SelectTrigger = ({
       )}
       {...props}
     >
-      {before && (
+      {hasBefore && (
         <span data-slot="select-before" className={styles["select-slot"]}>
           {before}
         </span>
       )}
       {children}
-      {after && (
+      {hasAfter && (
         <span data-slot="select-after" className={styles["select-slot"]}>
           {after}
         </span>

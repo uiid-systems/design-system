@@ -404,6 +404,42 @@ describe("List markers", () => {
 // `var()`-valued declaration — so a computed-style assertion here would pass
 // whatever the CSS said. The rendered result is verified in Storybook.
 
+/** The declarations of the first rule whose selector is exactly `selector`. */
+const ruleBody = (selector: string) => {
+  const start = listCss.indexOf(`\n${selector} {`);
+  if (start === -1) throw new Error(`No rule for ${selector}`);
+  return listCss.slice(start, listCss.indexOf("\n}", start));
+};
+
+// ============================================
+// ICON ALIGNMENT
+// ============================================
+// The item icon used to be nudged down by a quarter of its own size, which
+// centred it on the label's first line at one type size only. Its offset is
+// now half the space one line of label leaves around it, so it follows the
+// label's font size and line height. Asserted against the stylesheet for the
+// same reason as the theming hooks below: happy-dom does no layout.
+
+describe("list.module.css icon alignment", () => {
+  it("offsets the item icon from the label's line box, not a fixed nudge", () => {
+    const body = ruleBody(".list-item-icon");
+    expect(body).not.toContain("translateY");
+    expect(body).toMatch(
+      /margin-block-start: calc\(\s*\(var\(--text-0-font-size\) \* var\(--text-0-line-height\) - var\(--list-icon-size\)\) \/ 2\s*\)/,
+    );
+  });
+
+  it.each([".list-item-icon", ".list-group-icon"])(
+    "keeps %s square and unshrinkable beside a long label",
+    (selector) => {
+      const body = ruleBody(selector);
+      expect(body).toContain("flex-shrink: 0");
+      expect(body).toContain("width: var(--list-icon-size)");
+      expect(body).toContain("height: var(--list-icon-size)");
+    },
+  );
+});
+
 describe("list.module.css theming hooks", () => {
   it("falls back to --shade-foreground for the icon", () => {
     expect(listCss).toContain(
@@ -415,6 +451,12 @@ describe("list.module.css theming hooks", () => {
     expect(listCss).toContain(".list-item-icon {");
     expect(listCss).not.toMatch(/\[data-slot/);
     expect(listCss).not.toMatch(/\.list-item svg/);
+  });
+
+  it("colours a group icon like an item icon", () => {
+    expect(ruleBody(".list-group-icon")).toContain(
+      "color: var(--list-icon-color, var(--shade-foreground))",
+    );
   });
 
   it("falls back to --shade-muted for the description", () => {
@@ -458,5 +500,28 @@ describe("List parts composed by hand", () => {
 
     rerender(<ListGroupHeader />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+/* Truthiness drops a `0` and keeps an empty array, so both checks read
+   `isRenderable` instead. */
+describe("ListItem empty content", () => {
+  it("renders a description of 0", () => {
+    render(<ListItem label="A" description={0} />);
+    expect(screen.getByText("0")).toHaveAttribute(
+      "data-slot",
+      "list-text-description",
+    );
+  });
+
+  it.each([
+    ["an empty array", []],
+    ["an array of nothing", [null, false]],
+  ])("falls back to the label when children are %s", (_, children) => {
+    render(<ListItem label="A">{children}</ListItem>);
+    expect(screen.getByText("A")).toHaveAttribute(
+      "data-slot",
+      "list-text-label",
+    );
   });
 });

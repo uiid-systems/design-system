@@ -42,6 +42,10 @@ export const PromptInput = ({
      directly would leave `data-filled` stale. */
   const isControlled = value !== undefined;
   const [draft, setDraft] = useState(() => String(defaultValue ?? ""));
+  const currentText = isControlled ? value : draft;
+  /* Blank text disables Send, so pressing it never silently does nothing.
+     Stop shows while generating and must stay pressable with the text empty. */
+  const isBlank = String(currentText).trim() === "";
 
   const handleValueChange: NonNullable<TextareaProps["onValueChange"]> = (
     next,
@@ -90,7 +94,7 @@ export const PromptInput = ({
         w="full"
         label={label}
         disabled={disabled}
-        value={isControlled ? value : draft}
+        value={currentText}
         onValueChange={handleValueChange}
         className={styles["textarea"]}
         onKeyDown={handleKeyDown}
@@ -115,7 +119,7 @@ export const PromptInput = ({
             <PromptInputSubmit
               status={status}
               onStop={onStop}
-              disabled={disabled}
+              disabled={disabled || (!isGenerating && isBlank)}
             />
           </Group>
         }

@@ -7,6 +7,7 @@ import { Popover } from "./popover";
 import type { PopoverProps } from "./popover.types";
 
 import styles from "./popover.module.css";
+import css from "./popover.module.css?raw";
 
 /* Stand-ins for `Button` and `Text`: a component that renders a real <button>
    and one that renders a <span>. */
@@ -738,6 +739,15 @@ describe("Popover", () => {
 
     it("composes the shared scrolling-body treatment", () => {
       expect(styles["popover-popup"]).toContain("composes-popup-scroll-body");
+    });
+
+    // happy-dom has no layout, so the cap is read from the stylesheet; the
+    // NarrowViewport story checks it on a 320px screen.
+    it("caps its width at the space the positioner leaves, too", () => {
+      const rule = css.match(/\.popover-popup\s*\{[^}]*\}/)?.[0];
+      expect(rule).toMatch(
+        /max-width:\s*min\(\s*var\(--popover-max-width\),\s*var\(--available-width\)\s*\)/,
+      );
     });
 
     it("leaves the body free to stretch to the popup's edges", () => {

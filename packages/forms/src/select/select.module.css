@@ -77,6 +77,11 @@
   width: var(--list-icon-size);
 }
 
+/* Mounted on every row to hold its width; shown only once the row is picked. */
+.select-item-indicator:not([data-selected]) {
+  visibility: hidden;
+}
+
 .select-icon {
   flex-shrink: 0;
   height: var(--forms-icon-size);

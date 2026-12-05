@@ -4,6 +4,7 @@ import { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
 
 import { Form } from "../form/form";
+import { borderedRow, rowHas } from "../shared/bordered-row-selectors";
 import { Checkbox } from "./checkbox";
 import type { CheckboxIndicatorProps, CheckboxProps } from "./checkbox.types";
 
@@ -467,5 +468,115 @@ describe("Checkbox FieldProps", () => {
     expect(row?.className).toContain("row-size-large");
     expect(row).not.toHaveClass(styles["toggle-reversed"]);
     expect(row).not.toHaveClass(styles["toggle-bordered"]);
+  });
+});
+
+/*
+ * The bordered row's state rules. The test DOM loads no CSS, so each rule's
+ * selector is captured off the module source and run against the rendered
+ * row. Whether a link in the text really takes the click needs hit-testing,
+ * which happy-dom does not do: the `BorderedWithLink` story covers that in a
+ * browser.
+ */
+describe("Checkbox bordered row", () => {
+  const OWN_CHECKED = borderedRow.checked;
+  const OWN_FOCUS = borderedRow.focus;
+  const OWN_READONLY = borderedRow.readOnly;
+  const TEXT_CONTROL = borderedRow.textControl;
+
+  const row = (container: HTMLElement) =>
+    container.querySelector("[data-slot='field-row']") as HTMLElement;
+  const has = rowHas;
+
+  it("scopes the checked, focus and read-only rules to the row's own control", () => {
+    for (const selector of [OWN_CHECKED, OWN_FOCUS, OWN_READONLY]) {
+      expect(selector.startsWith("> ")).toBe(true);
+    }
+  });
+
+  it("matches a checked row and leaves one with a nested checked control neutral", () => {
+    const { container: own } = render(
+      <Checkbox bordered defaultChecked label="Accept terms" />,
+    );
+    expect(has(row(own), OWN_CHECKED)).toBe(true);
+
+    const { container: nested } = render(
+      <Checkbox
+        bordered
+        label="Accept terms"
+        description={<Checkbox defaultChecked aria-label="Nested" />}
+      />,
+    );
+    expect(has(row(nested), OWN_CHECKED)).toBe(false);
+  });
+
+  it("gives an indeterminate row the checked fill", () => {
+    const { container } = render(
+      <Checkbox bordered indeterminate label="Select all" />,
+    );
+    expect(has(row(container), OWN_CHECKED)).toBe(true);
+  });
+
+  it("rings the row for its own control's focus only", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <Checkbox
+        bordered
+        label="Accept terms"
+        description={<Checkbox aria-label="Nested" />}
+      />,
+    );
+    await user.tab();
+    expect(
+      screen.getByRole("checkbox", { name: "Accept terms" }),
+    ).toHaveFocus();
+    expect(has(row(container), OWN_FOCUS)).toBe(true);
+
+    await user.tab();
+    expect(screen.getByRole("checkbox", { name: "Nested" })).toHaveFocus();
+    expect(has(row(container), OWN_FOCUS)).toBe(false);
+  });
+
+  it("drops the hover fill from a read-only row, checked or not", () => {
+    /* Once for the resting row, once for the checked one, and no bare hover. */
+    expect(
+      borderedRow.source.split(`&:not(:has(${OWN_READONLY})):hover {`),
+    ).toHaveLength(3);
+    expect(borderedRow.source).not.toMatch(/^\s*&:hover \{/m);
+
+    const { container: readOnly } = render(
+      <Checkbox bordered readOnly label="Accept terms" />,
+    );
+    expect(has(row(readOnly), OWN_READONLY)).toBe(true);
+
+    const { container: editable } = render(
+      <Checkbox bordered label="Accept terms" />,
+    );
+    expect(has(row(editable), OWN_READONLY)).toBe(false);
+  });
+
+  it("lifts interactive content in the label and description, not plain text", () => {
+    const { container } = render(
+      <Checkbox
+        bordered
+        label={
+          <>
+            Accept the <a href="#terms">terms</a>
+          </>
+        }
+        description={
+          <>
+            <button type="button">Details</button> or <span>skip</span>
+          </>
+        }
+      />,
+    );
+    const lifted = [
+      ...row(container).querySelectorAll(`:scope ${TEXT_CONTROL}`),
+    ];
+    expect(lifted.map((element) => element.textContent)).toEqual([
+      "terms",
+      "Details",
+    ]);
   });
 });
