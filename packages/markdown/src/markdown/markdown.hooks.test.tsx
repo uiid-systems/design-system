@@ -1,6 +1,10 @@
 import { act, render, renderHook } from "@testing-library/react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
+import {
+  REVEAL_STREAM_CATCH_UP,
+  REVEAL_STREAM_MAX_RATE,
+} from "./markdown.constants";
 import { useStreamPace, useStreamReveal } from "./markdown.hooks";
 
 beforeEach(() => {
@@ -261,6 +265,44 @@ describe("useStreamPace", () => {
       text: "c d",
       streaming: false,
       streamId: 1,
+    });
+  });
+
+  it("keeps a one-chunk reply under the stream's top speed", () => {
+    const reply = `${Array.from({ length: 100 }, (_, i) => `w${i}`).join(" ")} `;
+    const { result } = renderHook(usePace, {
+      initialProps: { text: reply, streaming: true },
+    });
+    const shown = () => result.current.text.split(" ").filter(Boolean).length;
+
+    // Steps of 1ms, so the step size never limits the pace. Uncapped, the whole backlog would clear in REVEAL_STREAM_CATCH_UP ms.
+    advance(REVEAL_STREAM_CATCH_UP, 1);
+    // The first word goes out at once, then at most one per capped interval.
+    expect(shown()).toBeLessThanOrEqual(
+      1 + (REVEAL_STREAM_MAX_RATE * REVEAL_STREAM_CATCH_UP) / 1000,
+    );
+
+    advance(1000, 1);
+    expect(shown()).toBeLessThanOrEqual(
+      1 + (REVEAL_STREAM_MAX_RATE * (REVEAL_STREAM_CATCH_UP + 1000)) / 1000,
+    );
+    expect(result.current.text).not.toBe(reply);
+  });
+
+  it("lifts the top speed once the stream ends", () => {
+    const reply = `${Array.from({ length: 100 }, (_, i) => `w${i}`).join(" ")} `;
+    const { result, rerender } = renderHook(usePace, {
+      initialProps: { text: reply, streaming: true },
+    });
+    advance(REVEAL_STREAM_CATCH_UP, 1);
+
+    rerender({ text: reply, streaming: false });
+    // At the capped pace the ~90 words left would take over two seconds.
+    advance(1000, 1);
+    expect(result.current).toEqual({
+      text: reply,
+      streaming: false,
+      streamId: 0,
     });
   });
 

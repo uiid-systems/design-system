@@ -315,6 +315,54 @@ describe("Textarea Field.Control surface", () => {
   });
 });
 
+describe("Textarea keeps the field's aria wiring", () => {
+  const describedBy = () =>
+    screen.getByRole("textbox").getAttribute("aria-describedby")?.split(" ");
+
+  it("merges a caller's aria-describedby with the field's description", () => {
+    render(
+      <>
+        <span id="counter">0 / 40</span>
+        <Textarea label="Bio" description="Short" aria-describedby="counter" />
+      </>,
+    );
+    expect(describedBy()).toContain("counter");
+    expect(describedBy()).toContain(screen.getByText("Short").id);
+  });
+
+  it("merges a caller's aria-describedby with the field's error", () => {
+    render(
+      <>
+        <span id="counter">0 / 40</span>
+        <Textarea
+          label="Bio"
+          aria-describedby="counter"
+          FieldProps={{
+            invalid: true,
+            ErrorProps: { match: true, children: "Too short" },
+          }}
+        />
+      </>,
+    );
+    expect(describedBy()).toContain("counter");
+    expect(describedBy()).toContain(screen.getByText("Too short").id);
+  });
+
+  it("stays invalid when a caller passes aria-invalid false to an invalid field", () => {
+    render(
+      <Textarea
+        label="Bio"
+        aria-invalid={false}
+        FieldProps={{
+          invalid: true,
+          ErrorProps: { match: true, children: "Too short" },
+        }}
+      />,
+    );
+    expect(screen.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
+  });
+});
+
 describe("Textarea invalid treatment", () => {
   it("adopts the shared invalid composition", () => {
     render(<Textarea />);
@@ -720,6 +768,47 @@ describe("Textarea inert slots", () => {
       container.querySelector("[data-slot='input-after']"),
     ).toHaveAttribute("inert");
   });
+
+  it.each([true, "true"] as const)(
+    "makes the slots inert while the textarea is aria-disabled=%s",
+    async (ariaDisabled) => {
+      const user = userEvent.setup();
+      const { container } = render(
+        <Textarea
+          before="top"
+          after={<button type="button">Send</button>}
+          aria-disabled={ariaDisabled}
+        />,
+      );
+
+      expect(
+        container.querySelector("[data-slot='input-before']"),
+      ).toHaveAttribute("inert");
+      expect(
+        container.querySelector("[data-slot='input-after']"),
+      ).toHaveAttribute("inert");
+
+      await user.tab();
+      await user.tab();
+      expect(screen.getByRole("button", { name: "Send" })).not.toHaveFocus();
+    },
+  );
+
+  it.each([false, "false"] as const)(
+    "leaves the slots interactive while the textarea is aria-disabled=%s",
+    (ariaDisabled) => {
+      const { container } = render(
+        <Textarea before="top" after="bottom" aria-disabled={ariaDisabled} />,
+      );
+
+      expect(
+        container.querySelector("[data-slot='input-before']"),
+      ).not.toHaveAttribute("inert");
+      expect(
+        container.querySelector("[data-slot='input-after']"),
+      ).not.toHaveAttribute("inert");
+    },
+  );
 
   it("leaves the slots interactive while the textarea is enabled", () => {
     const { container } = render(<Textarea before="top" after="bottom" />);

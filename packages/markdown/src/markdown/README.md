@@ -1,6 +1,6 @@
 # Markdown
 
-> Renders a markdown string as plain HTML elements inside [`Prose`](../../../typography/src/prose/README.md), and keeps rendering cleanly while that string is still arriving. It is the renderer behind `@uiid/ai`'s message responses, reasoning and tool output, and stands on its own for any markdown you need to show. Parsing is [`markdown-to-jsx`](https://github.com/quantizor/markdown-to-jsx); styling is all `Prose`, and `reveal`'s word animation is a shared rule in `@uiid/tokens/globals.css`, so it ships no CSS of its own.
+> Renders a markdown string as plain HTML elements inside [`Prose`](../../../typography/src/prose/README.md), and keeps rendering cleanly while that string is still arriving. It is the renderer behind `@uiid/ai`'s message responses, reasoning and tool output, and stands on its own for any markdown you need to show. Parsing is [`markdown-to-jsx`](https://github.com/quantizor/markdown-to-jsx); styling is `Prose`, and `reveal`'s word animation is a shared rule in `@uiid/tokens/globals.css`. Its own stylesheet, `@uiid/markdown/globals.css` (included in `@uiid/design-system/globals.css`), only changes how streaming text wraps.
 
 Use Markdown when you want to:
 
@@ -58,6 +58,8 @@ With `streaming`, syntax whose closer has not arrived yet is held back rather th
 
 Nothing the reader has already seen disappears, because held-back syntax was never shown.
 
+While `streaming`, and with `reveal` until the last word has faded in, text wraps with `text-wrap: wrap` instead of `Prose`'s `pretty`, and headings drop `balance`. Both re-break lines as words arrive, moving words the reader has already seen. Once the text settles it wraps as `Prose` does, which can re-break its lines once.
+
 Turn `streaming` off once the message is complete (see [Limitations](#limitations)). Set it from the status you already have: `status === "streaming"` for a chat message, or the in-progress flag of a reasoning step or tool call.
 
 ### Word reveal
@@ -70,10 +72,10 @@ Add `reveal` and each word fades and un-blurs in as it arrives, with the same mo
 </Markdown>
 ```
 
-- Words are shown a whole word at a time at an even pace, not in the bursts they arrive in, about 250ms behind the stream. A burst speeds the pace up, so it never falls far behind. The unfinished word at the end waits until it is complete, so a word split across two chunks reveals whole.
+- Words are shown a whole word at a time at an even pace, not in the bursts they arrive in, about 250ms behind the stream. A burst speeds the pace up, so it never falls far behind, but while streaming it never passes 40 words a second, so a reply that lands in one chunk still reads as it reveals rather than flashing past. The unfinished word at the end waits until it is complete, so a word split across two chunks reveals whole.
 - A word animates once. When its closing `**` or `)` lands and the word moves into a `<strong>` or link, it does not fade in again, and one that was still fading carries on from where it was.
 - Inline code reveals as one piece. Code blocks are not animated.
-- Words animate only while text is arriving. When `streaming` turns off, the words not shown yet go out at the same pace and fade in like the rest. Once the last fade has finished, the per-word spans are dropped and the text renders as it would without `reveal`.
+- Words animate only while text is arriving. When `streaming` turns off, the cap lifts and the words not shown yet go out at the backlog's pace and fade in like the rest. Once the last fade has finished, the per-word spans are dropped and the text renders as it would without `reveal`.
 - Text with no spaces between words, like Chinese or Japanese, or a long URL, reveals as one piece.
 
 ## Links and images

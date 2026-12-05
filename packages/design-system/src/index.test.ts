@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 
+import * as ai from "@uiid/ai";
 import * as buttons from "@uiid/buttons";
 import * as cards from "@uiid/cards";
 import * as code from "@uiid/code";
@@ -22,6 +23,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 // packages the root serves; exact per-package name lists are still to be
 // written, as each package's own barrel test.
 const served = {
+  ai,
   buttons,
   cards,
   code,

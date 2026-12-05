@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Tool } from "@uiid/ai";
+import { expect } from "storybook/test";
 
 import * as Examples from "../../../../packages/ai/src/tool/tool.examples";
 
@@ -44,6 +45,27 @@ export const Basic: Story = {
 
 export const States: Story = {
   render: () => <Examples.States />,
+  // The status badge sizes and spaces its icon, so Tool adds no icon rule of its own.
+  play: async ({ canvasElement }) => {
+    const labels = [
+      ...canvasElement.querySelectorAll(
+        '[data-slot="tool-status"] [data-slot="badge-text"]',
+      ),
+    ];
+    await expect(labels.length).toBeGreaterThan(0);
+    for (const label of labels) {
+      const icon = label.querySelector("svg")!.getBoundingClientRect();
+      const node = [...label.childNodes].find(
+        (child) =>
+          child.nodeType === Node.TEXT_NODE && child.textContent?.trim(),
+      )!;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const text = range.getBoundingClientRect();
+      await expect(icon.height).toBeCloseTo(14, 0);
+      await expect(Math.abs(text.left - icon.right - 4)).toBeLessThanOrEqual(1);
+    }
+  },
 };
 
 export const Lifecycle: Story = {

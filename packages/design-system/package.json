@@ -1,6 +1,6 @@
 {
   "name": "@uiid/design-system",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "UIID Design System — all components in a single package",
   "license": "MIT",
   "author": "Adam Fratino",
@@ -55,6 +55,7 @@
     "dev": "node scripts/emit-icon-forwarders.mjs && vite build --watch"
   },
   "dependencies": {
+    "@uiid/ai": "workspace:*",
     "@uiid/buttons": "workspace:*",
     "@uiid/cards": "workspace:*",
     "@uiid/code": "workspace:*",

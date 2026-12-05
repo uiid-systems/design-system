@@ -170,6 +170,16 @@ export const Tool = ({
       : undefined) ?? (known ? status.label : part.state);
   const StatusIcon = status.icon;
 
+  /* With no children and nothing in the part to show, the default body is
+     empty, so the padded stack is left out rather than opening to blank
+     padding, as an `input-streaming` part with no input yet would. */
+  const isDefaultBody = isEmpty(children);
+  const hasBody =
+    !isDefaultBody ||
+    part.input !== undefined ||
+    part.output !== undefined ||
+    Boolean(part.errorText);
+
   return (
     <CollapsibleRoot
       data-slot="tool"
@@ -210,18 +220,20 @@ export const Tool = ({
       <CollapsiblePanel data-slot="tool-panel" w="full" instant={false}>
         {/* The padding sits here rather than on the panel, where `border-box`
             would stop the closing height at the padding instead of zero. */}
-        <Stack data-slot="tool-body" gap={4} p={4}>
-          {isEmpty(children) ? (
-            <ToolBody
-              input={part.input}
-              output={part.output}
-              errorText={part.errorText}
-              labels={labels}
-            />
-          ) : (
-            children
-          )}
-        </Stack>
+        {hasBody && (
+          <Stack data-slot="tool-body" gap={4} p={4}>
+            {isDefaultBody ? (
+              <ToolBody
+                input={part.input}
+                output={part.output}
+                errorText={part.errorText}
+                labels={labels}
+              />
+            ) : (
+              children
+            )}
+          </Stack>
+        )}
       </CollapsiblePanel>
     </CollapsibleRoot>
   );

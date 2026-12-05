@@ -49,6 +49,8 @@ Defaults: `gap={2}` and `ax="start"`, so the trigger hugs its label; the panel t
 
 Pass `label` to replace the English, as a string or as a function of `{ streaming, duration }`, where `duration` is the prop or else the measured seconds. A string label shimmers while streaming, like the default; any other node renders as itself, since `Shimmer` sizes its sweep from a string.
 
+**No text yet.** While `children` is empty, as at the very start of a stream, there is nothing to expand, so the block renders the label row alone as `data-slot="reasoning-label"`, with no button, chevron or panel. The root stays mounted, so the duration still counts from when `streaming` turned on, and the trigger appears, already open while streaming, once text arrives.
+
 **Open state.** An uncontrolled block opens when `streaming` turns on, whether it mounts that way or changes later, and closes one second after it turns off. Pass `defaultOpen={false}` to keep it closed while it streams. A block that never streamed never auto-closes, so a finished transcript rendered with `defaultOpen` stays open. Calling `details.cancel()` in `onOpenChange` keeps an uncontrolled block where it is, as it would on a bare Base UI `Collapsible`.
 
 **Controlled.** With `open` the block does none of this. It stays where the prop says, and `onOpenChange` fires only when the trigger is pressed. A controlled caller owns the timing, which is also why Base UI's event details are only ever real ones.

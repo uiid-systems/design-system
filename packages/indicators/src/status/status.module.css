@@ -7,6 +7,7 @@
   background-color: var(--shade-foreground);
   border-radius: 99999px;
   display: inline-block;
+  flex-shrink: 0;
   width: 0.5rem;
 }
 

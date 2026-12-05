@@ -1,6 +1,6 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { ListItem } from "@uiid/lists";
-import { cx } from "@uiid/utils";
+import { cx, isRenderable } from "@uiid/utils";
 
 import type { MenuRadioItemProps } from "../menu.types";
 import { MenuRadioItemIndicator } from "./menu-radio-item-indicator";
@@ -24,7 +24,7 @@ export const MenuRadioItem = ({
     >
       {/* As in `MenuCheckboxItem`: `children` replace the label block inside
           `ListItem` and the indicator after it, and the check below uses the
-          same falsy test as `ListItem`'s fallback. */}
+          same `isRenderable` test as `ListItem`'s fallback. */}
       <ListItem
         render={<div />}
         w="full"
@@ -34,7 +34,7 @@ export const MenuRadioItem = ({
       >
         {children}
       </ListItem>
-      {!children && <MenuRadioItemIndicator />}
+      {!isRenderable(children) && <MenuRadioItemIndicator />}
     </BaseMenu.RadioItem>
   );
 };

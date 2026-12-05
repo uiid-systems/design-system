@@ -103,6 +103,54 @@ describe("Input field wiring", () => {
   });
 });
 
+describe("Input keeps the field's aria wiring", () => {
+  const describedBy = () =>
+    screen.getByRole("textbox").getAttribute("aria-describedby")?.split(" ");
+
+  it("merges a caller's aria-describedby with the field's description", () => {
+    render(
+      <>
+        <span id="counter">0 / 40</span>
+        <Input label="Bio" description="Short" aria-describedby="counter" />
+      </>,
+    );
+    expect(describedBy()).toContain("counter");
+    expect(describedBy()).toContain(screen.getByText("Short").id);
+  });
+
+  it("merges a caller's aria-describedby with the field's error", () => {
+    render(
+      <>
+        <span id="counter">0 / 40</span>
+        <Input
+          label="Bio"
+          aria-describedby="counter"
+          FieldProps={{
+            invalid: true,
+            ErrorProps: { match: true, children: "Too short" },
+          }}
+        />
+      </>,
+    );
+    expect(describedBy()).toContain("counter");
+    expect(describedBy()).toContain(screen.getByText("Too short").id);
+  });
+
+  it("stays invalid when a caller passes aria-invalid false to an invalid field", () => {
+    render(
+      <Input
+        label="Bio"
+        aria-invalid={false}
+        FieldProps={{
+          invalid: true,
+          ErrorProps: { match: true, children: "Too short" },
+        }}
+      />,
+    );
+    expect(screen.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
+  });
+});
+
 describe("Input invalid treatment", () => {
   it("adopts the shared invalid composition", () => {
     render(<Input />);
@@ -657,6 +705,47 @@ describe("Input inert slots", () => {
       container.querySelector("[data-slot='input-after']"),
     ).toHaveAttribute("inert");
   });
+
+  it.each([true, "true"] as const)(
+    "makes the slots inert while the input is aria-disabled=%s",
+    async (ariaDisabled) => {
+      const user = userEvent.setup();
+      const { container } = render(
+        <Input
+          before="$"
+          after={<button type="button">Go</button>}
+          aria-disabled={ariaDisabled}
+        />,
+      );
+
+      expect(
+        container.querySelector("[data-slot='input-before']"),
+      ).toHaveAttribute("inert");
+      expect(
+        container.querySelector("[data-slot='input-after']"),
+      ).toHaveAttribute("inert");
+
+      await user.tab();
+      await user.tab();
+      expect(screen.getByRole("button", { name: "Go" })).not.toHaveFocus();
+    },
+  );
+
+  it.each([false, "false"] as const)(
+    "leaves the slots interactive while the input is aria-disabled=%s",
+    (ariaDisabled) => {
+      const { container } = render(
+        <Input before="$" after="USD" aria-disabled={ariaDisabled} />,
+      );
+
+      expect(
+        container.querySelector("[data-slot='input-before']"),
+      ).not.toHaveAttribute("inert");
+      expect(
+        container.querySelector("[data-slot='input-after']"),
+      ).not.toHaveAttribute("inert");
+    },
+  );
 
   it("leaves the slots interactive while the input is enabled", () => {
     const { container } = render(<Input before="$" after="USD" />);

@@ -91,6 +91,15 @@
     }
   }
 
+  /*
+   * Bare links draw the same focus ring as Button. Zero specificity, and the
+   * lowest layer, so a component that styles its own link focus still wins.
+   */
+  :where(a:focus-visible) {
+    outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
+    outline-offset: var(--globals-outline-offset);
+  }
+
   .sr-only {
     position: absolute !important;
     width: 1px !important;

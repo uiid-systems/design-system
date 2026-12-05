@@ -7,6 +7,8 @@ import { Markdown } from "./markdown";
 import * as Examples from "./markdown.examples";
 import type { MarkdownOverrides } from "./markdown.types";
 
+import streamStyles from "./markdown-streaming.module.css";
+
 const overrides: MarkdownOverrides = {
   a: (props: ComponentPropsWithoutRef<"a">) => (
     <a data-override="a" {...props} />
@@ -111,6 +113,17 @@ describe("Markdown", () => {
       );
     });
 
+    it("wraps without re-breaking lines while streaming, and as before once settled", () => {
+      const { container, rerender } = render(
+        <Markdown streaming>{"Hello wor"}</Markdown>,
+      );
+      const root = container.querySelector('[data-slot="markdown"]');
+      expect(root).toHaveClass(streamStyles.streaming);
+
+      rerender(<Markdown>{"Hello world"}</Markdown>);
+      expect(root).not.toHaveClass(streamStyles.streaming);
+    });
+
     it("keeps every word of finished text when off", () => {
       render(<Markdown>{"final text with a stray `backtick"}</Markdown>);
 
@@ -158,6 +171,31 @@ describe("Markdown", () => {
       expect(words(container)).toEqual(["one", "two", "-", "three"]);
       wait(400);
       expect(container).toHaveTextContent("one two - three four");
+    });
+
+    it("wraps without re-breaking lines until the last word has revealed", () => {
+      const { container, rerender } = render(
+        <Markdown streaming reveal>
+          {"Hello there "}
+        </Markdown>,
+      );
+      const root = container.querySelector('[data-slot="markdown"]');
+      expect(root).toHaveClass(streamStyles.streaming);
+
+      rerender(<Markdown reveal>{"Hello there"}</Markdown>);
+      wait(100);
+      expect(root).toHaveClass(streamStyles.streaming);
+
+      wait(1000);
+      expect(container.querySelector("p span")).toBeNull();
+      expect(root).not.toHaveClass(streamStyles.streaming);
+    });
+
+    it("leaves finished text's wrapping alone", () => {
+      const { container } = render(<Markdown reveal>{"Hello there"}</Markdown>);
+      expect(container.querySelector('[data-slot="markdown"]')).not.toHaveClass(
+        streamStyles.streaming,
+      );
     });
 
     it("holds back the unfinished last word, then animates it when streaming stops", () => {

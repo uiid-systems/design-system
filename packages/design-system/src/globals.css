@@ -2,6 +2,7 @@
 @import "@uiid/tokens/globals.css";
 
 /* Component styles */
+@import "@uiid/ai/globals.css";
 @import "@uiid/buttons/globals.css";
 @import "@uiid/cards/globals.css";
 @import "@uiid/code/globals.css";
@@ -10,6 +11,7 @@
 @import "@uiid/interactive/globals.css";
 @import "@uiid/layout/globals.css";
 @import "@uiid/lists/globals.css";
+@import "@uiid/markdown/globals.css";
 @import "@uiid/navigation/globals.css";
 @import "@uiid/overlays/globals.css";
 @import "@uiid/tables/globals.css";

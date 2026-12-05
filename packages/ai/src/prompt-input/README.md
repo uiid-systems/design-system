@@ -58,7 +58,7 @@ Tools are plain `Button`s. `variant="ghost" shape="square" size="xsmall"` with a
 
 ## Behavior
 
-Enter sends when the text is not blank and the status is `ready` or `error`. Shift+Enter inserts a newline. Enter during an IME composition is left to the composition. Enter while `submitted` or `streaming` does nothing, and so does pressing Send on blank text; the button is not disabled for it.
+Enter sends when the text is not blank and the status is `ready` or `error`. Shift+Enter inserts a newline. Enter during an IME composition is left to the composition. Enter while `submitted` or `streaming` does nothing, and so does Enter on blank text. While the text is blank or only whitespace, Send is disabled, through `aria-disabled` so it stays focusable, and typing a character enables it again; this holds whether the text is controlled or not. Stop is never disabled for blank text.
 
 After `onSubmit`, an uncontrolled textarea is emptied at once. The call is not awaited: with `useChat`, the message is already in the transcript, and a draft kept until a promise settled would be a second copy of it. A controlled `value` is left alone.
 
