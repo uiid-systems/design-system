@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.10.2](https://github.com/uiid-systems/design-system/compare/v0.10.1...v0.10.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **tokens:** give bare links the system focus ring ([#804](https://github.com/uiid-systems/design-system/issues/804)) ([57be934](https://github.com/uiid-systems/design-system/commit/57be934df08ebf505523121a062c89dbfd56d83b))
+* **ui:** cap picker popups to the available room and scroll the list ([#817](https://github.com/uiid-systems/design-system/issues/817)) ([6cb8bbb](https://github.com/uiid-systems/design-system/commit/6cb8bbbf740fda385222b6a601737ea5a37c9f88))
+* **ui:** centre the list icon on the label's first line and colour group icons ([#805](https://github.com/uiid-systems/design-system/issues/805)) ([cc1852d](https://github.com/uiid-systems/design-system/commit/cc1852d85bddff89807ebff8aa32f2fb35394699))
+* **ui:** describe a Switch by its row's description and error ([#799](https://github.com/uiid-systems/design-system/issues/799)) ([8edba80](https://github.com/uiid-systems/design-system/commit/8edba8072a9838f007c1239055d953473c81eeca))
+* **ui:** disable PromptInput Send while the text is blank ([#802](https://github.com/uiid-systems/design-system/issues/802)) ([246ab70](https://github.com/uiid-systems/design-system/commit/246ab703bb3b6de4691f62b41a6742856bd4a4f2))
+* **ui:** give the Select listbox an accessible name ([#796](https://github.com/uiid-systems/design-system/issues/796)) ([cb1de56](https://github.com/uiid-systems/design-system/commit/cb1de561fc7868d45e7c92e60d1dab9e85da1d6e))
+* **ui:** keep the field's aria-describedby and aria-invalid on Textarea ([#795](https://github.com/uiid-systems/design-system/issues/795)) ([2fb73d0](https://github.com/uiid-systems/design-system/commit/2fb73d06ea80ace3d84ef1d9ae2941a2e16bf77e))
+* **ui:** keep the popover popup within the available width ([#798](https://github.com/uiid-systems/design-system/issues/798)) ([2032c5e](https://github.com/uiid-systems/design-system/commit/2032c5e7e011d267855af713d7b2a542174aaf4f))
+* **ui:** let ConversationContent centre as a capped column ([#801](https://github.com/uiid-systems/design-system/issues/801)) ([e54c3a9](https://github.com/uiid-systems/design-system/commit/e54c3a93c944108db0a03f34d3d35bb8e8ab03a8))
+* **ui:** make bordered choice row links clickable and scope row states to its own control ([#808](https://github.com/uiid-systems/design-system/issues/808)) ([af17f59](https://github.com/uiid-systems/design-system/commit/af17f596902989cda537e6b3d9c78ca2b557739a))
+* **ui:** make Input and Textarea slots inert while aria-disabled ([#806](https://github.com/uiid-systems/design-system/issues/806)) ([f156955](https://github.com/uiid-systems/design-system/commit/f15695594756a3bbaa9d4898c6971da9e38bca14))
+* **ui:** pass Select w to the field root and stop its check indicator leaking text ([#811](https://github.com/uiid-systems/design-system/issues/811)) ([1f93899](https://github.com/uiid-systems/design-system/commit/1f938992f56bf135f4fd0d5108b3c3accbc5cee2))
+* **ui:** render no tool body when the part has nothing to show ([#794](https://github.com/uiid-systems/design-system/issues/794)) ([5d2a63a](https://github.com/uiid-systems/design-system/commit/5d2a63a1e3e8492607f19872a1780e47519b6086))
+* **ui:** show Reasoning's label alone until there is text ([#800](https://github.com/uiid-systems/design-system/issues/800)) ([e047648](https://github.com/uiid-systems/design-system/commit/e047648e6883a3ed5688bdc9ca7f5c3be612e533))
+* **ui:** show the invalid edge on Switch and reverse its thumb in RTL ([#803](https://github.com/uiid-systems/design-system/issues/803)) ([6db16b1](https://github.com/uiid-systems/design-system/commit/6db16b1fbf66a5bce6e111a94f39a2b8992caa8f))
+* **ui:** size a bare icon in a card title and correct the hover note ([#809](https://github.com/uiid-systems/design-system/issues/809)) ([d755784](https://github.com/uiid-systems/design-system/commit/d7557848cbd126cd0d2a5be90f4c30e36b3a74d2))
+* **ui:** size and space icons in a Badge, drop its dead border variable, keep the Status dot from shrinking ([#810](https://github.com/uiid-systems/design-system/issues/810)) ([d9669bb](https://github.com/uiid-systems/design-system/commit/d9669bb8ce978e44340e60ec8568d3ef984cf808))
+* **ui:** stop streaming markdown re-breaking lines and cap the reveal pace ([#815](https://github.com/uiid-systems/design-system/issues/815)) ([143629c](https://github.com/uiid-systems/design-system/commit/143629cc8c437245d887490ff5c434d799b66736))
+* **ui:** style markdown tables, scroll wide ones and make tables and code blocks keyboard reachable ([#816](https://github.com/uiid-systems/design-system/issues/816)) ([02dac3c](https://github.com/uiid-systems/design-system/commit/02dac3c90ec93338a4d0ec355c2de778cd36c839))
+* **ui:** use isRenderable for empty-content checks in ListItem and Select ([#797](https://github.com/uiid-systems/design-system/issues/797)) ([85e1ccb](https://github.com/uiid-systems/design-system/commit/85e1ccbc14bfb3e94c40725b25e94204eea65d17))
+
 ## [0.10.1](https://github.com/uiid-systems/design-system/compare/v0.10.0...v0.10.1) (2026-12-05)
 
 
