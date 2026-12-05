@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/uiid-systems/design-system/compare/v0.10.0...v0.10.1) (2026-12-05)
+
+
+### Features
+
+* **ui:** publish @uiid/ai ([#813](https://github.com/uiid-systems/design-system/issues/813)) ([3c1c105](https://github.com/uiid-systems/design-system/commit/3c1c1054da12703fdff35907afcb2fa0d29d3666))
+
 ## [0.10.0](https://github.com/uiid-systems/design-system/compare/v0.9.0...v0.10.0) (2026-11-28)
 
 
