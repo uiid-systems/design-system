@@ -6,6 +6,7 @@ import { Badge } from "./badge";
 import * as Examples from "./badge.examples";
 
 import styles from "./badge.module.css";
+import badgeCss from "./badge.module.css?raw";
 
 const part = (container: HTMLElement, slot: string) =>
   container.querySelector(`[data-slot='${slot}']`);
@@ -87,6 +88,12 @@ describe("Badge", () => {
   it("stays on its shade defaults without a color", () => {
     const { container } = render(<Badge>New</Badge>);
     expect(part(container, "badge")).not.toHaveClass(styles["colored"]);
+  });
+
+  // Icon size, gap and Status alignment are checked rendered, in the
+  // WithIcon and WithStatus story play functions.
+  it("declares no border variable, since no border is drawn", () => {
+    expect(badgeCss).not.toMatch(/--badge-border:/);
   });
 });
 

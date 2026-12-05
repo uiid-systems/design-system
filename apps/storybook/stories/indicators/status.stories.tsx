@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Group, Stack, Status } from "@uiid/design-system";
+import { expect } from "storybook/test";
 
 const meta = {
   title: "Indicators/Status",
@@ -69,4 +70,17 @@ export const Colors: Story = {
       </Group>
     </Stack>
   ),
+};
+
+/* A label wider than its container wraps; the dot keeps its size. */
+export const LongLabel: Story = {
+  render: (args) => (
+    <Status {...args} color="green" maxw={120}>
+      Connected to the primary region and syncing every change
+    </Status>
+  ),
+  play: async ({ canvasElement }) => {
+    const dot = canvasElement.querySelector('[data-slot="status-dot"]')!;
+    await expect(dot.getBoundingClientRect().width).toBeCloseTo(8, 0);
+  },
 };
