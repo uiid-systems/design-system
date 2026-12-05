@@ -215,6 +215,36 @@ describe("Tool", () => {
     expect(panel.firstElementChild).toContainElement(getInput());
   });
 
+  it("renders no body while the part has nothing to show", () => {
+    const empty = part({
+      state: "input-streaming",
+      input: undefined,
+      output: undefined,
+    });
+    const { rerender } = render(<Tool part={empty} defaultOpen />);
+
+    const getBody = () => document.querySelector("[data-slot='tool-body']");
+    expect(getBody()).not.toBeInTheDocument();
+    // The trigger is left as it is: still a button that toggles the panel.
+    expect(screen.getByRole("button")).toHaveAttribute("aria-expanded", "true");
+
+    rerender(<Tool part={{ ...empty, input: { q: "w" } }} defaultOpen />);
+    expect(getBody()).toContainElement(getInput());
+
+    rerender(<Tool part={{ ...empty, output: "done" }} defaultOpen />);
+    expect(getBody()).toContainElement(getOutput());
+
+    rerender(<Tool part={{ ...empty, errorText: "boom" }} defaultOpen />);
+    expect(getBody()).toContainElement(getOutput());
+
+    rerender(
+      <Tool part={empty} defaultOpen>
+        <div data-testid="custom-body">custom</div>
+      </Tool>,
+    );
+    expect(getBody()).toContainElement(screen.getByTestId("custom-body"));
+  });
+
   it("marks a disabled trigger, which keeps the card closed", async () => {
     const user = userEvent.setup();
     render(<Tool part={part()} disabled />);
