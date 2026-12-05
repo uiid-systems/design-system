@@ -1771,3 +1771,100 @@ describe("Select ListProps", () => {
     void (<Select ListProps={{ children: "Other" }} />);
   });
 });
+
+describe("Select names its listbox", () => {
+  const items = [
+    { value: "apple", label: "Apple" },
+    { value: "pear", label: "Pear" },
+  ];
+
+  it("points the listbox at the Field's label", () => {
+    render(<Select label="Fruit" items={items} defaultOpen />);
+
+    const listbox = screen.getByRole("listbox", { name: "Fruit" });
+    const label = screen.getByText("Fruit");
+
+    expect(label.id).not.toBe("");
+    expect(listbox).toHaveAttribute("aria-labelledby", label.id);
+  });
+
+  it("keeps a label id passed through FieldProps", () => {
+    render(
+      <Select
+        label="Fruit"
+        items={items}
+        defaultOpen
+        FieldProps={{ LabelProps: { id: "fruit-label" } }}
+      />,
+    );
+
+    expect(screen.getByText("Fruit")).toHaveAttribute("id", "fruit-label");
+    expect(screen.getByRole("listbox", { name: "Fruit" })).toHaveAttribute(
+      "aria-labelledby",
+      "fruit-label",
+    );
+  });
+
+  it("takes the trigger's aria-label when no label renders", () => {
+    render(<Select aria-label="Fruit" items={items} defaultOpen />);
+
+    expect(screen.getByRole("listbox", { name: "Fruit" })).toHaveAttribute(
+      "aria-label",
+      "Fruit",
+    );
+  });
+
+  it("takes an aria-label passed through TriggerProps", () => {
+    render(
+      <Select
+        TriggerProps={{ "aria-label": "Fruit" }}
+        items={items}
+        defaultOpen
+      />,
+    );
+
+    expect(screen.getByRole("listbox", { name: "Fruit" })).toBeInTheDocument();
+  });
+
+  it("takes the trigger's aria-labelledby when no label renders", () => {
+    render(
+      <>
+        <span id="external-fruit">Fruit</span>
+        <Select aria-labelledby="external-fruit" items={items} defaultOpen />
+      </>,
+    );
+
+    expect(screen.getByRole("listbox", { name: "Fruit" })).toHaveAttribute(
+      "aria-labelledby",
+      "external-fruit",
+    );
+  });
+
+  it("lets ListProps' aria-label override the label", () => {
+    render(
+      <Select
+        label="Fruit"
+        items={items}
+        defaultOpen
+        ListProps={{ "aria-label": "Fruit options" }}
+      />,
+    );
+
+    const listbox = screen.getByRole("listbox", { name: "Fruit options" });
+    expect(listbox).not.toHaveAttribute("aria-labelledby");
+  });
+
+  it("lets ListProps' aria-label override the trigger's name", () => {
+    render(
+      <Select
+        aria-label="Fruit"
+        items={items}
+        defaultOpen
+        ListProps={{ "aria-label": "Fruit options" }}
+      />,
+    );
+
+    const listbox = screen.getByRole("listbox", { name: "Fruit options" });
+    expect(listbox).not.toHaveAttribute("aria-labelledby");
+  });
+});

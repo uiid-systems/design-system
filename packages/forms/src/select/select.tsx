@@ -1,7 +1,7 @@
 "use client";
 
 import { definedProps, splitDomAttributes } from "@uiid/utils";
-import { Children, isValidElement, useMemo } from "react";
+import { Children, isValidElement, useId, useMemo } from "react";
 
 import { Field } from "../field/field";
 import { resolveItemKey } from "../shared/item-utils";
@@ -12,6 +12,7 @@ import type {
   SelectProps,
   SelectRootProps,
 } from "./select.types";
+import { getSelectListName } from "./select.utils";
 import {
   SelectRoot,
   SelectTrigger,
@@ -96,6 +97,10 @@ export function Select<
   // `data-*` hook is meant to go.
   const [domAttributes, rootProps] = splitDomAttributes(props);
 
+  // Select owns the label's id so the listbox can point at it too.
+  const generatedLabelId = useId();
+  const labelId = FieldProps?.LabelProps?.id ?? generatedLabelId;
+
   // Top-level props win over the same key in RootProps, so a value set only
   // in RootProps is the one to read whenever the top level leaves it unset.
   const isMultiple = multiple ?? RootProps?.multiple;
@@ -152,6 +157,7 @@ export function Select<
   return (
     <Field
       {...FieldProps}
+      LabelProps={{ ...FieldProps?.LabelProps, id: labelId }}
       {...definedProps({
         name: fieldName,
         label,
@@ -195,7 +201,16 @@ export function Select<
           {backdrop && <SelectBackdrop {...BackdropProps} />}
           <SelectPositioner {...PositionerProps}>
             <SelectPopup {...PopupProps} {...definedProps({ color })}>
-              <SelectList {...ListProps}>
+              <SelectList
+                {...getSelectListName(
+                  label,
+                  labelId,
+                  ListProps,
+                  TriggerProps,
+                  domAttributes,
+                )}
+                {...ListProps}
+              >
                 {!items
                   ? children
                   : items.map(({ value, ...item }, index) => (
