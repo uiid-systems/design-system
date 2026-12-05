@@ -16,7 +16,6 @@
     "**/*.stories.{ts,tsx}",
     "storybook-static/**",
     ".claude/worktrees/**",
-    ".recipes-verify/**",
     "packages/*/icons/**",
     "**/*.generated.*"
   ],
