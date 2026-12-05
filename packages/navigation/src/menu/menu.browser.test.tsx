@@ -92,9 +92,8 @@ const find = async (selector: string) => {
 };
 
 /* The row of `slot` whose label is `name`, once the popup has rendered it.
-   It matches the label slot, not the row's whole text: a row holds more than
-   its label, such as Select's indicator, whose Base UI default `✔️` children
-   land in the selected row's `textContent`. */
+   It matches the label slot, not the row's whole text, so anything else a row
+   draws beside its label cannot throw the lookup off. */
 const row = async (slot: string, name: string) => {
   const lookup = () =>
     [...document.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`)].find(
