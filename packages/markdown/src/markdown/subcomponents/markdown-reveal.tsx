@@ -1,6 +1,7 @@
 "use client";
 
 import { Prose } from "@uiid/typography";
+import { cx } from "@uiid/utils";
 import { RuleType } from "markdown-to-jsx/react";
 import type { MarkdownToJSX } from "markdown-to-jsx/react";
 
@@ -8,6 +9,8 @@ import { useStreamPace, useStreamReveal } from "../markdown.hooks";
 import type { StreamRevealPass } from "../markdown.hooks";
 import type { MarkdownProps } from "../markdown.types";
 import { compileMarkdown } from "../markdown.utils";
+
+import streamStyles from "../markdown-streaming.module.css";
 
 type MarkdownRevealProps = Omit<MarkdownProps, "reveal" | "streaming"> & {
   streaming: boolean;
@@ -34,6 +37,7 @@ export const MarkdownReveal = ({
   children,
   streaming,
   overrides,
+  className,
   style,
   ...props
 }: MarkdownRevealProps) => {
@@ -44,7 +48,13 @@ export const MarkdownReveal = ({
   });
 
   return (
-    <Prose data-slot="markdown" style={{ ...words.style, ...style }} {...props}>
+    <Prose
+      data-slot="markdown"
+      // Words keep arriving until the last fade ends, so lines wrap greedily until then.
+      className={cx(words.active && streamStyles["streaming"], className)}
+      style={{ ...words.style, ...style }}
+      {...props}
+    >
       {compileMarkdown(paced.text, {
         streaming: paced.streaming,
         overrides,
