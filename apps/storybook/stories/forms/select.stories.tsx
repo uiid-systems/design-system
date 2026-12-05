@@ -1,8 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Select } from "@uiid/design-system";
+import { Select, Stack } from "@uiid/design-system";
 
 import * as Examples from "../../../../packages/forms/src/select/select.examples";
 import { MOCK_SELECT_ITEMS } from "../../../../packages/forms/src/select/select.mocks";
+import {
+  expectAlignedSelectionVisible,
+  expectPopupWithinViewport,
+  LONG_LIST_ITEMS,
+} from "./popup-bounds";
 
 const meta = {
   title: "Forms/Select",
@@ -106,3 +111,33 @@ export const TriggerText: Story = {
 };
 export const Grouped: Story = { render: () => <Examples.Grouped /> };
 export const Backdrop: Story = { render: () => <Examples.Backdrop /> };
+
+/* A hundred options, anchored below the trigger, in a 320px viewport: the popup stays inside the viewport, its list scrolls, and a long option wraps. */
+export const LongList: Story = {
+  globals: { viewport: { value: "mobile1" } },
+  render: () => (
+    <Select
+      label="Option"
+      items={LONG_LIST_ITEMS.map((item) => ({ label: item, value: item }))}
+      defaultOpen
+      PositionerProps={{ alignItemWithTrigger: false }}
+    />
+  ),
+  play: () => expectPopupWithinViewport("select-popup"),
+};
+
+/* A hundred options aligned with a trigger in the lower half of the viewport, with a mid-list value selected: the popup keeps Base UI's height instead of the room above the trigger, stays inside the viewport, and the selected option is in view inside it. */
+export const LongListAligned: Story = {
+  globals: { viewport: { value: "tablet" } },
+  render: () => (
+    <Stack h="screen" ay="end" pb={64}>
+      <Select
+        label="Option"
+        items={LONG_LIST_ITEMS.map((item) => ({ label: item, value: item }))}
+        defaultValue="Option 50"
+        defaultOpen
+      />
+    </Stack>
+  ),
+  play: () => expectAlignedSelectionVisible("select-popup"),
+};
