@@ -155,6 +155,46 @@ describe("Reasoning", () => {
   });
 
   // ============================================
+  // NO TEXT YET
+  // ============================================
+
+  describe("with no text", () => {
+    const getLabel = () =>
+      document.querySelector<HTMLElement>("[data-slot='reasoning-label']");
+
+    it("renders the label alone, with no button, chevron or panel", () => {
+      render(<Reasoning streaming>{""}</Reasoning>);
+
+      expect(screen.queryByRole("button")).toBeNull();
+      expect(
+        document.querySelector("[data-slot='reasoning-trigger']"),
+      ).toBeNull();
+      expect(getPanel()).toBeNull();
+      expect(getLabel()).toHaveTextContent("Thinking…");
+      // Only the brain icon: no chevron.
+      expect(getLabel()!.querySelectorAll("svg")).toHaveLength(1);
+      expect(getRoot()).toHaveAttribute("data-streaming");
+    });
+
+    it("reads the finished label when it never streamed", () => {
+      render(<Reasoning duration={3}>{""}</Reasoning>);
+
+      expect(screen.queryByRole("button")).toBeNull();
+      expect(getLabel()).toHaveTextContent("Thought for 3 seconds");
+    });
+
+    it("swaps in an open trigger once text arrives", () => {
+      const { rerender } = render(<Reasoning streaming>{""}</Reasoning>);
+      rerender(<Reasoning streaming>{TEXT}</Reasoning>);
+
+      expect(getLabel()).toBeNull();
+      const trigger = screen.getByRole("button", { name: "Thinking…" });
+      expect(trigger).toHaveAttribute("aria-expanded", "true");
+      expect(getPanel()!.querySelector("strong")).toHaveTextContent("bold");
+    });
+  });
+
+  // ============================================
   // OPEN STATE
   // ============================================
 
@@ -323,6 +363,21 @@ describe("Reasoning", () => {
       });
 
       expect(painted).toBe("Thought for 4 seconds");
+    });
+
+    it("times from the stream's start and auto-closes when the text came late", () => {
+      const { rerender } = render(<Reasoning streaming>{""}</Reasoning>);
+
+      act(() => vi.advanceTimersByTime(2000));
+      rerender(<Reasoning streaming>{TEXT}</Reasoning>);
+      act(() => vi.advanceTimersByTime(2000));
+      rerender(<Reasoning>{TEXT}</Reasoning>);
+
+      expect(getTrigger()).toHaveAccessibleName("Thought for 4 seconds");
+      expect(getTrigger()).toHaveAttribute("aria-expanded", "true");
+
+      act(() => vi.advanceTimersByTime(1000));
+      expect(getTrigger()).toHaveAttribute("aria-expanded", "false");
     });
 
     it("prefers a duration prop over the measurement", () => {

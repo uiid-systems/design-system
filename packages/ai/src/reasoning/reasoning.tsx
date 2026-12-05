@@ -2,8 +2,10 @@
 
 import { BrainIcon } from "@uiid/icons/brain";
 import { CollapsiblePanel, CollapsibleRoot } from "@uiid/interactive";
+import { Group } from "@uiid/layout";
 import { Markdown } from "@uiid/markdown";
 import { Shimmer, Text } from "@uiid/typography";
+import { isRenderable } from "@uiid/utils";
 import { useEffect, useLayoutEffect, useState } from "react";
 
 import { CollapsibleTrigger } from "../shared/collapsible-trigger/collapsible-trigger";
@@ -70,6 +72,20 @@ export const Reasoning = ({
       ? labelSource({ streaming, duration: duration ?? measured })
       : labelSource;
 
+  const content = (
+    <>
+      <BrainIcon aria-hidden />
+      {/* Shimmer sizes its sweep from a string, so only text shimmers. */}
+      {typeof label !== "string" ? (
+        label
+      ) : streaming ? (
+        <Shimmer>{label}</Shimmer>
+      ) : (
+        <Text>{label}</Text>
+      )}
+    </>
+  );
+
   return (
     <CollapsibleRoot
       data-slot="reasoning"
@@ -85,25 +101,37 @@ export const Reasoning = ({
       ax={ax}
       {...props}
     >
-      <CollapsibleTrigger
-        data-slot="reasoning-trigger"
-        className={styles["trigger"]}
-      >
-        <BrainIcon aria-hidden />
-        {/* Shimmer sizes its sweep from a string, so only text shimmers. */}
-        {typeof label !== "string" ? (
-          label
-        ) : streaming ? (
-          <Shimmer>{label}</Shimmer>
-        ) : (
-          <Text>{label}</Text>
-        )}
-      </CollapsibleTrigger>
-      <CollapsiblePanel data-slot="reasoning-panel" w="full" instant={false}>
-        <Markdown streaming={streaming} overrides={overrides}>
-          {children}
-        </Markdown>
-      </CollapsiblePanel>
+      {/* With no text yet there is nothing to expand, so the label stands
+          alone, without a chevron. The root stays mounted, so the timing and
+          auto-open carry on once text arrives. */}
+      {isRenderable(children) ? (
+        <>
+          <CollapsibleTrigger
+            data-slot="reasoning-trigger"
+            className={styles["trigger"]}
+          >
+            {content}
+          </CollapsibleTrigger>
+          <CollapsiblePanel
+            data-slot="reasoning-panel"
+            w="full"
+            instant={false}
+          >
+            <Markdown streaming={streaming} overrides={overrides}>
+              {children}
+            </Markdown>
+          </CollapsiblePanel>
+        </>
+      ) : (
+        <Group
+          data-slot="reasoning-label"
+          gap={2}
+          ay="center"
+          className={styles["label"]}
+        >
+          {content}
+        </Group>
+      )}
     </CollapsibleRoot>
   );
 };
