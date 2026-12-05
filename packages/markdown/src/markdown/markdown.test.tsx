@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import { Prose } from "@uiid/typography";
 import { useEffect } from "react";
 import type { ComponentPropsWithoutRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +9,7 @@ import * as Examples from "./markdown.examples";
 import type { MarkdownOverrides } from "./markdown.types";
 
 import streamStyles from "./markdown-streaming.module.css";
+import styles from "./markdown.module.css";
 
 const overrides: MarkdownOverrides = {
   a: (props: ComponentPropsWithoutRef<"a">) => (
@@ -357,6 +359,86 @@ describe("Markdown", () => {
     });
   });
 
+  describe("tables and code blocks", () => {
+    const table = "| Name | Count |\n| --- | ---: |\n| a | 1 |\n| b | 22 |";
+
+    const both = `${table}\n\n\`\`\`ts\nconst a = 1;\n\`\`\``;
+
+    /** The table's scroller and the code block: focusable, named groups, not landmarks. */
+    const expectFocusableGroups = () => {
+      expect(screen.queryByRole("region")).toBeNull();
+      const scroller = screen.getByRole("group", { name: "Table" });
+      expect(scroller).toHaveAttribute("tabindex", "0");
+      expect(scroller).toHaveClass(styles["scroller"]!);
+      const table = scroller.firstElementChild!;
+      expect(table.tagName).toBe("TABLE");
+      expect(table).toHaveClass(styles["table"]!);
+      expect(table).not.toHaveAttribute("tabindex");
+
+      const pre = screen.getByRole("group", { name: "Code block" });
+      expect(pre.tagName).toBe("PRE");
+      expect(pre).toHaveAttribute("tabindex", "0");
+      expect(pre).toHaveClass(styles["pre"]!);
+    };
+
+    it("wraps a table in a focusable scroller and makes a code block focusable", () => {
+      render(<Markdown>{both}</Markdown>);
+
+      expectFocusableGroups();
+    });
+
+    it("does the same with reveal on", () => {
+      render(<Markdown reveal>{both}</Markdown>);
+
+      expectFocusableGroups();
+    });
+
+    it("keeps a column's alignment from the divider row", () => {
+      const { container } = render(<Markdown>{table}</Markdown>);
+
+      const [name, count] = container.querySelectorAll("tbody tr td");
+      expect(count).toHaveStyle({ textAlign: "right" });
+      expect(name).not.toHaveAttribute("style");
+    });
+
+    it("leaves a table in plain Prose alone", () => {
+      const { container } = render(
+        <Prose>
+          <table>
+            <tbody>
+              <tr>
+                <td>a</td>
+              </tr>
+            </tbody>
+          </table>
+        </Prose>,
+      );
+
+      const el = container.querySelector("table")!;
+      expect(el).not.toHaveClass(styles["table"]!);
+      expect(el.parentElement).not.toHaveClass(styles["scroller"]!);
+      expect(screen.queryByRole("group")).toBeNull();
+    });
+
+    it("keeps the link and image overrides alongside them", () => {
+      const { container } = render(
+        <Markdown overrides={overrides}>
+          {`${table}\n\n[the docs](https://example.com) ![a cat](https://example.com/cat.png)`}
+        </Markdown>,
+      );
+
+      expect(screen.getByRole("group", { name: "Table" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "the docs" })).toHaveAttribute(
+        "data-override",
+        "a",
+      );
+      expect(container.querySelector("img")).toHaveAttribute(
+        "data-override",
+        "img",
+      );
+    });
+  });
+
   describe("overrides", () => {
     it("renders links and images with the given components", () => {
       const { container } = render(
@@ -558,7 +640,7 @@ describe("Markdown", () => {
 
       const plain = markup();
       expect(plain).toContain(
-        '<pre><code class="language-ts lang-ts">const a = 1;</code></pre>',
+        `<pre tabindex="0" role="group" aria-label="Code block" class="${styles["pre"]}"><code class="language-ts lang-ts">const a = 1;</code></pre>`,
       );
       expect(markup(overrides)).toBe(plain);
     });
@@ -833,6 +915,9 @@ describe("Markdown", () => {
 
     expect(() => render(<Examples.Streaming />)).not.toThrow();
     expect(() => render(<Examples.StreamingReveal />)).not.toThrow();
+
+    const { container: tables } = render(<Examples.Tables />);
+    expect(tables.querySelectorAll("table")).toHaveLength(2);
 
     render(<Examples.ExternalLinks />);
     expect(screen.getByRole("link", { name: "the docs" })).toHaveAttribute(

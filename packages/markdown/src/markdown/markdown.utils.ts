@@ -3,6 +3,9 @@ import type { MarkdownToJSX } from "markdown-to-jsx/react";
 import { createElement } from "react";
 
 import type { MarkdownOverrides } from "./markdown.types";
+import { MarkdownTable } from "./subcomponents/markdown-table";
+
+import styles from "./markdown.module.css";
 
 type CompileOptions = {
   streaming: boolean;
@@ -23,11 +26,32 @@ const strictSanitizer = (value: string): string | null =>
   sanitizer(value.replace(URL_IGNORED, "")) === null ? null : sanitizer(value);
 
 /**
- * Keeps only the `a` and `img` keys, the element overrides markdown-to-jsx applies, so an object
- * cast past the type cannot replace other elements. `codeBlock` is a rule, not an element: it goes
- * through `withCodeBlock` instead.
+ * A wide table or code block scrolls sideways, and Safari leaves a scroll container out of the tab
+ * order, so each takes focus itself, as a named group (not a region, which would make every block
+ * a landmark), for keyboard users to reach and scroll it.
+ * Tables take Markdown's own styles and scroller: Prose leaves them alone, since it also renders
+ * HTML whose tables may be layout. A `codeBlock` override replaces the whole `<pre>`, so this one
+ * never reaches it.
  */
-const pickOverrides = ({ a, img }: MarkdownOverrides) => ({
+const BLOCK_OVERRIDES = {
+  pre: {
+    props: {
+      tabIndex: 0,
+      role: "group",
+      "aria-label": "Code block",
+      className: styles["pre"],
+    },
+  },
+  table: MarkdownTable,
+} satisfies MarkdownToJSX.Overrides;
+
+/**
+ * `BLOCK_OVERRIDES` plus the `a` and `img` keys only, the element overrides markdown-to-jsx
+ * applies, so an object cast past the type cannot replace other elements. `codeBlock` is a rule,
+ * not an element: it goes through `withCodeBlock` instead.
+ */
+const pickOverrides = ({ a, img }: MarkdownOverrides = {}) => ({
+  ...BLOCK_OVERRIDES,
   ...(a && { a }),
   ...(img && { img }),
 });
@@ -96,7 +120,7 @@ export const compileMarkdown = (
     disableParsingRawHTML: true,
     optimizeForStreaming: streaming,
     sanitizer: strictSanitizer,
-    ...(overrides && { overrides: pickOverrides(overrides) }),
+    overrides: pickOverrides(overrides),
     ...(rule && { renderRule: rule }),
   });
 };

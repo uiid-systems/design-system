@@ -1,6 +1,6 @@
 # Markdown
 
-> Renders a markdown string as plain HTML elements inside [`Prose`](../../../typography/src/prose/README.md), and keeps rendering cleanly while that string is still arriving. It is the renderer behind `@uiid/ai`'s message responses, reasoning and tool output, and stands on its own for any markdown you need to show. Parsing is [`markdown-to-jsx`](https://github.com/quantizor/markdown-to-jsx); styling is `Prose`, and `reveal`'s word animation is a shared rule in `@uiid/tokens/globals.css`. Its own stylesheet, `@uiid/markdown/globals.css` (included in `@uiid/design-system/globals.css`), only changes how streaming text wraps.
+> Renders a markdown string as plain HTML elements inside [`Prose`](../../../typography/src/prose/README.md), and keeps rendering cleanly while that string is still arriving. It is the renderer behind `@uiid/ai`'s message responses, reasoning and tool output, and stands on its own for any markdown you need to show. Parsing is [`markdown-to-jsx`](https://github.com/quantizor/markdown-to-jsx); styling is `Prose`, and `reveal`'s word animation is a shared rule in `@uiid/tokens/globals.css`. Its own stylesheet, `@uiid/markdown/globals.css` (included in `@uiid/design-system/globals.css`), styles tables and the focus ring on tables and code blocks, and changes how streaming text wraps.
 
 Use Markdown when you want to:
 
@@ -16,7 +16,7 @@ Read these before you swap it in for another renderer:
 
 - **Raw HTML always renders as text**, with no prop to turn that off. An occasional `<br>` or `<sub>` a model writes shows up literally. A line ending in two spaces still breaks, since that is markdown, not HTML.
 - **Markdown is CommonMark plus GFM.** Pipe tables, `~~strikethrough~~`, task lists, bare-URL autolinks and footnotes parse; anything beyond that, such as math, grid tables or custom containers, renders as text.
-- **Tables, strikethrough, task lists, footnotes and images are unstyled.** `Prose` has no rules for them yet, so they render with browser defaults.
+- **Strikethrough, task lists, footnotes and images are unstyled.** `Prose` has no rules for them yet, so they render with browser defaults.
 - **Only links, images and code blocks can be overridden** (`overrides.a`, `overrides.img`, `overrides.codeBlock`). Headings, inline code and every other element are `Prose`'s.
 - **Ids repeat.** Each heading gets an `id` from its text, and each footnote one from its label (`[^1]` becomes `id="1"`), so a transcript of many messages can hold duplicates.
 - **`streaming` must be off on finished text.** Left on, a stray backtick or `[` the model never closed hides everything after it.
@@ -98,6 +98,14 @@ const overrides: MarkdownOverrides = { a: ExternalLink };
 
 Overrides work with `streaming` and `reveal`: words inside a link fade in as they would anywhere else.
 
+## Tables
+
+A pipe table gets a rule under each row, cell padding, a heavier header row and tabular numerals, with no outer box, vertical lines or striping. A column's alignment from the divider row (`:---:`, `---:`) is kept. Each table sits in a `<div>` sized to it, and a table wider than its container scrolls sideways inside that wrapper rather than widening the page. The `<table>` itself keeps its table display, so its semantics hold in every browser. Cells never break a word, even inside a container that breaks long words anywhere, such as `MessageContent`, so a wide table scrolls rather than splitting its numbers. Inside a flex row, the item holding `Markdown` needs `min-width: 0` for the scroll to start, as `Message` already sets.
+
+These styles belong to `Markdown`, not `Prose`: a `<table>` you render inside `Prose` yourself is left alone, since HTML tables are sometimes layout.
+
+The table's wrapper and each plain code block are focusable groups, named "Table" and "Code block" (groups rather than regions, so a long transcript does not fill the landmark list), because Safari leaves a scroll container out of the tab order, so a keyboard user could not otherwise reach one that scrolls. Both show the focus ring. Every table and code block is a tab stop, including ones that fit and do not scroll. A `codeBlock` override replaces the `<pre>`, so it decides its own focus.
+
 ## Code blocks
 
 A code block renders as a plain `<pre><code>` styled by `Prose`. To render it with a component of your own, such as a highlighted, copyable block, pass `overrides.codeBlock`. It replaces the whole block, `<pre>` included, and gets `MarkdownCodeBlockProps` rather than element props:
@@ -141,5 +149,5 @@ This is a blocklist, not proof a URL is safe to reuse. An override that moves a 
 
 ## Notes
 
-- Block elements render as direct children of the `Prose` root, with no wrapper in between, so `Prose`'s sibling spacing applies. A one-line string renders as a paragraph.
+- Block elements render as direct children of the `Prose` root, with no wrapper in between, so `Prose`'s sibling spacing applies. The one exception is a table, which sits in its scroller (see [Tables](#tables)). A one-line string renders as a paragraph.
 - `Markdown` is wrapped in `memo`, so a finished message keeps its compiled output while the transcript around it re-renders, and only the message whose text is changing recompiles. With `reveal` it renders a client component that records when each word first appeared.
