@@ -12,6 +12,7 @@ checks:
   - pnpm run format:check
   - pnpm typecheck
   - pnpm generate:props --check
+  - pnpm recipes:check
   - run: pnpm --filter @uiid/storybook exec vitest run
     when:
       - apps/storybook/**
@@ -30,6 +31,7 @@ commit:
 push_allowlist:
   - packages/*/src/**
   - packages/*/README.md
+  - packages/recipes/**
   - apps/docs/app/**
   - apps/docs/components/**
   - apps/storybook/stories/**
