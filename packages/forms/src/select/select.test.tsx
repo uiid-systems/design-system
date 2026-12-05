@@ -1541,6 +1541,34 @@ describe("Select FieldProps", () => {
  * the precedence tests stand in for untyped code, which the slot type cannot
  * stop: the top-level value still wins at runtime.
  */
+describe("Select trigger slots", () => {
+  const items = [
+    { value: "a", label: "Option A" },
+    { value: "b", label: "Option B" },
+  ];
+
+  it("renders a before and after of 0", () => {
+    render(<Select items={items} before={0} after={0} />);
+    const trigger = screen.getByRole("combobox");
+    expect(
+      trigger.querySelector("[data-slot='select-before']"),
+    ).toHaveTextContent("0");
+    expect(
+      trigger.querySelector("[data-slot='select-after']"),
+    ).toHaveTextContent("0");
+    expect(trigger).toHaveClass(styles["select-trigger-slots"]);
+  });
+
+  it("draws no slot for an empty array", () => {
+    render(<Select items={items} before={[]} />);
+    const trigger = screen.getByRole("combobox");
+    expect(
+      trigger.querySelector("[data-slot='select-before']"),
+    ).not.toBeInTheDocument();
+    expect(trigger).not.toHaveClass(styles["select-trigger-slots"]);
+  });
+});
+
 describe("Select TriggerProps", () => {
   const items = [
     { value: "a", label: "Option A" },

@@ -2307,12 +2307,14 @@ describe("Menu checkbox items", () => {
     );
   });
 
-  /* `ListItem` falls back to the label block for any falsy `children`, so the
-     row's own check must be drawn for the same values. */
+  /* `ListItem` falls back to the label block for any `children` that render
+     nothing, so the row's own check must be drawn for the same values. */
   it.each([
     ["false", false],
     ["null", null],
     ["an empty string", ""],
+    ["an empty array", []],
+    ["an array of nothing", [null, false]],
   ])("keeps the check when children are %s", (_, children) => {
     renderChoices(
       <MenuCheckboxItem label="Status" defaultChecked>
@@ -2680,12 +2682,14 @@ describe("Menu radio items", () => {
     );
   });
 
-  /* `ListItem` falls back to the label block for any falsy `children`, so the
-     row's own indicator must be drawn for the same values. */
+  /* `ListItem` falls back to the label block for any `children` that render
+     nothing, so the row's own indicator must be drawn for the same values. */
   it.each([
     ["false", false],
     ["null", null],
     ["an empty string", ""],
+    ["an empty array", []],
+    ["an array of nothing", [null, false]],
   ])("keeps the indicator when children are %s", (_, children) => {
     renderChoices(
       <MenuRadioGroup defaultValue="name">

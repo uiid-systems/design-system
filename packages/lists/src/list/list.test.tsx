@@ -460,3 +460,26 @@ describe("List parts composed by hand", () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+/* Truthiness drops a `0` and keeps an empty array, so both checks read
+   `isRenderable` instead. */
+describe("ListItem empty content", () => {
+  it("renders a description of 0", () => {
+    render(<ListItem label="A" description={0} />);
+    expect(screen.getByText("0")).toHaveAttribute(
+      "data-slot",
+      "list-text-description",
+    );
+  });
+
+  it.each([
+    ["an empty array", []],
+    ["an array of nothing", [null, false]],
+  ])("falls back to the label when children are %s", (_, children) => {
+    render(<ListItem label="A">{children}</ListItem>);
+    expect(screen.getByText("A")).toHaveAttribute(
+      "data-slot",
+      "list-text-label",
+    );
+  });
+});
