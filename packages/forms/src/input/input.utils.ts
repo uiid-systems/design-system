@@ -1,6 +1,16 @@
 import { isRenderable } from "@uiid/utils";
+import type { AriaAttributes } from "react";
 
 import type { InputWrapperProps } from "./input.types";
+
+/**
+ * Whether the control is disabled, natively or through `aria-disabled`. Either
+ * one makes the wrapper's slots inert.
+ */
+export const isInputDisabled = (
+  disabled: boolean | undefined,
+  ariaDisabled: AriaAttributes["aria-disabled"],
+) => Boolean(disabled) || ariaDisabled === true || ariaDisabled === "true";
 
 /**
  * Whether an `InputWrapper` with these slots paints the surface itself. The

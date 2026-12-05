@@ -769,6 +769,47 @@ describe("Textarea inert slots", () => {
     ).toHaveAttribute("inert");
   });
 
+  it.each([true, "true"] as const)(
+    "makes the slots inert while the textarea is aria-disabled=%s",
+    async (ariaDisabled) => {
+      const user = userEvent.setup();
+      const { container } = render(
+        <Textarea
+          before="top"
+          after={<button type="button">Send</button>}
+          aria-disabled={ariaDisabled}
+        />,
+      );
+
+      expect(
+        container.querySelector("[data-slot='input-before']"),
+      ).toHaveAttribute("inert");
+      expect(
+        container.querySelector("[data-slot='input-after']"),
+      ).toHaveAttribute("inert");
+
+      await user.tab();
+      await user.tab();
+      expect(screen.getByRole("button", { name: "Send" })).not.toHaveFocus();
+    },
+  );
+
+  it.each([false, "false"] as const)(
+    "leaves the slots interactive while the textarea is aria-disabled=%s",
+    (ariaDisabled) => {
+      const { container } = render(
+        <Textarea before="top" after="bottom" aria-disabled={ariaDisabled} />,
+      );
+
+      expect(
+        container.querySelector("[data-slot='input-before']"),
+      ).not.toHaveAttribute("inert");
+      expect(
+        container.querySelector("[data-slot='input-after']"),
+      ).not.toHaveAttribute("inert");
+    },
+  );
+
   it("leaves the slots interactive while the textarea is enabled", () => {
     const { container } = render(<Textarea before="top" after="bottom" />);
 
