@@ -18,7 +18,7 @@ The docs app is the working example. There is no installer and no package: to us
 
 ## Use it in another Next.js app
 
-The app needs the App Router, TypeScript and the `@/*` import alias pointing at its root, which `create-next-app` sets up by default. It must not use Tailwind.
+The app needs the App Router, TypeScript and the `@/*` import alias pointing at its root, and no Tailwind, whose base styles clash with the design system. `npx create-next-app@latest my-app --ts --app --no-src-dir --no-tailwind` makes one.
 
 1. Install the dependencies: `npm install @uiid/design-system @uiid/icons jotai`.
 2. Copy the five component folders above from `apps/docs/components/` into your app's `components/`.
@@ -55,11 +55,16 @@ To add a page, add an entry here and create the route in `app/`. Page names are 
 
 ```tsx
 import "./globals.css";
+import { Geist, Geist_Mono } from "next/font/google";
 
 import { Header } from "@/components/header";
 import { Main } from "@/components/main";
 import { Shell, ShellBody } from "@/components/shell";
 import { Sidebar, SidebarScript } from "@/components/sidebar";
+
+// The design system reads its fonts from these two CSS variables.
+const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
+const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export default function RootLayout({
   children,
@@ -69,7 +74,7 @@ export default function RootLayout({
       <head>
         <SidebarScript />
       </head>
-      <ShellBody>
+      <ShellBody className={`${sans.variable} ${mono.variable}`}>
         <Shell sidebar={<Sidebar title="My App" />} header={<Header />}>
           <Main>{children}</Main>
         </Shell>
@@ -79,4 +84,4 @@ export default function RootLayout({
 }
 ```
 
-`SidebarScript` restores the sidebar's saved open or closed state before the page paints, so it does not flash. Links for the header, such as a repository link, go in as `Header`'s children.
+`SidebarScript` restores the sidebar's saved open or closed state before the page paints, so it does not flash. It is an inline script: under a content security policy, pass it the request nonce (`<SidebarScript nonce={nonce} />`) rather than allowing `unsafe-inline`. Links for the header, such as a repository link, go in as `Header`'s children.
