@@ -70,6 +70,13 @@ export const Invalid = () => (
   </Form>
 );
 
+export const RightToLeft = () => (
+  <Stack gap={3} dir="rtl">
+    <Switch label={LABEL} />
+    <Switch defaultChecked label={LABEL} />
+  </Stack>
+);
+
 export const Controlled = () => {
   const [checked, setChecked] = useState(false);
 
