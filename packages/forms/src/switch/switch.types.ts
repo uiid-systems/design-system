@@ -41,7 +41,7 @@ export type SwitchThumbProps = WithStringClassName<Switch.Thumb.Props>;
 export type SwitchFieldProps = GroupProps &
   Pick<SwitchVariants, "reversed" | "bordered" | "size"> &
   Pick<FieldProps, "label" | "description"> &
-  Pick<FieldRowProps, "LabelProps" | "DescriptionProps">;
+  Pick<FieldRowProps, "LabelProps" | "DescriptionProps" | "ErrorProps">;
 
 export type SwitchProps = SwitchRootProps & {
   RootProps?: SwitchRootProps;
