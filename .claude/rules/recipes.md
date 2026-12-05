@@ -8,7 +8,7 @@ paths:
 
 # UIID recipe structure
 
-A recipe is a set of components that work together: a shell with a sidebar, a header and a main area, for example. It lives in an app, not in a package, and it is built exactly the way package components are built. An app is not a place for looser rules.
+A recipe is a set of components that work together: a shell with a sidebar, a header and a main area, for example. Its source lives in `packages/recipes/{recipe}/files/` and is copied into an app, and it is built exactly the way package components are built. Neither the recipe package nor an app is a place for looser rules.
 
 Read `.claude/rules/components.md` and `.claude/rules/styling.md` first. They hold the shared rules (file names, `data-slot`, `cx`, spreading props, the inline-style ban) and this rule does not repeat them. What follows is what those rules leave open once more than one component is involved.
 
@@ -20,7 +20,7 @@ Recipe source is edited in `packages/recipes/`, never in the docs app. The copy 
 
 ## One directory per component
 
-Every component is a directory under `apps/{app}/components/`, never a loose `.tsx` file, however small it is today.
+Every component is a directory under `components/`, in a recipe's `files/` or in an app (`apps/{app}/components/`), never a loose `.tsx` file, however small it is today.
 
 ```
 sidebar/
@@ -39,6 +39,7 @@ sidebar/
 
 - Create a file only when there is something to put in it. A component with no parts has no `subcomponents/`.
 - `.test.tsx`, `.examples.tsx` and `README.md` are required in `packages/`. In an app, add them only if the app has a test runner or renders examples. Say which ones were skipped and why when reporting the work.
+- Files under `packages/recipes/*/files/` carry no `.test.tsx`, `.examples.tsx` or `README.md`: everything there is copied into the docs app and into users' apps. A recipe's tests live in `packages/recipes/src/`.
 - Files are kebab-case and prefixed with the component's name. Parts are PascalCase with the same prefix: `SidebarItem` in `sidebar-item.tsx`, with `data-slot="sidebar-item"`.
 
 ## The composed component and its parts
@@ -98,5 +99,5 @@ Follow `.claude/rules/styling.md`. Two points come up in every recipe:
 2. For every file, confirm it belongs to its directory by the rules above.
 3. List the imports that cross component directories and confirm none form a cycle.
 4. Confirm no loose component files remain beside the directories.
-5. Run `pnpm run lint`, `pnpm typecheck` and the app's production build. A recipe that renders in dev can still fail the pure-mode CSS build.
+5. Run `pnpm recipes:sync`, then `pnpm recipes:check`, `pnpm run lint`, `pnpm typecheck` and the app's production build. A recipe that renders in dev can still fail the pure-mode CSS build.
 6. Report the tree, any convention you chose not to follow, and anything you were unsure about. If a placement was a judgment call, raise it rather than deciding silently.
