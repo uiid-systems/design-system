@@ -12,12 +12,12 @@
 
 /*
  * Capped at the space Base UI's positioner leaves beside the trigger, so tall
- * content scrolls in the body, with the header and footer in view, rather than
- * running off screen. The body scroll is shared with Dialog; see
+ * content scrolls in the body, with the header and footer in view, and wide
+ * content wraps on a narrow screen, rather than running off screen. The body scroll is shared with Dialog; see
  * `composes-popup-scroll-body` in @uiid/tokens compositions.css.
  */
 .popover-popup {
   composes: composes-popup composes-popup-scroll-body from global;
-  max-width: var(--popover-max-width);
+  max-width: min(var(--popover-max-width), var(--available-width));
   max-height: var(--available-height);
 }
