@@ -54,7 +54,10 @@ export const States: Story = {
     ];
     await expect(labels.length).toBeGreaterThan(0);
     for (const label of labels) {
-      const icon = label.querySelector("svg")!.getBoundingClientRect();
+      const svg = label.querySelector("svg")!;
+      // The running state's icon spins, and a rotated box measures larger.
+      for (const animation of svg.getAnimations()) animation.cancel();
+      const icon = svg.getBoundingClientRect();
       const node = [...label.childNodes].find(
         (child) =>
           child.nodeType === Node.TEXT_NODE && child.textContent?.trim(),
