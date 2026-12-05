@@ -69,6 +69,12 @@ jobs:
       - name: Check package registration
         run: node packages/config/scripts/check-package-registration.mjs
 
+      # The docs app's copy of the app shell matches packages/recipes, and recipe
+      # files import only what they may. Node runs the TypeScript directly, so
+      # it needs no build.
+      - name: Check recipes
+        run: pnpm recipes:check
+
       # Vitest's global setup generates the token CSS and the per-icon modules,
       # which install skipped, so this needs no build and no generate step.
       - name: Run tests
