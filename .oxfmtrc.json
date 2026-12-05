@@ -8,7 +8,6 @@
   "sortImports": true,
   "ignorePatterns": [
     ".claude/worktrees/**",
-    ".recipes-verify/**",
     "packages/*/icons/**",
     "**/*.generated.*",
     "**/CHANGELOG.md"
