@@ -1,6 +1,6 @@
 {
   "name": "@uiid/ai",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "AI chat components — Conversation, Message, PromptInput, Reasoning, Suggestion, Tool",
   "license": "MIT",
   "author": "Adam Fratino",
