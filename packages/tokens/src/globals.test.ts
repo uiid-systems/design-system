@@ -45,6 +45,32 @@ describe("globals.css", () => {
     expect(globalsLayer).not.toMatch(/(^|[\s;{])font:/);
   });
 
+  // A bare link in Prose or Markdown otherwise gets the browser's ring, while
+  // every component draws its focus ring from the --globals-outline-* tokens.
+  describe("bare link focus ring", () => {
+    const linkFocus = rules.filter(({ selector }) =>
+      /\ba\b[^,]*:focus-visible/.test(selector),
+    );
+
+    it("draws the same outline as a focused Button", () => {
+      expect(linkFocus).toHaveLength(1);
+      const [{ declarations }] = linkFocus;
+      expect(declarations).toMatch(
+        /(^|[\s;])outline:\s*var\(--globals-outline-style\)\s+var\(--globals-outline-width\)\s+var\(--globals-outline-color\);/,
+      );
+      expect(declarations).toMatch(
+        /outline-offset:\s*var\(--globals-outline-offset\);/,
+      );
+    });
+
+    it("adds no specificity, so a component's own link focus rule still wins", () => {
+      // The layer already sits below every component layer; zero specificity
+      // also lets any later rule inside uiid.globals override it.
+      const [{ selector }] = linkFocus;
+      expect(selector.trim()).toBe(":where(a:focus-visible)");
+    });
+  });
+
   describe("theming", () => {
     const rule = (pattern: RegExp) =>
       rules.find(({ selector }) => pattern.test(selector.trim()));
