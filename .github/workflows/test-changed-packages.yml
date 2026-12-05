@@ -164,8 +164,11 @@ jobs:
 
   # Decides whether a pull request needs `pnpm recipes:verify`, which is slow
   # and needs the network, so it runs only when its result could change: on
-  # a change to packages/recipes/**, or to this workflow file, so an edit to
-  # the job itself is proven on its own PR. Never on pushes to main.
+  # a change to packages/recipes/**; to .nvmrc, which decides whether Node
+  # can run verify's TypeScript; or to this workflow file, so an edit to the
+  # job itself is proven on its own PR. Never on pushes to main. The root
+  # package.json is left out: every release PR bumps its version, which
+  # would run verify against a release npm does not have yet.
   recipes-changes:
     name: Recipes changes
     if: github.event_name == 'pull_request'
@@ -184,12 +187,14 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
+      # --no-renames lists a moved file by both paths, so moving one out of
+      # packages/recipes still counts.
       - name: List changed recipe files
         id: diff
         shell: bash
         run: |
-          changed=$(git diff --name-only HEAD^1 HEAD -- \
-            packages/recipes .github/workflows/test-changed-packages.yml)
+          changed=$(git diff --name-only --no-renames HEAD^1 HEAD -- \
+            packages/recipes .nvmrc .github/workflows/test-changed-packages.yml)
           if [ -n "$changed" ]; then
             echo "$changed"
             echo "verify=true" >> "$GITHUB_OUTPUT"
@@ -201,15 +206,23 @@ jobs:
   # Creates a fresh app with the real create-next-app and the published
   # @uiid/* packages from npm, builds it and checks it in headless Chromium.
   # See packages/recipes/README.md, "Verify the install end to end".
+  #
+  # It installs create-next-app and the app's dependencies fresh from npm,
+  # unpinned and with their install scripts on. That is the point of verify,
+  # and it is safe only while this job has no secret, no write permission
+  # and no push trigger. Keep it that way.
   recipes-verify:
     name: Recipes verify
     needs: recipes-changes
     if: needs.recipes-changes.outputs.verify == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Above the verify step's limit plus setup, so the step limit fires
+    # first and the failure logs below are still uploaded.
+    timeout-minutes: 65
+    # A newer push to the same PR cancels the run for the older one.
     concurrency:
-      group: recipes-verify-${{ github.sha }}
-      cancel-in-progress: false
+      group: recipes-verify-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
 
     steps:
       - name: Check out code
@@ -249,23 +262,32 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      # Each child step has its own timeout inside verify; this one only
-      # catches a hang between them.
+      # Verify gives each command it runs its own timeout (TIMEOUTS in
+      # packages/recipes/src/verify-app.ts), 49 minutes in all at worst.
+      # This limit sits above that, so on a slow run verify names the step
+      # that ran over instead of being killed; it only catches a hang
+      # outside those commands. Its own output, which holds the browser
+      # checks' failure report, is kept in recipes-verify-output.log at the
+      # workspace root, since verify deletes .recipes-verify/ when it
+      # starts. `shell: bash` sets pipefail, so tee keeps verify's exit code.
       - name: Run recipes:verify
-        timeout-minutes: 20
-        run: pnpm recipes:verify
+        timeout-minutes: 55
+        shell: bash
+        run: pnpm recipes:verify 2>&1 | tee recipes-verify-output.log
 
-      # Verify keeps each command's full output, next start's included, in
-      # .recipes-verify/logs; a failed browser check prints what the page
-      # held to the job log. The directory is hidden, so it has to be
-      # included explicitly. A failure in the first step, before the
-      # directory exists, leaves only the job log.
+      # Verify's own output, above, and each command's full output, next
+      # start's included, which verify keeps in .recipes-verify/logs. That
+      # directory is hidden, so it has to be included explicitly. A failure
+      # before verify starts leaves only the job log. The attempt number
+      # keeps a re-run's upload from clashing with an earlier one's name.
       - name: Upload verify logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: recipes-verify-logs
-          path: .recipes-verify/logs
+          name: recipes-verify-logs-${{ github.run_attempt }}
+          path: |
+            recipes-verify-output.log
+            .recipes-verify/logs
           include-hidden-files: true
           retention-days: 7
           if-no-files-found: warn
