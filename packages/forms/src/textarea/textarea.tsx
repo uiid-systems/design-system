@@ -36,6 +36,8 @@ export const Textarea = ({
   FieldProps,
   className,
   ref,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
   ...props
 }: TextareaProps) => {
   /* With a slot, the wrapper paints the surface and takes the props that shape
@@ -79,7 +81,9 @@ export const Textarea = ({
           `id`, `value`, `defaultValue`, `autoFocus` and `disabled` must reach
           FieldControl itself, not the render element: it reads them to wire the
           label, track filled and focused state, and register the value for
-          validation. Anything left in `props` is DOM-only and rides the render
+          validation. `aria-describedby` and `aria-invalid` go to it too: it
+          merges them with the field's, where the render element's would replace
+          them. Anything left in `props` is DOM-only and rides the render
           `<textarea>`.
         */}
         <FieldControl
@@ -92,6 +96,8 @@ export const Textarea = ({
           disabled={disabled}
           required={required}
           onValueChange={onValueChange}
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={ariaInvalid}
           className={cx(
             hasSlots
               ? cx(styles["textarea-inner"], textareaVariants({ size, resize }))
