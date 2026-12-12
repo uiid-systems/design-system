@@ -126,7 +126,9 @@ export const LongList: Story = {
   ),
   play: async () => {
     await expectPopupWithinViewport("select-popup");
-    // A mounted scroll arrow makes Base UI hide the scrollbar for a mouse.
+    // A mounted scroll arrow makes Base UI hide the scrollbar unless the select
+    // was opened by touch. `defaultOpen` leaves no open method, which Base UI
+    // treats the same as a mouse, so this stands in for a mouse open.
     const listbox = document.querySelector<HTMLElement>(
       '[data-slot="select-popup"] [role="listbox"]',
     );

@@ -518,8 +518,10 @@ describe("Select control surface", () => {
 /*
  * Base UI hands Select.List's render element a `base-ui-disable-scrollbar`
  * class. List used to let that replace its own `.list`, so the `marker="none"`
- * rule stopped matching and every option drew a disc bullet — visible once
- * `alignItemWithTrigger: false` drops the overflow that had clipped them.
+ * rule stopped matching and every option drew a disc bullet. Base UI only
+ * passes that class while scroll arrows are mounted, which Select does only in
+ * the default aligned mode, so the test renders there and checks both classes:
+ * the collision happened and List's class survived it.
  */
 describe("Select list markers", () => {
   const items = [
@@ -529,18 +531,13 @@ describe("Select list markers", () => {
 
   it("keeps List's own class alongside the one Base UI passes", async () => {
     const user = userEvent.setup();
-    render(
-      <Select
-        multiple
-        items={items}
-        PositionerProps={{ alignItemWithTrigger: false }}
-      />,
-    );
+    render(<Select multiple items={items} />);
 
     await user.click(screen.getByRole("combobox"));
 
     const list = document.querySelector("[data-slot='select-list']");
     expect(list).toHaveAttribute("data-marker", "none");
+    expect(list).toHaveClass("base-ui-disable-scrollbar");
     expect(list?.className).toMatch(/(^|\s)_list_/);
   });
 });
@@ -574,7 +571,9 @@ describe("Select scroll arrows", () => {
     );
   });
 
-  it("keeps the arrows, and hides the scrollbar, when aligned with the trigger", async () => {
+  /* The arrows only render while the list can scroll their way, so the class
+     is the one visible sign that they are mounted. */
+  it("lets Base UI hide the scrollbar when aligned with the trigger", async () => {
     const user = userEvent.setup();
     render(<Select items={items} label="Pick" />);
 
