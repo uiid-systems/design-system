@@ -1,10 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { SettingsIcon } from "@uiid/icons/settings";
 import { createRef } from "react";
 
 import { CollapsibleCard } from "./collapsible-card";
 
 import styles from "./collapsible-card.module.css";
+import collapsibleCardCss from "./collapsible-card.module.css?raw";
 
 const cardFor = (title: string) =>
   screen
@@ -256,6 +258,117 @@ describe("CollapsibleCard", () => {
   it("writes w on the card root", () => {
     render(<CollapsibleCard title="Details" w="full" />);
     expect(cardFor("Details")).toHaveAttribute("data-ui-w", "full");
+  });
+
+  /*
+   * The title sits in the heading, below Card's title slot, so Card's title
+   * icon rule can't reach it. The test DOM loads no CSS, so these read the
+   * heading icon rule off the stylesheet source and run its selector against
+   * the rendered card.
+   */
+  describe("title icon size", () => {
+    const source = collapsibleCardCss.replace(/\/\*[\s\S]*?\*\//g, "");
+    const [, rawSelector = "", declarations = ""] =
+      source.match(
+        /(?:^|\})\s*(:where\([^{}]*collapsible-card-heading[^{}]*svg[^{}]*)\{([^}]*)\}/,
+      ) ?? [];
+    /** The declarations, one per entry, so `width` can't match `min-width`. */
+    const declarationList = declarations
+      .split(";")
+      .map((declaration) => declaration.trim())
+      .filter(Boolean);
+    /*
+     * The whole selector is one `:where(…)`, so its specificity is zero.
+     * happy-dom drops combinators inside `:where()`, so the selector is
+     * matched with the wrapper removed.
+     */
+    const [, unwrapped = ""] =
+      rawSelector.trim().match(/^:where\((.*)\)$/) ?? [];
+    const selector = unwrapped.replace(
+      /\.collapsible-card-heading\b/g,
+      `.${styles["collapsible-card-heading"]}`,
+    );
+
+    /** Renders `icon` beside the text in the title. */
+    const renderTitleIcon = (icon: React.ReactNode) =>
+      render(
+        <CollapsibleCard
+          title={
+            <>
+              {icon}
+              Billing
+            </>
+          }
+        />,
+      );
+
+    it("sizes an svg in the title from --card-icon-size", () => {
+      expect(declarationList).toContain("width: var(--card-icon-size)");
+      expect(declarationList).toContain("height: var(--card-icon-size)");
+    });
+
+    /*
+     * Zero specificity is what lets a class or style win, as for Card's own
+     * title icon rule.
+     */
+    it("has zero specificity, so a class or style still sizes the icon", () => {
+      expect(unwrapped).not.toBe("");
+    });
+
+    it("matches an unsized icon in the title", () => {
+      renderTitleIcon(<SettingsIcon data-testid="icon" />);
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(true);
+    });
+
+    it("matches an svg with no width in the title", () => {
+      renderTitleIcon(<svg data-testid="icon" />);
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(true);
+    });
+
+    it("leaves an icon with an explicit size alone", () => {
+      renderTitleIcon(<SettingsIcon data-testid="icon" size={32} />);
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(false);
+    });
+
+    /* Lucide writes 24 when `size` is unset, so `size={24}` reads as unsized. */
+    it("treats size={24} as unsized", () => {
+      renderTitleIcon(<SettingsIcon data-testid="icon" size={24} />);
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(true);
+    });
+
+    it("leaves an icon nested inside a title element alone", () => {
+      renderTitleIcon(
+        <span>
+          <SettingsIcon data-testid="icon" />
+        </span>,
+      );
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(false);
+    });
+
+    it("leaves the chevron's icon alone", () => {
+      renderTitleIcon(<SettingsIcon />);
+
+      const chevron = screen
+        .getByRole("button", { name: "Billing" })
+        .querySelector("svg");
+      expect(chevron).not.toBeNull();
+      expect(chevron?.matches(selector)).toBe(false);
+    });
+
+    it("leaves an icon in the body alone", () => {
+      render(
+        <CollapsibleCard title="Billing" defaultOpen>
+          <SettingsIcon data-testid="icon" />
+        </CollapsibleCard>,
+      );
+
+      expect(screen.getByTestId("icon").matches(selector)).toBe(false);
+    });
   });
 });
 
