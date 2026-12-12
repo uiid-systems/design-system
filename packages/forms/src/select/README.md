@@ -36,6 +36,8 @@ Slot overrides (`RootProps`, `TriggerProps`, `PortalProps`, `BackdropProps`, `Po
 
 The popup renders a [`Card`](../../../cards/src/card/README.md), so `PopupProps` takes the layout props `Card` spreads onto its container (`p`, `w`, `maxh`, ...) alongside Base UI's, though not its content slots like `title` or `footer`. It defaults to `p={2}`, `gap={0}`, and `w="full"`; pass any of them to change it. The rows sit inside the Card's inner container, so `gap`, `ax`, and `ay` on the popup don't move them. A `render` of your own replaces the `Card`, so layout props passed beside it reach your element as plain attributes.
 
+By default the popup opens over the trigger with the selected row lined up on it, and a long list scrolls with arrows at its top and bottom edges, which Base UI shows on hover and swaps for the scrollbar when the select is opened by touch. Pass `PositionerProps={{ alignItemWithTrigger: false }}` to anchor the popup below the trigger instead: Select then mounts no scroll arrows, so the list scrolls with a normal scrollbar for a mouse as well.
+
 When the list is long enough to need filtering, reach for [`Combobox`](../combobox/README.md); when the typed value doesn't have to come from the list, [`Autocomplete`](../autocomplete/README.md).
 
 Additional props are forwarded to the underlying Base UI [Select](https://base-ui.com/react/components/select), except DOM attributes — `aria-*` and `data-*` land on the trigger, which is the focusable element and the one carrying `role="combobox"`. That is where a name or a `data-*` hook belongs, and Base UI's `Root` renders no element to carry one.

@@ -545,6 +545,47 @@ describe("Select list markers", () => {
   });
 });
 
+/*
+ * Base UI hides the list's scrollbar whenever a scroll arrow is mounted, unless
+ * the select was opened by touch. The arrows only belong where Base UI aligns
+ * the selected row with the trigger; anchored below it, the list scrolls with
+ * a normal scrollbar.
+ */
+describe("Select scroll arrows", () => {
+  const items = Array.from({ length: 50 }, (_, i) => ({
+    value: `${i + 1}`,
+    label: `Option ${i + 1}`,
+  }));
+
+  it("leaves the list's scrollbar alone when not aligned with the trigger", async () => {
+    const user = userEvent.setup();
+    render(
+      <Select
+        items={items}
+        label="Pick"
+        PositionerProps={{ alignItemWithTrigger: false }}
+      />,
+    );
+
+    await user.click(screen.getByRole("combobox"));
+
+    expect(await screen.findByRole("listbox")).not.toHaveClass(
+      "base-ui-disable-scrollbar",
+    );
+  });
+
+  it("keeps the arrows, and hides the scrollbar, when aligned with the trigger", async () => {
+    const user = userEvent.setup();
+    render(<Select items={items} label="Pick" />);
+
+    await user.click(screen.getByRole("combobox"));
+
+    expect(await screen.findByRole("listbox")).toHaveClass(
+      "base-ui-disable-scrollbar",
+    );
+  });
+});
+
 describe("Select color", () => {
   const items = [
     { value: "a", label: "Option A" },
