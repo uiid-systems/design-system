@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Select, Stack } from "@uiid/design-system";
+import { expect } from "storybook/test";
 
 import * as Examples from "../../../../packages/forms/src/select/select.examples";
 import { MOCK_SELECT_ITEMS } from "../../../../packages/forms/src/select/select.mocks";
@@ -112,7 +113,7 @@ export const TriggerText: Story = {
 export const Grouped: Story = { render: () => <Examples.Grouped /> };
 export const Backdrop: Story = { render: () => <Examples.Backdrop /> };
 
-/* A hundred options, anchored below the trigger, in a 320px viewport: the popup stays inside the viewport, its list scrolls, and a long option wraps. */
+/* A hundred options, anchored below the trigger, in a 320px viewport: the popup stays inside the viewport, its list scrolls with a visible scrollbar rather than scroll arrows, and a long option wraps. */
 export const LongList: Story = {
   globals: { viewport: { value: "mobile1" } },
   render: () => (
@@ -123,7 +124,17 @@ export const LongList: Story = {
       PositionerProps={{ alignItemWithTrigger: false }}
     />
   ),
-  play: () => expectPopupWithinViewport("select-popup"),
+  play: async () => {
+    await expectPopupWithinViewport("select-popup");
+    // A mounted scroll arrow makes Base UI hide the scrollbar unless the select
+    // was opened by touch. `defaultOpen` leaves no open method, which Base UI
+    // treats the same as a mouse, so this stands in for a mouse open.
+    const listbox = document.querySelector<HTMLElement>(
+      '[data-slot="select-popup"] [role="listbox"]',
+    );
+    expect(listbox).not.toHaveClass("base-ui-disable-scrollbar");
+    expect(getComputedStyle(listbox!).scrollbarWidth).not.toBe("none");
+  },
 };
 
 /* A hundred options aligned with a trigger in the lower half of the viewport, with a mid-list value selected: the popup keeps Base UI's height instead of the room above the trigger, stays inside the viewport, and the selected option is in view inside it. */
