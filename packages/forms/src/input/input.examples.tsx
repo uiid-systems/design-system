@@ -1,12 +1,13 @@
 "use client";
 
+import { Button } from "@uiid/buttons";
 import { AtSignIcon } from "@uiid/icons/at-sign";
 import { LockIcon } from "@uiid/icons/lock";
 import { SearchIcon } from "@uiid/icons/search";
 import { Group, Stack } from "@uiid/layout";
 import { PALETTE_HUES } from "@uiid/tokens";
 import { Text } from "@uiid/typography";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Field } from "../field/field";
 import { Form } from "../form/form";
@@ -90,6 +91,39 @@ export const BeforeAfterSlots = () => (
     />
   </Stack>
 );
+
+/*
+ * While a request runs, mark the input `aria-disabled` rather than `disabled`
+ * so focus stays in the field. The slots go inert with it; a slot button
+ * pressed from the keyboard hands its focus to the input instead of dropping
+ * it to the page.
+ */
+export const PendingSend = () => {
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setPending(false), 2000);
+    return () => clearTimeout(timer);
+  }, [pending]);
+
+  return (
+    <Input
+      aria-label="Message"
+      placeholder="Say something"
+      aria-disabled={pending}
+      after={
+        <Button
+          size="xsmall"
+          loading={pending}
+          onClick={() => setPending(true)}
+        >
+          Send
+        </Button>
+      }
+    />
+  );
+};
 
 export const Ghost = () => (
   <Stack gap={4}>

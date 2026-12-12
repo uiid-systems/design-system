@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Textarea } from "@uiid/design-system";
 
 import * as Examples from "../../../../packages/forms/src/textarea/textarea.examples";
+import { expectSlotFocusKeptOnAriaDisabled } from "./slot-focus";
 
 const meta = {
   title: "Forms/Textarea",
@@ -76,6 +77,15 @@ export const BeforeAfterSlots: Story = {
 };
 export const Rows: Story = { render: () => <Examples.Rows /> };
 export const Resize: Story = { render: () => <Examples.Resize /> };
+/* Pressing Send from the keyboard marks the control aria-disabled, which
+   makes the slots inert. Focus moves from the button to the control rather
+   than falling to the body. */
+export const PendingSend: Story = {
+  render: () => <Examples.PendingSend />,
+  play: async ({ canvasElement }) => {
+    await expectSlotFocusKeptOnAriaDisabled(canvasElement);
+  },
+};
 export const Ghost: Story = { render: () => <Examples.Ghost /> };
 export const Fullwidth: Story = { render: () => <Examples.Fullwidth /> };
 export const Required: Story = { render: () => <Examples.Required /> };
