@@ -747,6 +747,80 @@ describe("Input inert slots", () => {
     },
   );
 
+  /* Inerting a slot that holds focus drops focus to the body, which undoes
+     the reason a caller picks aria-disabled over disabled. happy-dom applies
+     no focus fixup, so these prove the control takes focus; the browser story
+     proves the fixup no longer wins. */
+  it("moves focus from a slot button to the input when it goes aria-disabled", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <Input
+        aria-label="Message"
+        after={<button type="button">Send</button>}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(screen.getByRole("button", { name: "Send" })).toHaveFocus();
+
+    rerender(
+      <Input
+        aria-label="Message"
+        after={<button type="button">Send</button>}
+        aria-disabled
+      />,
+    );
+    expect(screen.getByRole("textbox", { name: "Message" })).toHaveFocus();
+  });
+
+  it("leaves focus alone when it is outside the slots", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <>
+        <button type="button">Elsewhere</button>
+        <Input
+          aria-label="Message"
+          after={<button type="button">Send</button>}
+        />
+      </>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Elsewhere" }));
+
+    rerender(
+      <>
+        <button type="button">Elsewhere</button>
+        <Input
+          aria-label="Message"
+          after={<button type="button">Send</button>}
+          aria-disabled
+        />
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Elsewhere" })).toHaveFocus();
+  });
+
+  it("does not move focus to a natively disabled input", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <Input
+        aria-label="Message"
+        after={<button type="button">Send</button>}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    rerender(
+      <Input
+        aria-label="Message"
+        after={<button type="button">Send</button>}
+        disabled
+      />,
+    );
+    expect(screen.getByRole("textbox", { name: "Message" })).not.toHaveFocus();
+  });
+
   it("leaves the slots interactive while the input is enabled", () => {
     const { container } = render(<Input before="$" after="USD" />);
 
