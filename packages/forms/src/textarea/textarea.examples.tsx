@@ -9,7 +9,7 @@ import { SparklesIcon } from "@uiid/icons/sparkles";
 import { Group, Stack } from "@uiid/layout";
 import { PALETTE_HUES } from "@uiid/tokens";
 import { Text } from "@uiid/typography";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Form } from "../form/form";
 import { Textarea } from "./textarea";
@@ -119,6 +119,46 @@ export const BeforeAfterSlots = () => (
     }
   />
 );
+
+/*
+ * While a message sends, the composer marks the textarea `aria-disabled` rather
+ * than `disabled`, so focus stays in the field. The slots go inert with it; a
+ * Send button pressed from the keyboard hands its focus to the textarea instead
+ * of dropping it to the page.
+ */
+export const PendingSend = () => {
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setPending(false), 2000);
+    return () => clearTimeout(timer);
+  }, [pending]);
+
+  return (
+    <Textarea
+      aria-label="Message"
+      placeholder="Ask anything"
+      rows={3}
+      resize="none"
+      w="full"
+      aria-disabled={pending}
+      after={
+        <Group ax="end" w="full">
+          <Button
+            size="xsmall"
+            shape="circle"
+            tooltip="Send"
+            loading={pending}
+            onClick={() => setPending(true)}
+          >
+            <ArrowUpIcon />
+          </Button>
+        </Group>
+      }
+    />
+  );
+};
 
 /* `rows` sets the starting height; `size` sets the type scale and padding. */
 export const Rows = () => (

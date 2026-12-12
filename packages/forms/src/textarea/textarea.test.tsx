@@ -810,6 +810,49 @@ describe("Textarea inert slots", () => {
     },
   );
 
+  it("moves focus from a slot button to the textarea when it goes aria-disabled", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <Textarea
+        aria-label="Message"
+        after={<button type="button">Send</button>}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(screen.getByRole("button", { name: "Send" })).toHaveFocus();
+
+    rerender(
+      <Textarea
+        aria-label="Message"
+        after={<button type="button">Send</button>}
+        aria-disabled
+      />,
+    );
+    expect(screen.getByRole("textbox", { name: "Message" })).toHaveFocus();
+  });
+
+  it("does not move focus to a natively disabled textarea", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <Textarea
+        aria-label="Message"
+        after={<button type="button">Send</button>}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    rerender(
+      <Textarea
+        aria-label="Message"
+        after={<button type="button">Send</button>}
+        disabled
+      />,
+    );
+    expect(screen.getByRole("textbox", { name: "Message" })).not.toHaveFocus();
+  });
+
   it("leaves the slots interactive while the textarea is enabled", () => {
     const { container } = render(<Textarea before="top" after="bottom" />);
 

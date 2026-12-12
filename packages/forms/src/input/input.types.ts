@@ -32,7 +32,8 @@ export type InputWrapperProps = {
   /**
    * Whether the control is disabled. Makes the slots inert, so their content
    * leaves the tab order with the field while the dimmed surface blocks the
-   * pointer.
+   * pointer. Focus inside a slot moves to the control, unless the control is
+   * natively disabled and can't take it.
    */
   disabled?: boolean;
 } & InputWrapperVariants &
