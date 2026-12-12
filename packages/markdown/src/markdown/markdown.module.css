@@ -62,7 +62,12 @@
     vertical-align: top;
   }
 
+  /*
+   * A header stays on one line, so a wide table scrolls sooner rather than breaking a multi-word
+   * header such as "Sales region" onto two lines first. Body cells still wrap at spaces.
+   */
   & th {
     font-weight: 600;
+    white-space: nowrap;
   }
 }

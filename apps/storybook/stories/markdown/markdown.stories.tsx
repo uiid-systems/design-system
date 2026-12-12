@@ -55,7 +55,8 @@ const isOneLine = (el: Element) => {
 
 /**
  * The two table scrollers of `Examples.Tables` inside `column`: the wide one really scrolls
- * sideways, nothing spills out of the column, and the narrow one fits and hugs its table.
+ * sideways, nothing spills out of the column, no header cell wraps, and the narrow one fits and
+ * hugs its table.
  */
 const expectTablesScroll = async (column: HTMLElement) => {
   const scrollers = [
@@ -78,6 +79,12 @@ const expectTablesScroll = async (column: HTMLElement) => {
     (td) => td.textContent === "1,798,810",
   )!;
   await expect(isOneLine(total)).toBe(true);
+
+  // Header cells never wrap, so a multi-word header such as "Sales region" stays on one line and
+  // the table scrolls sooner instead.
+  for (const th of column.querySelectorAll("th")) {
+    await expect(isOneLine(th)).toBe(true);
+  }
 
   // The narrow table fits, and its scroller hugs it rather than filling the column.
   await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);

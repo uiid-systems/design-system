@@ -55,7 +55,7 @@ const NARROW_TABLE = `| Package | Version | Size |
 | typography | 0.10.0 | 11.8 kB |
 | markdown | 0.10.0 | 23.1 kB |`;
 
-const WIDE_TABLE = `| Region | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Total |
+const WIDE_TABLE = `| Sales region | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | North America | 128,400 | 131,950 | 140,210 | 138,700 | 145,020 | 151,380 | 149,900 | 152,640 | 158,110 | 161,470 | 166,830 | 174,200 | 1,798,810 |
 | Europe | 98,120 | 101,440 | 99,870 | 104,310 | 108,650 | 111,020 | 109,540 | 113,880 | 116,210 | 119,760 | 122,390 | 127,940 | 1,333,130 |
