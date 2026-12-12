@@ -14,6 +14,17 @@
 }
 
 /*
+ * Card's title icon rule, for the heading: the title sits in it, a level below Card's title slot,
+ * so Card's rule can't reach it. A bare icon takes the card's icon size, and `size={24}` reads as
+ * unsized as it does there. `:where` keeps it at zero specificity, so a class or style still sizes
+ * the icon. The chevron sits beside the heading, not in it, so its icon is left alone.
+ */
+:where(.collapsible-card-heading > svg:is(:not([width]), [width="24"])) {
+  width: var(--card-icon-size);
+  height: var(--card-icon-size);
+}
+
+/*
  * The chevron stays the only trigger; its hit area stretches over the header so the rest of the
  * header toggles too, and hovering anywhere in it shows the chevron's hover. Interactive content
  * sits above the stretch and keeps its own click.

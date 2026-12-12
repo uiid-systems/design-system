@@ -35,7 +35,8 @@ export const CollapsibleCard = ({
   /*
    * The chevron makes the title a composed row rather than a heading, so the
    * heading moves onto the text. It takes CardTitle's size and weight, or the
-   * caller's `TitleProps` overrides.
+   * caller's `TitleProps` overrides. That puts the title a level below
+   * Card's title slot, so the heading sizes a bare icon in it itself.
    */
   const lockup = (
     <>
@@ -57,6 +58,7 @@ export const CollapsibleCard = ({
       <Text
         id={titleId}
         render={<h3 />}
+        className={styles["collapsible-card-heading"]}
         size={TitleProps?.size ?? 1}
         weight={TitleProps?.weight ?? "semibold"}
       >
