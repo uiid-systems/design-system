@@ -28,11 +28,18 @@ export const SelectItem = <Value = string,>({
     >
       {/* `children` goes through `ListItem`'s own escape hatch rather than
           replacing it, so a custom row keeps the wrapper the popup lays out
-          against and the indicator stays pinned to the end. */}
+          against and the indicator stays pinned to the end. The label sits in
+          `Select.ItemText`, which Base UI measures to put the selected row's
+          text over the trigger's; it wraps the label alone, inline inside the
+          label `Text`, so the description stays out of it. */}
       <ListItem
         render={<div />}
         w="full"
-        label={label}
+        label={
+          <BaseSelect.ItemText data-slot="select-item-text" render={<span />}>
+            {label}
+          </BaseSelect.ItemText>
+        }
         description={description}
         icon={icon}
       >

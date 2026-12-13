@@ -879,6 +879,43 @@ describe("Select item description", () => {
   });
 });
 
+/*
+ * Base UI lines the selected row up with the trigger by measuring the row's
+ * `Select.ItemText` against the value. The text element wraps the label alone,
+ * so the alignment lands on the label and its text is still only the label.
+ */
+describe("Select item text", () => {
+  const items: SelectItemProps[] = [
+    { value: "a", label: "Option A", description: "First" },
+    { value: "b", label: "Option B" },
+  ];
+
+  it("wraps each row's label in the text element Base UI aligns", async () => {
+    const user = userEvent.setup();
+    render(<Select items={items} defaultValue="a" />);
+
+    await user.click(screen.getByRole("combobox"));
+
+    const option = screen.getByRole("option", { name: /option a/i });
+    const text = option.querySelector("[data-slot='select-item-text']");
+    expect(text).toHaveTextContent(/^Option A$/);
+    expect(text?.closest("[data-slot='list-text-label']")).not.toBeNull();
+  });
+
+  it("keeps the description out of the text element", async () => {
+    const user = userEvent.setup();
+    render(<Select items={items} defaultValue="a" />);
+
+    await user.click(screen.getByRole("combobox"));
+
+    const option = screen.getByRole("option", { name: /option a/i });
+    expect(option).toHaveTextContent("First");
+    expect(
+      option.querySelector("[data-slot='select-item-text']"),
+    ).not.toHaveTextContent("First");
+  });
+});
+
 describe("Select DOM attributes reach the trigger", () => {
   const defaultItems = [
     { value: "a", label: "Option A" },
