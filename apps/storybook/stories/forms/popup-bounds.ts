@@ -85,8 +85,11 @@ export const expectPopupWithinViewport = async (slot: string) => {
  * `data-side="none"`) keeps the height Base UI gives it rather than the
  * `--available-height` cap, which there is only the room on one side of the
  * trigger. Also asserts the popup sits inside the viewport, the selected row is
- * in view inside it, and that row's text sits over the trigger's value text:
- * same left edge and same vertical center, to within a pixel of rounding.
+ * in view inside it, and that row's text shares the trigger value's vertical
+ * center. Two pixels of slack cover Base UI snapping the scroll offset to whole
+ * pixels after it measures. The left edges are not compared: a popup wider than
+ * the room left of the trigger is clamped inside the viewport, so the text can
+ * sit to the right of the value.
  */
 export const expectAlignedSelectionVisible = async (slot: string) => {
   const popup = await findPopup(slot);
@@ -119,8 +122,7 @@ export const expectAlignedSelectionVisible = async (slot: string) => {
     expect(value).not.toBeNull();
     const textBox = text!.getBoundingClientRect();
     const valueBox = value!.getBoundingClientRect();
-    expect(Math.abs(textBox.left - valueBox.left)).toBeLessThanOrEqual(1);
     const center = (rect: DOMRect) => rect.top + rect.height / 2;
-    expect(Math.abs(center(textBox) - center(valueBox))).toBeLessThanOrEqual(1);
+    expect(Math.abs(center(textBox) - center(valueBox))).toBeLessThanOrEqual(2);
   });
 };
