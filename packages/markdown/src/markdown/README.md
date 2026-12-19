@@ -72,10 +72,10 @@ Add `reveal` and each word fades and un-blurs in as it arrives, with the same mo
 </Markdown>
 ```
 
-- Words are shown a whole word at a time at an even pace, not in the bursts they arrive in, about 250ms behind the stream. A burst speeds the pace up, so it never falls far behind, but while streaming it never passes 40 words a second, so a reply that lands in one chunk still reads as it reveals rather than flashing past. The unfinished word at the end waits until it is complete, so a word split across two chunks reveals whole.
+- Words are shown a whole word at a time at an even pace, not in the bursts they arrive in, about 250ms behind the stream. A burst speeds the pace up, to 40 words a second at most, so a reply that lands in one chunk still reads as it reveals rather than flashing past. Only when that speed would leave it more than about a second behind does it go faster, so a stream quicker than 40 words a second stays about a second behind instead of falling further and further back. The unfinished word at the end waits until it is complete, so a word split across two chunks reveals whole.
 - A word animates once. When its closing `**` or `)` lands and the word moves into a `<strong>` or link, it does not fade in again, and one that was still fading carries on from where it was.
 - Inline code reveals as one piece. Code blocks are not animated.
-- Words animate only while text is arriving. When `streaming` turns off, the cap lifts and the words not shown yet go out at the backlog's pace and fade in like the rest. Once the last fade has finished, the per-word spans are dropped and the text renders as it would without `reveal`.
+- Words animate only while text is arriving. When `streaming` turns off, the words not shown yet go out at the same pace and fade in like the rest. Once the last fade has finished, the per-word spans are dropped and the text renders as it would without `reveal`.
 - Text with no spaces between words, like Chinese or Japanese, or a long URL, reveals as one piece.
 
 ## Links and images

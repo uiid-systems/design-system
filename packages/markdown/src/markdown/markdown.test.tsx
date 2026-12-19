@@ -740,6 +740,41 @@ describe("Markdown", () => {
       expect(code("```md\n``", false)).toBe("``");
     });
 
+    it.each([
+      ["a blank line", "> ```ts\n> a\n>\n> ```\n"],
+      ["a blank line with a trailing space", "> ```ts\n> a\n> \n> ```\n"],
+      ["blank lines between code", "> ```ts\n> a\n>\n>\n> b\n> ```\n"],
+      ["a nested quote", "> > ```ts\n> > a\n> >\n> > ```\n"],
+      ["a quote in a list", "- > ```ts\n  > a\n  >\n  > ```\n"],
+      ["no language", "> ```\n> a\n> ```\n"],
+      ["a line of tildes", "> ```ts\n> a\n> ~~~\n> b\n> ```\n"],
+      ["quoted text after it", "> ```ts\n> a\n> ```\n> b\n"],
+      ["a quote after an unquoted block", "```ts\na\n```\n> b\n"],
+      ["unquoted code with its own >", "```tsx\n<A\n  b\n  >\n  c\n```\n"],
+    ])(
+      "never shrinks or drops a block as it streams in, with %s",
+      (_, source) => {
+        const codes: string[] = [];
+        const Spy: NonNullable<MarkdownOverrides["codeBlock"]> = (props) => {
+          codes.push(props.code);
+          return null;
+        };
+        // CodeBlock leaves out one trailing newline, so the count does too.
+        const lines = Array.from(source, (_char, index) => {
+          codes.length = 0;
+          render(
+            <Markdown streaming overrides={{ codeBlock: Spy }}>
+              {source.slice(0, index + 1)}
+            </Markdown>,
+          ).unmount();
+          return codes.at(-1)?.replace(/\n$/, "").split("\n").length ?? 0;
+        });
+
+        expect(lines).toEqual([...lines].sort((x, y) => x - y));
+        expect(lines.at(-1)).toBeGreaterThan(0);
+      },
+    );
+
     it("leaves a closed block whole when the source ends on a run that matches its last line", () => {
       const codes: string[] = [];
       const Spy: NonNullable<MarkdownOverrides["codeBlock"]> = (props) => {
