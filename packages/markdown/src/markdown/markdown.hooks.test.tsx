@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 import {
   REVEAL_STREAM_CATCH_UP,
+  REVEAL_STREAM_MAX_LAG,
   REVEAL_STREAM_MAX_RATE,
 } from "./markdown.constants";
 import { useStreamPace, useStreamReveal } from "./markdown.hooks";
@@ -268,39 +269,71 @@ describe("useStreamPace", () => {
     });
   });
 
-  it("keeps a one-chunk reply under the stream's top speed", () => {
-    const reply = `${Array.from({ length: 100 }, (_, i) => `w${i}`).join(" ")} `;
+  const words = (count: number) =>
+    Array.from({ length: count }, (_, i) => `w${i} `).join("");
+  const countShown = (text: string) => text.split(" ").filter(Boolean).length;
+
+  it("reveals a short one-chunk reply at the stream's top speed", () => {
+    // As many words as the top speed clears within the lag limit.
+    const count = (REVEAL_STREAM_MAX_RATE * REVEAL_STREAM_MAX_LAG) / 1000;
     const { result } = renderHook(usePace, {
-      initialProps: { text: reply, streaming: true },
+      initialProps: { text: words(count), streaming: true },
     });
-    const shown = () => result.current.text.split(" ").filter(Boolean).length;
 
-    // Steps of 1ms, so the step size never limits the pace. Uncapped, the whole backlog would clear in REVEAL_STREAM_CATCH_UP ms.
+    // Steps of 1ms, so the step size never limits the pace. Uncapped, most of the backlog would
+    // clear in this time.
     advance(REVEAL_STREAM_CATCH_UP, 1);
-    // The first word goes out at once, then at most one per capped interval.
-    expect(shown()).toBeLessThanOrEqual(
-      1 + (REVEAL_STREAM_MAX_RATE * REVEAL_STREAM_CATCH_UP) / 1000,
+    const expected = (REVEAL_STREAM_MAX_RATE * REVEAL_STREAM_CATCH_UP) / 1000;
+    expect(countShown(result.current.text)).toBeGreaterThanOrEqual(
+      expected - 1,
     );
-
-    advance(1000, 1);
-    expect(shown()).toBeLessThanOrEqual(
-      1 + (REVEAL_STREAM_MAX_RATE * (REVEAL_STREAM_CATCH_UP + 1000)) / 1000,
-    );
-    expect(result.current.text).not.toBe(reply);
+    expect(countShown(result.current.text)).toBeLessThanOrEqual(expected + 1);
   });
 
-  it("lifts the top speed once the stream ends", () => {
-    const reply = `${Array.from({ length: 100 }, (_, i) => `w${i}`).join(" ")} `;
-    const { result, rerender } = renderHook(usePace, {
-      initialProps: { text: reply, streaming: true },
+  it("reveals a long one-chunk reply over seconds, not in a flash", () => {
+    const { result } = renderHook(usePace, {
+      initialProps: { text: words(400), streaming: true },
     });
-    advance(REVEAL_STREAM_CATCH_UP, 1);
 
-    rerender({ text: reply, streaming: false });
-    // At the capped pace the ~90 words left would take over two seconds.
     advance(1000, 1);
+    expect(countShown(result.current.text)).toBeLessThan(300);
+
+    advance(3000, 1);
+    expect(countShown(result.current.text)).toBe(400);
+  });
+
+  it("stays about a second behind a stream faster than its top speed, then drains without a rush", () => {
+    const perSecond = REVEAL_STREAM_MAX_RATE * 3;
+    const chunk = perSecond / 20;
+    const { result, rerender } = renderHook(usePace, {
+      initialProps: { text: words(chunk), streaming: true },
+    });
+
+    // Twenty chunks a second for ten seconds.
+    const lag: number[] = [];
+    let arrived = chunk;
+    for (let i = 1; i <= 200; i++) {
+      advance(50, 1);
+      arrived += chunk;
+      rerender({ text: words(arrived), streaming: true });
+      lag.push(arrived - countShown(result.current.text));
+    }
+    const limit = (perSecond * REVEAL_STREAM_MAX_LAG) / 1000;
+    expect(Math.max(...lag)).toBeLessThan(limit * 1.1);
+
+    // The words left go out no faster than they were going while streaming.
+    const left = lag.at(-1)!;
+    rerender({ text: words(arrived), streaming: false });
+    advance(REVEAL_STREAM_CATCH_UP, 1);
+    const drained = countShown(result.current.text) - (arrived - left);
+    expect(drained).toBeGreaterThan(0);
+    expect(drained).toBeLessThanOrEqual(
+      (perSecond * REVEAL_STREAM_CATCH_UP) / 1000 + 1,
+    );
+
+    advance(2500, 1);
     expect(result.current).toEqual({
-      text: reply,
+      text: words(arrived),
       streaming: false,
       streamId: 0,
     });

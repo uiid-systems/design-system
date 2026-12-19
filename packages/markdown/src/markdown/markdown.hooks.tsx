@@ -11,6 +11,7 @@ import type { CSSProperties, Key, ReactNode } from "react";
 import {
   REVEAL_STREAM_CATCH_UP,
   REVEAL_STREAM_EASE,
+  REVEAL_STREAM_MAX_LAG,
   REVEAL_STREAM_MAX_RATE,
 } from "./markdown.constants";
 import { advanceWords, completeLength, countWords } from "./markdown.utils";
@@ -19,11 +20,12 @@ import { advanceWords, completeLength, countWords } from "./markdown.utils";
  * Shows streamed text a whole word at a time, at an even pace, instead of in
  * the bursts it arrives in. The interval between words is set so that what has
  * arrived but not been shown clears in about `REVEAL_STREAM_CATCH_UP` ms: it
- * speeds up as a burst lands and slows as the backlog drains, but while
- * streaming never past `REVEAL_STREAM_MAX_RATE` words a second. While
- * streaming, the unfinished last word is never shown. Once streaming stops the
- * cap lifts and the rest drains at the backlog's pace, and the returned
- * `streaming` stays true until it has.
+ * speeds up as a burst lands and slows as the backlog drains, up to
+ * `REVEAL_STREAM_MAX_RATE` words a second. A backlog that would take longer
+ * than `REVEAL_STREAM_MAX_LAG` at that speed raises it, so a fast stream never
+ * leaves the reveal further and further behind. While streaming, the unfinished
+ * last word is never shown. Once streaming stops the rest drains at the same
+ * pace, and the returned `streaming` stays true until it has.
  *
  * Text that no longer starts with what has been shown is a new stream, like a
  * regenerated message, and starts over from nothing. Each new stream increments
@@ -64,12 +66,14 @@ export const useStreamPace = (text: string, streaming: boolean) => {
     const eased = lastRelease
       ? lastRelease.rate + (target - lastRelease.rate) * REVEAL_STREAM_EASE
       : target;
-    // While streaming, a reply landing in one chunk would otherwise flash past in a quarter of a
-    // second. Once the stream ends the cap lifts, so a long backlog drains in a second or two
-    // rather than holding the reply open at the capped pace.
-    const rate = streaming
-      ? Math.min(eased, REVEAL_STREAM_MAX_RATE / 1000)
-      : eased;
+    // Without a top speed, a reply landing in one chunk would flash past in a quarter of a second.
+    // The top speed rises with a long backlog, so a stream faster than it settles at a steady lag
+    // instead of building up words that all rush out when it ends.
+    const topRate = Math.max(
+      REVEAL_STREAM_MAX_RATE / 1000,
+      backlog / REVEAL_STREAM_MAX_LAG,
+    );
+    const rate = Math.min(eased, topRate);
     const interval = 1 / rate;
     // The first word goes out at once, as does one arriving after a lull longer than an interval.
     // Every chunk re-runs this effect, so a later word's deadline counts from the last release:
@@ -85,7 +89,7 @@ export const useStreamPace = (text: string, streaming: boolean) => {
     }, due - now);
 
     return () => clearTimeout(timer);
-  }, [text, from, limit, backlog, streamId, streaming]);
+  }, [text, from, limit, backlog, streamId]);
 
   return {
     text: text.slice(0, end),
