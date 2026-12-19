@@ -24,22 +24,24 @@ This repo documents itself through working code. Prefer reading a real component
 
 ## Quick Reference
 
-| Task                 | Command                                   |
-| -------------------- | ----------------------------------------- |
-| Install dependencies | `pnpm install`                            |
-| Build all packages   | `pnpm run build`                          |
-| Build single package | `pnpm run build --filter=@uiid/{package}` |
-| Run tests            | `pnpm test:run`                           |
-| Run tests (watch)    | `pnpm test`                               |
-| Run tests (one pkg)  | `pnpm test:run packages/buttons`          |
-| Run browser tests    | `pnpm test:browser`                       |
-| Typecheck (no build) | `pnpm typecheck`                          |
-| Start Storybook      | `pnpm --filter @uiid/storybook dev`       |
-| Lint                 | `pnpm run lint`                           |
-| Lint and autofix     | `pnpm run lint:fix`                       |
-| Format               | `pnpm run format`                         |
-| Check formatting     | `pnpm run format:check`                   |
-| Check bundle sizes   | `pnpm size`                               |
+| Task                  | Command                                         |
+| --------------------- | ----------------------------------------------- |
+| Install dependencies  | `pnpm install`                                  |
+| Build all packages    | `pnpm run build`                                |
+| Build single package  | `pnpm run build --filter=@uiid/{package}`       |
+| Run tests             | `pnpm test:run`                                 |
+| Run tests (watch)     | `pnpm test`                                     |
+| Run tests (one pkg)   | `pnpm test:run packages/buttons`                |
+| Run browser tests     | `pnpm test:browser`                             |
+| Run Storybook tests   | `pnpm --filter @uiid/storybook exec vitest run` |
+| Check generated props | `pnpm generate:props --check`                   |
+| Typecheck (no build)  | `pnpm typecheck`                                |
+| Start Storybook       | `pnpm --filter @uiid/storybook dev`             |
+| Lint                  | `pnpm run lint`                                 |
+| Lint and autofix      | `pnpm run lint:fix`                             |
+| Format                | `pnpm run format`                               |
+| Check formatting      | `pnpm run format:check`                         |
+| Check bundle sizes    | `pnpm size`                                     |
 
 ## Testing
 
