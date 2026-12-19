@@ -12,8 +12,9 @@ type StyleProps = BorderProps & LayoutProps & SpacingProps & SizingProps;
 
 export type BoxProps = React.HTMLAttributes<HTMLElement> &
   DomAttributes & {
-    /** Ref to the underlying element */
-    ref?: React.Ref<HTMLDivElement>;
+    /** Ref to the rendered element. An unannotated callback gets it as `any`. */
+    // oxlint-disable-next-line typescript/no-explicit-any -- `render` picks the element, so no one type fits
+    ref?: React.Ref<any>;
     /** Replace the rendered element, e.g. `render={<section />}` */
     render?: RenderProp;
     /** Inline styles merged onto the element */
