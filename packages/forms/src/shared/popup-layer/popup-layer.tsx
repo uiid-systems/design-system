@@ -3,10 +3,13 @@
 import { Combobox as BasePopupLayer } from "@base-ui/react/combobox";
 import type { Combobox as BasePopupLayerTypes } from "@base-ui/react/combobox";
 import type { CardContainerProps } from "@uiid/cards";
+import { LoadingSpinnerIcon } from "@uiid/icons/loading-spinner";
+import { Group } from "@uiid/layout";
 import { List, ListItem } from "@uiid/lists";
 import { Text } from "@uiid/typography";
 import {
   cx,
+  isRenderable,
   type WithLayoutProps,
   type WithStringClassName,
 } from "@uiid/utils";
@@ -182,6 +185,11 @@ export const PopupLayerItem = ({
 };
 PopupLayerItem.displayName = "PopupLayerItem";
 
+/**
+ * Only omitted children take the default message. `null` is a caller asking for
+ * no message, while the list is still loading for example, and leaves the live
+ * region mounted and empty.
+ */
 export const PopupLayerEmpty = ({
   slot,
   size,
@@ -201,7 +209,7 @@ export const PopupLayerEmpty = ({
       )}
       {...props}
     >
-      {children ?? <Text>No results found.</Text>}
+      {children === undefined ? <Text>No results found.</Text> : children}
     </BasePopupLayer.Empty>
   );
 };
@@ -238,12 +246,22 @@ export const PopupLayerGroupLabel = ({
 };
 PopupLayerGroupLabel.displayName = "PopupLayerGroupLabel";
 
+/**
+ * The spinner goes inside the region rather than changing what it renders as:
+ * swapping the root would remount it, and a screen reader misses a change that
+ * arrives with a new live region. It needs text beside it, so a status with no
+ * children stays mounted and shows nothing, loading or not.
+ */
 export const PopupLayerStatus = ({
   slot,
   size,
+  loading = false,
   children,
   ...props
-}: WithSize<WithSlot<BasePopupLayerTypes.Status.Props>>) => {
+}: WithSize<WithSlot<BasePopupLayerTypes.Status.Props>> & {
+  /** Lead the children with a spinner. */
+  loading?: boolean;
+}) => {
   return (
     <BasePopupLayer.Status
       data-slot={slot}
@@ -257,7 +275,14 @@ export const PopupLayerStatus = ({
       }
       {...props}
     >
-      {children}
+      {loading && isRenderable(children) ? (
+        <Group render={<span />} gap={2} ay="center">
+          <LoadingSpinnerIcon data-slot={`${slot}-spinner`} aria-hidden />
+          <Text>{children}</Text>
+        </Group>
+      ) : (
+        children
+      )}
     </BasePopupLayer.Status>
   );
 };

@@ -16,4 +16,5 @@ export * from "./combobox-list";
 export * from "./combobox-group";
 export * from "./combobox-group-label";
 export * from "./combobox-item";
+export * from "./combobox-item-indicator";
 export * from "./combobox-empty";

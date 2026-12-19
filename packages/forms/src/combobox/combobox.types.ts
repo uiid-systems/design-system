@@ -79,8 +79,23 @@ export type ComboboxItemProps<Value = string> = Omit<
 > & {
   /** The value this item selects, typed by the combobox's `Value`. */
   value?: Value;
-  /** The row's text, for a value that is not its own label. */
+  /**
+   * The row's text, for a value that is not its own label. `children` draw the
+   * whole row in its place.
+   */
   label?: React.ReactNode;
+};
+/** Base UI's ItemIndicator props, with `keepMounted` on by default. */
+export type ComboboxItemIndicatorProps = Omit<
+  WithStringClassName<BaseCombobox.ItemIndicator.Props>,
+  "keepMounted"
+> & {
+  /**
+   * Keep the indicator in the DOM, hidden, on rows that are not selected, so
+   * selecting a row never changes its width.
+   * @default true
+   */
+  keepMounted?: boolean;
 };
 export type ComboboxEmptyProps =
   WithStringClassName<BaseCombobox.Empty.Props> & {
@@ -105,6 +120,11 @@ export type ComboboxIconProps = BaseCombobox.Icon.Props;
 export type ComboboxStatusProps = BaseCombobox.Status.Props & {
   /** Text size and padding, matching a list of the same `size`. Left undefined, the line has no padding. */
   size?: PopupLayerSize;
+  /**
+   * Lead the children with a spinner. It is hidden from screen readers, which
+   * read the children, so it shows only when there are some.
+   */
+  loading?: boolean;
 };
 export type ComboboxGroupProps = BaseCombobox.Group.Props;
 export type ComboboxGroupLabelProps = BaseCombobox.GroupLabel.Props;
@@ -162,6 +182,9 @@ export type ComboboxProps<
    * be inferred from them. Readonly, so an `as const` list works. An object
    * value takes `itemToStringLabel` for its text, as in Base UI, unless it has
    * a `label` of its own. Grouped items need the composed parts.
+   *
+   * An object item can carry `keywords: string[]`: extra text that typing
+   * matches and no row shows. A `filter` of your own replaces that match.
    */
   items?: readonly Value[];
 }> &

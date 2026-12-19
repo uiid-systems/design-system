@@ -1,15 +1,21 @@
 "use client";
 
 import { SearchIcon } from "@uiid/icons/search";
+import { UserIcon } from "@uiid/icons/user";
 import { Group, Stack } from "@uiid/layout";
 import { PALETTE_HUES } from "@uiid/tokens";
 import { Text } from "@uiid/typography";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Field } from "../field/field";
 import { Form } from "../form/form";
 import { Combobox } from "./combobox";
-import { MOCK_COMBOBOX_ITEMS } from "./combobox.mocks";
+import {
+  MOCK_COMBOBOX_COUNTRIES,
+  MOCK_COMBOBOX_ITEMS,
+  MOCK_COMBOBOX_PEOPLE,
+  type MockComboboxPerson,
+} from "./combobox.mocks";
 import type { ComboboxListProps, ComboboxProps } from "./combobox.types";
 import {
   ComboboxChip,
@@ -18,6 +24,7 @@ import {
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
+  ComboboxItemIndicator,
   ComboboxList,
   ComboboxPopup,
   ComboboxPortal,
@@ -36,6 +43,22 @@ const ERROR = "Pick a fruit from the list";
 
 export const Default = () => (
   <Combobox items={MOCK_COMBOBOX_ITEMS} placeholder="Search fruit" />
+);
+
+/* Typing matches a label or a keyword: "holl" finds the Netherlands. */
+export const Keywords = () => (
+  <Combobox
+    label="Country"
+    description="Other names work too, such as Holland or Deutschland."
+    placeholder="Search countries"
+    items={[
+      { value: "at", label: "Austria", keywords: ["Österreich"] },
+      { value: "de", label: "Germany", keywords: ["Deutschland"] },
+      { value: "nl", label: "Netherlands", keywords: ["Holland"] },
+      { value: "ch", label: "Switzerland", keywords: ["Schweiz", "Suisse"] },
+      { value: "fr", label: "France" },
+    ]}
+  />
 );
 
 /* The tier reaches the input, so a combobox lines up with a sibling Input. */
@@ -196,6 +219,46 @@ export const Multiple = () => (
   </ComboboxRoot>
 );
 
+/*
+ * Give a row `children` and it draws them in place of its label. The row lays
+ * out as a `Group` with its ends pushed apart, so an indicator placed last sits
+ * at the end. `itemToStringLabel` still supplies the input's text and what
+ * typing filters by.
+ */
+export const CustomRows = () => (
+  <ComboboxRoot
+    items={MOCK_COMBOBOX_PEOPLE}
+    itemToStringLabel={(person: MockComboboxPerson) => person.name}
+    defaultValue={MOCK_COMBOBOX_PEOPLE[0]}
+  >
+    <ComboboxInput label="Person" placeholder="Search people" />
+
+    <ComboboxPortal>
+      <ComboboxPositioner>
+        <ComboboxPopup>
+          <ComboboxList>
+            {(person: MockComboboxPerson) => (
+              <ComboboxItem key={person.id} value={person}>
+                <Group gap={3} ay="center">
+                  <UserIcon aria-hidden />
+                  <Stack>
+                    <Text>{person.name}</Text>
+                    <Text size={-1} emphasis="muted">
+                      {person.role}
+                    </Text>
+                  </Stack>
+                </Group>
+                <ComboboxItemIndicator />
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+          <ComboboxEmpty />
+        </ComboboxPopup>
+      </ComboboxPositioner>
+    </ComboboxPortal>
+  </ComboboxRoot>
+);
+
 /* One label over several controls. */
 export const Grouped = () => (
   <Field label="Fruit basket" description={DESCRIPTION}>
@@ -205,3 +268,45 @@ export const Grouped = () => (
     </Group>
   </Field>
 );
+
+/*
+ * Items that load the first time the popup opens. `null` silences the empty
+ * message until they arrive, so the list does not also say "No results found."
+ */
+export const LazyItems = () => {
+  const [opened, setOpened] = useState(false);
+  const [items, setItems] = useState<string[]>();
+  const loading = items === undefined;
+
+  useEffect(() => {
+    if (!opened) return;
+    // Stands in for a request.
+    const timeout = setTimeout(() => setItems(MOCK_COMBOBOX_COUNTRIES), 1500);
+    return () => clearTimeout(timeout);
+  }, [opened]);
+
+  return (
+    <ComboboxRoot
+      items={items ?? []}
+      onOpenChange={(open) => {
+        if (open) setOpened(true);
+      }}
+    >
+      <ComboboxInput label="Country" placeholder="Search countries" />
+
+      <ComboboxPortal>
+        <ComboboxPositioner>
+          <ComboboxPopup>
+            <ComboboxStatus loading={loading}>
+              {loading ? "Loading…" : null}
+            </ComboboxStatus>
+            <ComboboxList>
+              {(item: string) => <ComboboxItem key={item} value={item} />}
+            </ComboboxList>
+            <ComboboxEmpty>{loading ? null : undefined}</ComboboxEmpty>
+          </ComboboxPopup>
+        </ComboboxPositioner>
+      </ComboboxPortal>
+    </ComboboxRoot>
+  );
+};
