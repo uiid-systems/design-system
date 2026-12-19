@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Combobox } from "@uiid/design-system";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import * as Examples from "../../../../packages/forms/src/combobox/combobox.examples";
 import { MOCK_COMBOBOX_ITEMS } from "../../../../packages/forms/src/combobox/combobox.mocks";
@@ -89,6 +90,31 @@ export const Controlled: Story = { render: () => <Examples.Controlled /> };
 export const Uncontrolled: Story = { render: () => <Examples.Uncontrolled /> };
 export const Multiple: Story = { render: () => <Examples.Multiple /> };
 export const Grouped: Story = { render: () => <Examples.Grouped /> };
+
+/** The portalled part with `slot`, which is mounted whenever the popup is open. */
+const getPart = (slot: string) => {
+  const part = document.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+  expect(part).not.toBeNull();
+  return part!;
+};
+
+/* Opening starts the load. The loading row is the only thing in the popup until the items arrive, then neither live region takes up any height: the empty one drops its padding along with its message. */
+export const LazyItems: Story = {
+  render: () => <Examples.LazyItems />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("combobox"));
+
+    await waitFor(() => {
+      expect(getPart("combobox-status")).toHaveTextContent("Loading…");
+      expect(getPart("combobox-status-spinner")).toBeVisible();
+      expect(getPart("combobox-empty").offsetHeight).toBe(0);
+    });
+
+    await screen.findByRole("option", { name: "Canada" }, { timeout: 5000 });
+    expect(getPart("combobox-status").offsetHeight).toBe(0);
+    expect(getPart("combobox-empty").offsetHeight).toBe(0);
+  },
+};
 
 /* A hundred options in a 320px viewport: the popup stays inside the viewport, its list scrolls, and a long option wraps. The input fills the viewport edge to edge, wider than the room Base UI's collision padding leaves, so the popup's width has to yield to the available width rather than match the input. */
 export const LongList: Story = {

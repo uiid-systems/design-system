@@ -15,3 +15,12 @@ export const MOCK_COMBOBOX_ITEMS: ComboboxProps["items"] = [
   "strawberry",
   "watermelon",
 ];
+
+export const MOCK_COMBOBOX_COUNTRIES = [
+  "Brazil",
+  "Canada",
+  "France",
+  "Japan",
+  "Kenya",
+  "New Zealand",
+];

@@ -91,7 +91,13 @@ export type AutocompleteTriggerProps =
 export type AutocompleteClearProps =
   WithStringClassName<BaseAutocomplete.Clear.Props>;
 export type AutocompleteIconProps = BaseAutocomplete.Icon.Props;
-export type AutocompleteStatusProps = BaseAutocomplete.Status.Props;
+export type AutocompleteStatusProps = BaseAutocomplete.Status.Props & {
+  /**
+   * Lead the children with a spinner. It is hidden from screen readers, which
+   * read the children, so it shows only when there are some.
+   */
+  loading?: boolean;
+};
 export type AutocompleteGroupProps = BaseAutocomplete.Group.Props;
 export type AutocompleteGroupLabelProps = BaseAutocomplete.GroupLabel.Props;
 export type AutocompleteValueProps = BaseAutocomplete.Value.Props;

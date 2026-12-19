@@ -6,13 +6,23 @@ import { describe, it, expect, expectTypeOf, vi } from "vitest";
 import { Form } from "../form/form";
 import { Autocomplete } from "./autocomplete";
 import type {
+  AutocompleteEmptyProps,
   AutocompleteInputGroupProps,
   AutocompleteInputProps,
   AutocompleteItemProps,
   AutocompletePopupProps,
   AutocompleteProps,
+  AutocompleteStatusProps,
 } from "./autocomplete.types";
-import { AutocompleteInput, AutocompleteRoot } from "./subcomponents";
+import {
+  AutocompleteEmpty,
+  AutocompleteInput,
+  AutocompletePopup,
+  AutocompletePortal,
+  AutocompletePositioner,
+  AutocompleteRoot,
+  AutocompleteStatus,
+} from "./subcomponents";
 
 import inputStyles from "../input/input.module.css";
 import inputGroupStyles from "../shared/input-group/input-group.module.css";
@@ -1092,5 +1102,67 @@ describe("Autocomplete ListProps", () => {
   it("rejects ListProps the control owns", () => {
     // @ts-expect-error -- Autocomplete renders the rows itself
     void (<Autocomplete ListProps={{ children: "Other" }} />);
+  });
+});
+
+describe("AutocompleteStatus loading", () => {
+  const renderStatus = (props: AutocompleteStatusProps) => (
+    <AutocompleteRoot items={["apple"]} open>
+      <AutocompletePortal>
+        <AutocompletePositioner>
+          <AutocompletePopup>
+            <AutocompleteStatus {...props} />
+          </AutocompletePopup>
+        </AutocompletePositioner>
+      </AutocompletePortal>
+    </AutocompleteRoot>
+  );
+  const getStatus = () =>
+    document.querySelector("[data-slot='autocomplete-status']");
+  const getSpinner = () =>
+    document.querySelector("[data-slot='autocomplete-status-spinner']");
+
+  it("leads its children with a spinner hidden from screen readers", () => {
+    render(renderStatus({ loading: true, children: "Loading…" }));
+
+    const spinner = getSpinner();
+    expect(getStatus()).toContainElement(spinner as SVGElement);
+    expect(spinner).toHaveAttribute("aria-hidden", "true");
+    expect(
+      spinner!.compareDocumentPosition(screen.getByText(/^Loading…/)) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+});
+
+describe("AutocompleteEmpty children", () => {
+  const renderEmpty = (props: AutocompleteEmptyProps) => (
+    <AutocompleteRoot items={[]} open>
+      <AutocompletePortal>
+        <AutocompletePositioner>
+          <AutocompletePopup>
+            <AutocompleteEmpty {...props} />
+          </AutocompletePopup>
+        </AutocompletePositioner>
+      </AutocompletePortal>
+    </AutocompleteRoot>
+  );
+  const getEmpty = () =>
+    document.querySelector("[data-slot='autocomplete-empty']");
+
+  it("falls back to its message when children are undefined", () => {
+    render(renderEmpty({ children: undefined }));
+
+    expect(getEmpty()).toHaveTextContent("No results found.");
+  });
+
+  it("shows nothing while children are null, and stays mounted", () => {
+    const { rerender } = render(renderEmpty({ children: null }));
+    const empty = getEmpty();
+    expect(empty).toBeEmptyDOMElement();
+
+    rerender(renderEmpty({}));
+    expect(getEmpty()).toBe(empty);
+    expect(empty).toHaveTextContent("No results found.");
   });
 });

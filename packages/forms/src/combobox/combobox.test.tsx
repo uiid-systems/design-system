@@ -5,12 +5,15 @@ import { describe, it, expect, expectTypeOf, vi } from "vitest";
 
 import { Form } from "../form/form";
 import { Combobox } from "./combobox";
+import { LazyItems } from "./combobox.examples";
 import type {
+  ComboboxEmptyProps,
   ComboboxInputGroupProps,
   ComboboxInputProps,
   ComboboxItemProps,
   ComboboxPopupProps,
   ComboboxProps,
+  ComboboxStatusProps,
 } from "./combobox.types";
 import {
   ComboboxChip,
@@ -24,6 +27,7 @@ import {
   ComboboxPortal,
   ComboboxPositioner,
   ComboboxRoot,
+  ComboboxStatus,
   ComboboxTrigger,
   ComboboxValue,
 } from "./subcomponents";
@@ -1579,5 +1583,125 @@ describe("Combobox ListProps", () => {
   it("rejects ListProps the control owns", () => {
     // @ts-expect-error -- Combobox renders the rows itself
     void (<Combobox ListProps={{ children: "Other" }} />);
+  });
+});
+
+describe("ComboboxStatus loading", () => {
+  const renderStatus = (props: ComboboxStatusProps) => (
+    <ComboboxRoot items={["apple"]} open>
+      <ComboboxPortal>
+        <ComboboxPositioner>
+          <ComboboxPopup>
+            <ComboboxStatus {...props} />
+          </ComboboxPopup>
+        </ComboboxPositioner>
+      </ComboboxPortal>
+    </ComboboxRoot>
+  );
+  const getStatus = () =>
+    document.querySelector("[data-slot='combobox-status']");
+  const getSpinner = () =>
+    document.querySelector("[data-slot='combobox-status-spinner']");
+
+  it("leads its children with a spinner hidden from screen readers", () => {
+    render(renderStatus({ loading: true, children: "Loading…" }));
+
+    const spinner = getSpinner();
+    expect(getStatus()).toContainElement(spinner as SVGElement);
+    expect(spinner).toHaveAttribute("aria-hidden", "true");
+    expect(
+      spinner!.compareDocumentPosition(screen.getByText(/^Loading…/)) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("shows no spinner unless loading", () => {
+    render(renderStatus({ children: "3 results" }));
+
+    expect(getStatus()).toHaveTextContent("3 results");
+    expect(getSpinner()).not.toBeInTheDocument();
+  });
+
+  it.each([undefined, null, false, ""])(
+    "renders nothing while loading with %j as children",
+    (children) => {
+      render(renderStatus({ loading: true, children }));
+
+      expect(getStatus()).toBeEmptyDOMElement();
+    },
+  );
+
+  it("keeps the same live region as the content comes and goes", () => {
+    const { rerender } = render(renderStatus({}));
+    const status = getStatus();
+    expect(status).toHaveAttribute("role", "status");
+    expect(status).toHaveAttribute("aria-live", "polite");
+
+    rerender(renderStatus({ loading: true, children: "Loading…" }));
+    expect(getStatus()).toBe(status);
+    expect(status).toHaveTextContent("Loading…");
+
+    rerender(renderStatus({ children: "3 results" }));
+    expect(getStatus()).toBe(status);
+    expect(status).toHaveTextContent("3 results");
+
+    rerender(renderStatus({}));
+    expect(getStatus()).toBe(status);
+    expect(status).toBeEmptyDOMElement();
+  });
+});
+
+describe("ComboboxEmpty children", () => {
+  const renderEmpty = (props: ComboboxEmptyProps) => (
+    <ComboboxRoot items={[]} open>
+      <ComboboxPortal>
+        <ComboboxPositioner>
+          <ComboboxPopup>
+            <ComboboxEmpty {...props} />
+          </ComboboxPopup>
+        </ComboboxPositioner>
+      </ComboboxPortal>
+    </ComboboxRoot>
+  );
+  const getEmpty = () => document.querySelector("[data-slot='combobox-empty']");
+
+  it("falls back to its message when children are undefined", () => {
+    render(renderEmpty({ children: undefined }));
+
+    expect(getEmpty()).toHaveTextContent("No results found.");
+  });
+
+  it("shows nothing while children are null, and stays mounted", () => {
+    const { rerender } = render(renderEmpty({ children: null }));
+    const empty = getEmpty();
+    expect(empty).toBeEmptyDOMElement();
+
+    rerender(renderEmpty({}));
+    expect(getEmpty()).toBe(empty);
+    expect(empty).toHaveTextContent("No results found.");
+  });
+});
+
+describe("Combobox lazily loaded list", () => {
+  it("shows the loading row alone, then the items", async () => {
+    const user = userEvent.setup();
+    render(<LazyItems />);
+
+    await user.click(screen.getByRole("combobox"));
+
+    expect(
+      document.querySelector("[data-slot='combobox-status']"),
+    ).toHaveTextContent("Loading…");
+    expect(screen.queryByText(/No results found/)).not.toBeInTheDocument();
+
+    expect(
+      await screen.findByRole("option", { name: "Canada" }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(
+      document.querySelector("[data-slot='combobox-status']"),
+    ).toBeEmptyDOMElement();
+
+    await user.type(screen.getByRole("combobox"), "zzz");
+    expect(await screen.findByText(/No results found/)).toBeInTheDocument();
   });
 });
