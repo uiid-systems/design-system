@@ -1,6 +1,7 @@
 "use client";
 
 import { SearchIcon } from "@uiid/icons/search";
+import { UserIcon } from "@uiid/icons/user";
 import { Group, Stack } from "@uiid/layout";
 import { PALETTE_HUES } from "@uiid/tokens";
 import { Text } from "@uiid/typography";
@@ -9,7 +10,11 @@ import { useState } from "react";
 import { Field } from "../field/field";
 import { Form } from "../form/form";
 import { Combobox } from "./combobox";
-import { MOCK_COMBOBOX_ITEMS } from "./combobox.mocks";
+import {
+  MOCK_COMBOBOX_ITEMS,
+  MOCK_COMBOBOX_PEOPLE,
+  type MockComboboxPerson,
+} from "./combobox.mocks";
 import type { ComboboxProps } from "./combobox.types";
 import {
   ComboboxChip,
@@ -18,6 +23,7 @@ import {
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
+  ComboboxItemIndicator,
   ComboboxList,
   ComboboxPopup,
   ComboboxPortal,
@@ -175,6 +181,46 @@ export const Multiple = () => (
         <ComboboxPopup>
           <ComboboxList>
             {(item: string) => <ComboboxItem key={item} value={item} />}
+          </ComboboxList>
+          <ComboboxEmpty />
+        </ComboboxPopup>
+      </ComboboxPositioner>
+    </ComboboxPortal>
+  </ComboboxRoot>
+);
+
+/*
+ * Give a row `children` and it draws them in place of its label. The row lays
+ * out as a `Group` with its ends pushed apart, so an indicator placed last sits
+ * at the end. `itemToStringLabel` still supplies the input's text and what
+ * typing filters by.
+ */
+export const CustomRows = () => (
+  <ComboboxRoot
+    items={MOCK_COMBOBOX_PEOPLE}
+    itemToStringLabel={(person: MockComboboxPerson) => person.name}
+    defaultValue={MOCK_COMBOBOX_PEOPLE[0]}
+  >
+    <ComboboxInput label="Person" placeholder="Search people" />
+
+    <ComboboxPortal>
+      <ComboboxPositioner>
+        <ComboboxPopup>
+          <ComboboxList>
+            {(person: MockComboboxPerson) => (
+              <ComboboxItem key={person.id} value={person}>
+                <Group gap={3} ay="center">
+                  <UserIcon aria-hidden />
+                  <Stack>
+                    <Text>{person.name}</Text>
+                    <Text size={-1} emphasis="muted">
+                      {person.role}
+                    </Text>
+                  </Stack>
+                </Group>
+                <ComboboxItemIndicator />
+              </ComboboxItem>
+            )}
           </ComboboxList>
           <ComboboxEmpty />
         </ComboboxPopup>

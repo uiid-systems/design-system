@@ -12,7 +12,12 @@ import type {
   AutocompletePopupProps,
   AutocompleteProps,
 } from "./autocomplete.types";
-import { AutocompleteInput, AutocompleteRoot } from "./subcomponents";
+import {
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteList,
+  AutocompleteRoot,
+} from "./subcomponents";
 
 import inputStyles from "../input/input.module.css";
 import inputGroupStyles from "../shared/input-group/input-group.module.css";
@@ -1092,5 +1097,43 @@ describe("Autocomplete ListProps", () => {
   it("rejects ListProps the control owns", () => {
     // @ts-expect-error -- Autocomplete renders the rows itself
     void (<Autocomplete ListProps={{ children: "Other" }} />);
+  });
+});
+
+/* Autocomplete shares its row with Combobox, so these pin what one holds: a
+   change made there for Combobox has to leave them alone. */
+describe("Autocomplete rows", () => {
+  it("renders a default row as its label alone", async () => {
+    const user = userEvent.setup();
+    render(<Autocomplete items={["apple"]} />);
+
+    await user.type(screen.getByRole("combobox"), "a");
+
+    const option = screen.getByRole("option", { name: "apple" });
+    expect(option.children).toHaveLength(1);
+    expect(option.firstElementChild).toHaveAttribute(
+      "data-slot",
+      "list-text-label",
+    );
+    expect(option).toHaveTextContent(/^apple$/);
+  });
+
+  it.each([
+    ["without a label", undefined],
+    ["with a label", "Apple"],
+  ])("renders a composed row's children alone %s", (_, label) => {
+    render(
+      <AutocompleteRoot inline>
+        <AutocompleteList>
+          <AutocompleteItem value="apple" label={label}>
+            <span data-testid="custom">Granny Smith</span>
+          </AutocompleteItem>
+        </AutocompleteList>
+      </AutocompleteRoot>,
+    );
+
+    const option = screen.getByRole("option", { name: "Granny Smith" });
+    expect(option.children).toHaveLength(1);
+    expect(option.firstElementChild).toBe(screen.getByTestId("custom"));
   });
 });
