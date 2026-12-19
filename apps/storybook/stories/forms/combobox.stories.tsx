@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Combobox } from "@uiid/design-system";
+import { expect, userEvent, waitFor } from "storybook/test";
 
 import * as Examples from "../../../../packages/forms/src/combobox/combobox.examples";
 import { MOCK_COMBOBOX_ITEMS } from "../../../../packages/forms/src/combobox/combobox.mocks";
 import { expectPopupWithinViewport, LONG_LIST_ITEMS } from "./popup-bounds";
+
+import styles from "./combobox.stories.module.css";
 
 const meta = {
   title: "Forms/Combobox",
@@ -78,6 +81,46 @@ export const Playground: Story = { render: (args) => <Combobox {...args} /> };
 
 export const WithLabel: Story = { render: () => <Examples.WithLabel /> };
 export const Sizes: Story = { render: () => <Examples.Sizes /> };
+
+/* Opens each combobox in turn. At every size the rows, the status line and the empty message share one text size and inset with the input above them. */
+export const PopupSizes: Story = {
+  render: () => <Examples.PopupSizes />,
+  play: async ({ canvasElement }) => {
+    const find = (slot: string) =>
+      document.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+    const inputs = canvasElement.querySelectorAll<HTMLElement>(
+      '[data-slot="combobox-input"]',
+    );
+    expect(inputs).toHaveLength(3);
+
+    for (const input of inputs) {
+      await userEvent.click(input);
+      await waitFor(() => expect(find("combobox-item")).not.toBeNull());
+
+      const control = getComputedStyle(input);
+      const item = getComputedStyle(find("combobox-item")!);
+      const label = find("combobox-item")!.querySelector<HTMLElement>(
+        '[data-slot="list-text-label"]',
+      )!;
+      expect(getComputedStyle(label).fontSize).toBe(control.fontSize);
+
+      const popup = getComputedStyle(find("combobox-popup")!);
+      expect(parseFloat(popup.paddingLeft) + parseFloat(item.paddingLeft)).toBe(
+        parseFloat(control.paddingLeft),
+      );
+
+      for (const slot of ["combobox-status", "combobox-empty"]) {
+        const part = getComputedStyle(find(slot)!);
+        expect(part.fontSize).toBe(control.fontSize);
+        expect(part.paddingLeft).toBe(item.paddingLeft);
+        expect(part.paddingTop).toBe(item.paddingTop);
+      }
+
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(find("combobox-popup")).toBeNull());
+    }
+  },
+};
 export const Colors: Story = { render: () => <Examples.Colors /> };
 export const BeforeAfterSlots: Story = {
   render: () => <Examples.BeforeAfterSlots />,
@@ -95,4 +138,29 @@ export const LongList: Story = {
   globals: { viewport: { value: "mobile1" } },
   render: () => <Combobox label="Option" items={LONG_LIST_ITEMS} defaultOpen />,
   play: () => expectPopupWithinViewport("combobox-popup"),
+};
+
+/* A cap narrower than the input wins over the popup's usual minimum, the input's own width. `offsetWidth` ignores the scale of the open transition. */
+export const PopupMaxWidth: Story = {
+  render: () => (
+    <Combobox
+      label="Fruit"
+      items={MOCK_COMBOBOX_ITEMS}
+      defaultOpen
+      PopupProps={{ className: styles["capped"] }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const input = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="input-wrapper"]',
+    );
+    expect(input!.offsetWidth).toBeGreaterThan(256);
+    await waitFor(() => {
+      const popup = document.querySelector<HTMLElement>(
+        '[data-slot="combobox-popup"]',
+      );
+      expect(popup).not.toBeNull();
+      expect(popup!.offsetWidth).toBe(256);
+    });
+  },
 };

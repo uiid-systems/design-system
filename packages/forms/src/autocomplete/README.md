@@ -20,4 +20,6 @@ The full tree — `AutocompleteRoot`, `AutocompleteInputGroup`, `AutocompleteInp
 
 The popup renders a [`Card`](../../../cards/src/card/README.md), so `PopupProps` takes the layout props `Card` spreads onto its container (`p`, `w`, `maxh`, ...) alongside Base UI's, though not its content slots like `title` or `footer`. It defaults to `p={2}`, `gap={0}`, and `w="full"`; pass any of them to change it. The rows sit inside the Card's inner container, so `gap`, `ax`, and `ay` on the popup don't move them. A `render` of your own replaces the `Card`, so layout props passed beside it reach your element as plain attributes.
 
+`--popup-layer-popup-max-width`, `--popup-layer-item-muted-color` and `--forms-focus-color` work here as they do on [`Combobox`](../combobox/README.md).
+
 Additional props are forwarded to the underlying Base UI [Autocomplete](https://base-ui.com/react/components/autocomplete), except DOM attributes — `aria-*` and `data-*` land on the input, which is the focusable element and the one carrying `role="combobox"`. That is where a name or a `data-*` hook belongs, and Base UI's `Root` renders no element to carry one.

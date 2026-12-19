@@ -54,7 +54,7 @@
     border: var(--globals-border-width) solid var(--forms-border-color);
     border-radius: var(--globals-border-radius);
     color: var(--shade-foreground);
-    outline: var(--globals-outline-width) var(--globals-outline-color);
+    outline: var(--globals-outline-width) var(--forms-focus-color, var(--globals-outline-color));
     outline-offset: var(--globals-outline-offset);
     /* Paint-only properties. A control keeps its node as a slot comes or goes,
        so its classes swap in place, and a layout property here would animate

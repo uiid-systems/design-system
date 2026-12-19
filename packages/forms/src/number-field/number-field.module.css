@@ -19,7 +19,7 @@
      focusable, so it mirrors the focus-visible state of whichever control
      inside it (input, increment, decrement) holds focus. */
   &:has(:focus-visible) {
-    outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
+    outline: var(--globals-outline-style) var(--globals-outline-width) var(--forms-focus-color, var(--globals-outline-color));
     outline-offset: var(--globals-outline-offset);
   }
 }

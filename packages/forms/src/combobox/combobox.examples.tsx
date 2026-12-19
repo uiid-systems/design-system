@@ -10,7 +10,7 @@ import { Field } from "../field/field";
 import { Form } from "../form/form";
 import { Combobox } from "./combobox";
 import { MOCK_COMBOBOX_ITEMS } from "./combobox.mocks";
-import type { ComboboxProps } from "./combobox.types";
+import type { ComboboxListProps, ComboboxProps } from "./combobox.types";
 import {
   ComboboxChip,
   ComboboxChipRemove,
@@ -23,6 +23,7 @@ import {
   ComboboxPortal,
   ComboboxPositioner,
   ComboboxRoot,
+  ComboboxStatus,
   ComboboxValue,
 } from "./subcomponents";
 
@@ -48,6 +49,34 @@ export const Sizes = () => (
         items={MOCK_COMBOBOX_ITEMS}
         placeholder="Search fruit"
       />
+    ))}
+  </Stack>
+);
+
+const POPUP_SIZES: NonNullable<ComboboxListProps["size"]>[] = [
+  "small",
+  "medium",
+  "large",
+];
+
+/* The parts inside the popup take the input's size, so their text lines up with it. */
+export const PopupSizes = () => (
+  <Stack gap={4}>
+    {POPUP_SIZES.map((size) => (
+      <ComboboxRoot key={size} items={MOCK_COMBOBOX_ITEMS}>
+        <ComboboxInput size={size} label={size} placeholder="Search fruit" />
+        <ComboboxPortal>
+          <ComboboxPositioner>
+            <ComboboxPopup>
+              <ComboboxStatus size={size}>Fruit in season</ComboboxStatus>
+              <ComboboxList size={size}>
+                {(item: string) => <ComboboxItem key={item} value={item} />}
+              </ComboboxList>
+              <ComboboxEmpty size={size} />
+            </ComboboxPopup>
+          </ComboboxPositioner>
+        </ComboboxPortal>
+      </ComboboxRoot>
     ))}
   </Stack>
 );

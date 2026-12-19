@@ -19,6 +19,10 @@ import {
   popupLayerPopupClassName,
   type PopupLayerCardOptions,
 } from "./popup-layer-card";
+import {
+  popupLayerSizeVariants,
+  type PopupLayerSize,
+} from "./popup-layer.variants";
 
 import styles from "./popup-layer.module.css";
 
@@ -41,6 +45,11 @@ import styles from "./popup-layer.module.css";
 type WithSlot<T> = T & {
   /** The consuming component's `data-slot` value, e.g. `"combobox-popup"`. */
   slot: string;
+};
+
+type WithSize<T> = T & {
+  /** Text and row padding. Left undefined, the part keeps its unsized look. */
+  size?: PopupLayerSize;
 };
 
 export const PopupLayerPortal = ({
@@ -108,13 +117,22 @@ PopupLayerPopup.displayName = "PopupLayerPopup";
 
 export const PopupLayerList = ({
   slot,
+  size,
   children,
   ...props
-}: WithSlot<BasePopupLayerTypes.List.Props>) => {
+}: WithSize<WithSlot<BasePopupLayerTypes.List.Props>>) => {
   return (
     <BasePopupLayer.List
       data-slot={slot}
-      render={<List w="full" className={popupLayerListClassName} />}
+      render={
+        <List
+          w="full"
+          className={cx(
+            popupLayerListClassName,
+            popupLayerSizeVariants({ size }),
+          )}
+        />
+      }
       {...props}
     >
       {children}
@@ -166,14 +184,21 @@ PopupLayerItem.displayName = "PopupLayerItem";
 
 export const PopupLayerEmpty = ({
   slot,
+  size,
   className,
   children,
   ...props
-}: WithSlot<WithStringClassName<BasePopupLayerTypes.Empty.Props>>) => {
+}: WithSize<
+  WithSlot<WithStringClassName<BasePopupLayerTypes.Empty.Props>>
+>) => {
   return (
     <BasePopupLayer.Empty
       data-slot={slot}
-      className={cx(styles["popup-layer-empty"], className)}
+      className={cx(
+        styles["popup-layer-empty"],
+        popupLayerSizeVariants({ size }),
+        className,
+      )}
       {...props}
     >
       {children ?? <Text>No results found.</Text>}
@@ -215,11 +240,23 @@ PopupLayerGroupLabel.displayName = "PopupLayerGroupLabel";
 
 export const PopupLayerStatus = ({
   slot,
+  size,
   children,
   ...props
-}: WithSlot<BasePopupLayerTypes.Status.Props>) => {
+}: WithSize<WithSlot<BasePopupLayerTypes.Status.Props>>) => {
   return (
-    <BasePopupLayer.Status data-slot={slot} render={<Text />} {...props}>
+    <BasePopupLayer.Status
+      data-slot={slot}
+      render={
+        <Text
+          className={cx(
+            popupLayerSizeVariants({ size }),
+            size && styles["popup-layer-status-sized"],
+          )}
+        />
+      }
+      {...props}
+    >
       {children}
     </BasePopupLayer.Status>
   );

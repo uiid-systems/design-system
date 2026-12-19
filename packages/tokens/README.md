@@ -13,6 +13,8 @@ The token JSON in `src/json/` (`primitives/`, `semantic/`, `theme/` and `compone
 | `@uiid/tokens/component/{name}.tokens.css` | One component's tokens, imported by that component's CSS module                                                                        |
 | `@uiid/tokens`                             | The palette's TypeScript exports (below)                                                                                               |
 
+A token whose `$value` is `initial` is unset on purpose: `--forms-focus-color`, `--popup-layer-popup-max-width` and `--popup-layer-item-muted-color`. The rule that reads it falls back to another value where it is used, such as `var(--forms-focus-color, var(--globals-outline-color))`. A `{reference}` would resolve once at `:root`, so an override of the referenced token further down the page would not reach it.
+
 `src/props.css` is generated from the style props in `@uiid/utils` by `pnpm generate:props`; never edit it by hand.
 
 ## The palette

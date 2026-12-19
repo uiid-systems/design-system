@@ -1,3 +1,5 @@
+@import "@uiid/tokens/component/popup-layer.tokens.css";
+
 .popup-layer-positioner {
   composes: composes-popup-positioner from global;
 }
@@ -17,12 +19,15 @@
   /* At least as wide as the trigger, and never wider or taller than the room
      beside it, which wins: a trigger flush with the viewport edge is wider than
      the room Base UI's collision padding leaves. `anywhere` lets an unbroken
-     label wrap rather than widen the popup. */
-  min-width: min(var(--anchor-width), var(--available-width));
-  max-width: var(--available-width);
+     label wrap rather than widen the popup. `--popup-layer-popup-max-width`
+     lowers the cap. It is in both, since `min-width` beats `max-width` and a
+     trigger wider than the cap would otherwise ignore it. Unset, it falls back
+     to the available width and changes nothing. */
+  min-width: min(var(--anchor-width), var(--available-width), var(--popup-layer-popup-max-width, var(--available-width)));
+  max-width: min(var(--available-width), var(--popup-layer-popup-max-width, var(--available-width)));
   overflow-wrap: anywhere;
 
-  --list-description-color: var(--palette-on-tint);
+  --list-description-color: var(--popup-layer-item-muted-color, var(--palette-on-tint));
   --list-icon-color: var(--palette-on-tint);
 }
 
@@ -62,5 +67,49 @@
    Matching that padding lines the message up with the items it stands in for
    instead of starting half a step to their left. */
 .popup-layer-empty {
+  padding: var(--list-item-padding-y) var(--list-item-padding-x);
+}
+
+/*
+ * Size tiers for the list, the empty message and the status line. `medium` is
+ * the look rows have with no size. The other two move the step-0 text names to
+ * the next step for the part's subtree, so a row's label, its unsized `Text`
+ * and the icon centring in @uiid/lists all follow from one place.
+ *
+ * Inline padding plus the popup's own 0.5rem equals the inline padding of the
+ * control at the same size, so row text starts where the input's text does.
+ */
+.size-small {
+  --text-0-font-size: var(--text--1-font-size);
+  --text-0-font-weight: var(--text--1-font-weight);
+  --text-0-line-height: var(--text--1-line-height);
+  --text-0-letter-spacing: var(--text--1-letter-spacing);
+  --list-item-padding-y: var(--spacing-unit);
+  --list-item-padding-x: var(--spacing-unit);
+}
+.size-large {
+  --text-0-font-size: var(--text-1-font-size);
+  --text-0-font-weight: var(--text-1-font-weight);
+  --text-0-line-height: var(--text-1-line-height);
+  --text-0-letter-spacing: var(--text-1-letter-spacing);
+  --list-item-padding-y: calc(var(--spacing-unit) * 2);
+  --list-item-padding-x: calc(var(--spacing-unit) * 3);
+}
+
+/* Bare text in the part inherits the popup Card's size, so the part restates
+   it from its own tier. */
+.size-small,
+.size-medium,
+.size-large {
+  font-size: var(--text-0-font-size);
+  font-weight: var(--text-0-font-weight);
+  line-height: var(--text-0-line-height);
+  letter-spacing: var(--text-0-letter-spacing);
+}
+
+/* A sized status line takes the rows' padding. It stays mounted while it has
+   nothing to say, so an empty one keeps no padding and leaves no gap. */
+.popup-layer-status-sized:not(:empty) {
+  display: block;
   padding: var(--list-item-padding-y) var(--list-item-padding-x);
 }

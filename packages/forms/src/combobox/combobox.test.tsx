@@ -24,6 +24,7 @@ import {
   ComboboxPortal,
   ComboboxPositioner,
   ComboboxRoot,
+  ComboboxStatus,
   ComboboxTrigger,
   ComboboxValue,
 } from "./subcomponents";
@@ -1579,5 +1580,70 @@ describe("Combobox ListProps", () => {
   it("rejects ListProps the control owns", () => {
     // @ts-expect-error -- Combobox renders the rows itself
     void (<Combobox ListProps={{ children: "Other" }} />);
+  });
+});
+
+describe("Combobox popup part sizes", () => {
+  const TIERS = ["small", "medium", "large"] as const;
+  const PARTS = ["combobox-list", "combobox-empty", "combobox-status"];
+  const part = (slot: string) =>
+    document.querySelector<HTMLElement>(`[data-slot='${slot}']`)!;
+
+  const renderParts = (size?: (typeof TIERS)[number]) =>
+    render(
+      <ComboboxRoot items={["apple"]} defaultOpen>
+        <ComboboxInput />
+        <ComboboxPortal>
+          <ComboboxPositioner>
+            <ComboboxPopup>
+              <ComboboxStatus size={size}>One fruit</ComboboxStatus>
+              <ComboboxList size={size}>
+                {(item: string) => <ComboboxItem key={item} value={item} />}
+              </ComboboxList>
+              <ComboboxEmpty size={size} />
+            </ComboboxPopup>
+          </ComboboxPositioner>
+        </ComboboxPortal>
+      </ComboboxRoot>,
+    );
+
+  it.each(TIERS)("gives all three parts the %s tier", (size) => {
+    renderParts(size);
+    for (const slot of PARTS) {
+      expect(part(slot)).toHaveClass(popupLayerStyles[`size-${size}`]);
+      expect(part(slot)).not.toHaveAttribute("size");
+    }
+    expect(part("combobox-status")).toHaveClass(
+      popupLayerStyles["popup-layer-status-sized"],
+    );
+    expect(part("combobox-list")).toHaveClass(
+      popupLayerStyles["popup-layer-list"],
+    );
+  });
+
+  it("adds no tier class without a size", () => {
+    renderParts();
+    for (const slot of PARTS) {
+      for (const size of TIERS) {
+        expect(part(slot)).not.toHaveClass(popupLayerStyles[`size-${size}`]);
+      }
+    }
+    expect(part("combobox-status")).not.toHaveClass(
+      popupLayerStyles["popup-layer-status-sized"],
+    );
+  });
+
+  it("gives the monolith's empty message the list's size, not the input's", () => {
+    const { unmount } = render(
+      <Combobox items={["apple"]} defaultOpen ListProps={{ size: "small" }} />,
+    );
+    expect(part("combobox-list")).toHaveClass(popupLayerStyles["size-small"]);
+    expect(part("combobox-empty")).toHaveClass(popupLayerStyles["size-small"]);
+    unmount();
+
+    render(<Combobox items={["apple"]} defaultOpen size="small" />);
+    for (const slot of ["combobox-list", "combobox-empty"]) {
+      expect(part(slot)).not.toHaveClass(popupLayerStyles["size-small"]);
+    }
   });
 });

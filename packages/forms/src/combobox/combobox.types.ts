@@ -7,6 +7,7 @@ import type { WithLayoutProps, WithStringClassName } from "@uiid/utils";
 import type { FieldProps } from "../field/field.types";
 import type { InputProps } from "../input/input.types";
 import type { SelectMultipleMode } from "../select/select.types";
+import type { PopupLayerSize } from "../shared/popup-layer/popup-layer.variants";
 
 /**
  * Palette hue for the colored surface treatment. One hue resolves the input's
@@ -63,7 +64,10 @@ export type ComboboxPopupProps = WithLayoutProps<
    */
   color?: ComboboxColor;
 };
-export type ComboboxListProps = BaseCombobox.List.Props;
+export type ComboboxListProps = BaseCombobox.List.Props & {
+  /** Text size and padding of the rows. Left undefined, rows keep their default look. */
+  size?: PopupLayerSize;
+};
 /**
  * Base UI's Item props, with `value` typed by the combobox's `Value`, plus the
  * row's `label`. Base UI's item renders no text of its own; the label falls
@@ -78,7 +82,11 @@ export type ComboboxItemProps<Value = string> = Omit<
   /** The row's text, for a value that is not its own label. */
   label?: React.ReactNode;
 };
-export type ComboboxEmptyProps = WithStringClassName<BaseCombobox.Empty.Props>;
+export type ComboboxEmptyProps =
+  WithStringClassName<BaseCombobox.Empty.Props> & {
+    /** Text size and padding, matching a list of the same `size`. */
+    size?: PopupLayerSize;
+  };
 export type ComboboxInputGroupProps =
   WithStringClassName<BaseCombobox.InputGroup.Props> &
     Pick<InputProps, "size" | "w">;
@@ -94,7 +102,10 @@ export type ComboboxTriggerProps =
   WithStringClassName<BaseCombobox.Trigger.Props>;
 export type ComboboxClearProps = WithStringClassName<BaseCombobox.Clear.Props>;
 export type ComboboxIconProps = BaseCombobox.Icon.Props;
-export type ComboboxStatusProps = BaseCombobox.Status.Props;
+export type ComboboxStatusProps = BaseCombobox.Status.Props & {
+  /** Text size and padding, matching a list of the same `size`. Left undefined, the line has no padding. */
+  size?: PopupLayerSize;
+};
 export type ComboboxGroupProps = BaseCombobox.Group.Props;
 export type ComboboxGroupLabelProps = BaseCombobox.GroupLabel.Props;
 export type ComboboxValueProps = BaseCombobox.Value.Props;
@@ -144,7 +155,7 @@ export type ComboboxProps<
   PositionerProps?: ComboboxPositionerProps;
   /** Reaches the popup. `color` and the list inside are set by Combobox itself. */
   PopupProps?: Omit<ComboboxPopupProps, "color" | "children">;
-  /** Reaches the list. Combobox renders the rows inside it itself. */
+  /** Reaches the list. Combobox renders the rows inside it itself, and gives the empty message the same `size`. */
   ListProps?: Omit<ComboboxListProps, "children">;
   /**
    * The items to filter and render, typed by the combobox's `Value` so it can
