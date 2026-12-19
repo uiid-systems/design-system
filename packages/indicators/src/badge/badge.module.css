@@ -36,10 +36,35 @@
   padding: var(--badge-size-lg-padding-y) var(--badge-size-lg-padding-x);
 }
 
+/* Uncolored variants, on the same shades as an uncolored Button's variants.
+   `solid` needs no rule here: it is what `.badge` already paints. These sit
+   above `.colored`, so a hue replaces both. */
+.variant-subtle {
+  --badge-bg: var(--shade-surface);
+  --badge-fg: var(--shade-foreground);
+}
+.variant-ghost {
+  --badge-bg: transparent;
+  --badge-fg: var(--shade-foreground);
+}
+
 /* Color variant: a tinted surface, read from the `.palette-<hue>` class that
    @uiid/tokens applies alongside this one. Avatar reuses these vars via
-   `badgeColorStyles`, so it follows the same treatment. */
+   `badgeColorStyles`, so it follows the same treatment. It is also the colored
+   `subtle`, which needs no rule of its own. */
 .colored {
   --badge-bg: var(--palette-tint);
   --badge-fg: var(--palette-on-tint);
+}
+
+/* The other colored treatments outrank `.colored` alone, which keeps the tint
+   the default and leaves Avatar, which never takes a variant, on it. */
+.colored.variant-solid {
+  --badge-bg: var(--palette-fill);
+  --badge-fg: var(--palette-on-fill);
+}
+/* Keeps the tint's foreground, so a ghost stays legible on its hue's tint as
+   well as on the page. */
+.colored.variant-ghost {
+  --badge-bg: transparent;
 }

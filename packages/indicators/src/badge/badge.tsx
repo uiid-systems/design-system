@@ -8,8 +8,10 @@ import { badgeVariants } from "./badge.variants";
 import styles from "./badge.module.css";
 
 export const Badge = ({
+  variant,
   size,
   color,
+  family,
   className,
   children,
   ...props
@@ -17,7 +19,11 @@ export const Badge = ({
   return (
     <Group
       data-slot="badge"
-      className={cx(styles["badge"], badgeVariants({ size, color }), className)}
+      className={cx(
+        styles["badge"],
+        badgeVariants({ variant, size, color }),
+        className,
+      )}
       ay="center"
       {...props}
     >
@@ -26,6 +32,7 @@ export const Badge = ({
         className={styles["badge-text"]}
         size={-1}
         weight="bold"
+        family={family}
       >
         {children}
       </Text>
