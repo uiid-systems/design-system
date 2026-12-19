@@ -82,7 +82,7 @@ export const Playground: Story = { render: (args) => <Combobox {...args} /> };
 export const WithLabel: Story = { render: () => <Examples.WithLabel /> };
 export const Sizes: Story = { render: () => <Examples.Sizes /> };
 
-/* Opens each combobox in turn. At every size the rows, the status line and the empty message share one text size and inset with the input above them. */
+/* Opens each combobox in turn. At every size the rows, the status line and, once nothing matches, the empty message share one text size and inset with the input above them. */
 export const PopupSizes: Story = {
   render: () => <Examples.PopupSizes />,
   play: async ({ canvasElement }) => {
@@ -98,23 +98,33 @@ export const PopupSizes: Story = {
       await waitFor(() => expect(find("combobox-item")).not.toBeNull());
 
       const control = getComputedStyle(input);
-      const item = getComputedStyle(find("combobox-item")!);
+      // Read now: a computed style is live, and the rows go once nothing matches.
+      const { paddingLeft, paddingTop } = getComputedStyle(
+        find("combobox-item")!,
+      );
       const label = find("combobox-item")!.querySelector<HTMLElement>(
         '[data-slot="list-text-label"]',
       )!;
       expect(getComputedStyle(label).fontSize).toBe(control.fontSize);
 
       const popup = getComputedStyle(find("combobox-popup")!);
-      expect(parseFloat(popup.paddingLeft) + parseFloat(item.paddingLeft)).toBe(
+      expect(parseFloat(popup.paddingLeft) + parseFloat(paddingLeft)).toBe(
         parseFloat(control.paddingLeft),
       );
 
-      for (const slot of ["combobox-status", "combobox-empty"]) {
+      const expectRowBox = (slot: string) => {
         const part = getComputedStyle(find(slot)!);
         expect(part.fontSize).toBe(control.fontSize);
-        expect(part.paddingLeft).toBe(item.paddingLeft);
-        expect(part.paddingTop).toBe(item.paddingTop);
-      }
+        expect(part.paddingLeft).toBe(paddingLeft);
+        expect(part.paddingTop).toBe(paddingTop);
+      };
+      expectRowBox("combobox-status");
+
+      await userEvent.keyboard("zzz");
+      await waitFor(() =>
+        expect(find("combobox-empty")).toHaveTextContent("No results found."),
+      );
+      expectRowBox("combobox-empty");
 
       await userEvent.keyboard("{Escape}");
       await waitFor(() => expect(find("combobox-popup")).toBeNull());
@@ -160,6 +170,30 @@ export const PopupMaxWidth: Story = {
         '[data-slot="combobox-popup"]',
       );
       expect(popup).not.toBeNull();
+      expect(popup!.offsetWidth).toBe(256);
+    });
+  },
+};
+
+/* With no cap, a popup whose rows are narrower than its input is as wide as the input, not its content or the room on screen. */
+export const PopupMatchesInput: Story = {
+  render: () => (
+    <Combobox label="Fruit" items={MOCK_COMBOBOX_ITEMS} w={256} defaultOpen />
+  ),
+  play: async ({ canvasElement }) => {
+    const group = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="combobox-input-group"]',
+    );
+    expect(group!.offsetWidth).toBe(256);
+    await waitFor(() => {
+      const popup = document.querySelector<HTMLElement>(
+        '[data-slot="combobox-popup"]',
+      );
+      expect(popup).not.toBeNull();
+      const style = getComputedStyle(popup!);
+      const available = style.getPropertyValue("--available-width");
+      expect(style.getPropertyValue("--anchor-width")).not.toBe("");
+      expect(parseFloat(available)).toBeGreaterThan(256);
       expect(popup!.offsetWidth).toBe(256);
     });
   },

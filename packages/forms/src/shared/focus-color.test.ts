@@ -25,14 +25,13 @@ describe("--forms-focus-color", () => {
   });
 
   it("colours every ring a form control draws itself", () => {
+    const name = /--(globals-outline|forms-focus)-color/;
     const withRing = Object.entries(modules).filter(([, css]) =>
-      css.includes("--globals-outline-color"),
+      name.test(css),
     );
     expect(withRing.length).toBeGreaterThan(0);
     for (const [path, css] of withRing) {
-      expect(css.replaceAll(RING, ""), path).not.toContain(
-        "--globals-outline-color",
-      );
+      expect(css.replaceAll(RING, ""), path).not.toMatch(name);
     }
   });
 });

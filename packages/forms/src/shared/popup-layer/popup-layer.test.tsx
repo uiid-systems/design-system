@@ -48,12 +48,23 @@ describe("popup layer tokens", () => {
     );
   });
 
-  it("caps the popup's width, and its trigger-wide minimum, within the screen", () => {
+  it("caps the popup's width and its minimum width, within the screen", () => {
     for (const property of ["min-width", "max-width"]) {
       const value = new RegExp(`\\b${property}:([^;]*);`).exec(popup)?.[1];
       expect(value).toMatch(CAP);
       expect(value?.replace(CAP, "")).toContain("var(--available-width)");
     }
+  });
+
+  it("keeps an uncapped popup at least as wide as its trigger", () => {
+    expect(popup).toMatch(/min-width:\s*min\(\s*var\(--anchor-width\),/);
+  });
+
+  it("pads a sized status line only while it has content", () => {
+    expect(popupLayerCss).toMatch(
+      /\.popup-layer-status-sized:not\(:empty\) \{[^}]*padding:/,
+    );
+    expect(popupLayerCss).not.toMatch(/\.popup-layer-status-sized\s*\{/);
   });
 
   it("colours a description from the muted token, then the popup's hue", () => {
