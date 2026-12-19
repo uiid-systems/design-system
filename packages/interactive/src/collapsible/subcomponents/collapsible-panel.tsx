@@ -44,8 +44,8 @@ export const CollapsiblePanel = ({
       className={cx(styles["collapsible-panel"], className)}
       /*
        * Written for a horizontal panel only. `data-orientation="vertical"` on
-       * every panel would be matched by descendants that style themselves
-       * from an ancestor's orientation, such as ToggleGroup.
+       * every panel would be matched by any descendant that styles itself
+       * from an ancestor's orientation.
        */
       data-orientation={horizontal ? "horizontal" : undefined}
       data-instant={instant ? "" : undefined}

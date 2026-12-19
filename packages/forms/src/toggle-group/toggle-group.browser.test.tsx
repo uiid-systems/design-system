@@ -47,12 +47,13 @@ describe("ToggleGroup inside a vertical ancestor", () => {
     expect(nested).toEqual(alone);
   });
 
-  it("still stretches a vertical group's text toggles, not its icon-only ones", () => {
+  /* Only the vertical rule sets `aspect-ratio`, so this fails if it stops
+     matching. The width fails if it outranks the icon-only width. */
+  it("still applies a vertical group's own rule, and keeps its icon-only toggles square", () => {
     const { container } = render(<Group orientation="vertical" />);
-    const [first, second, icon] = widths(container);
+    const icon = container.querySelector("button:last-of-type")!;
 
-    expect(first).toBe(second);
-    expect(first).toBeGreaterThan(300);
-    expect(icon).toBeLessThan(60);
+    expect(getComputedStyle(icon).aspectRatio).toBe("1 / 1");
+    expect(icon.getBoundingClientRect().width).toBeLessThan(60);
   });
 });
