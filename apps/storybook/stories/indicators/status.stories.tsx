@@ -8,6 +8,11 @@ const meta = {
   tags: ["beta"],
   args: {},
   argTypes: {
+    size: {
+      control: "select",
+      options: ["small", "medium"],
+      table: { category: "Variants" },
+    },
     pulse: { control: "boolean", table: { category: "Toggles" } },
     color: {
       control: "select",
@@ -70,6 +75,35 @@ export const Colors: Story = {
       </Group>
     </Stack>
   ),
+};
+
+/* Only the dot changes size; without `size` it is medium. */
+export const Sizes: Story = {
+  render: (args) => (
+    <Stack gap={4}>
+      <Status {...args} color="green" size="small">
+        small
+      </Status>
+      <Status {...args} color="green" size="medium">
+        medium
+      </Status>
+      <Status {...args} color="green" size={undefined}>
+        default
+      </Status>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const dots = [
+      ...canvasElement.querySelectorAll('[data-slot="status-dot"]'),
+    ].map((dot) => dot.getBoundingClientRect());
+    // --status-size-sm (0.375rem), then --status-size-md (0.5rem) twice.
+    const expected = [6, 8, 8];
+    await expect(dots).toHaveLength(expected.length);
+    for (const [index, size] of expected.entries()) {
+      await expect(dots[index].width).toBeCloseTo(size, 1);
+      await expect(dots[index].height).toBeCloseTo(size, 1);
+    }
+  },
 };
 
 /* A label wider than its container wraps; the dot keeps its size. */

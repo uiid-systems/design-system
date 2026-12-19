@@ -18,6 +18,7 @@ import styles from "./status.module.css";
  * <Status role="img" aria-label="Online" color="green" />
  */
 export const Status = ({
+  size,
   pulse,
   inverted,
   color,
@@ -39,7 +40,7 @@ export const Status = ({
         data-colored={color ? "" : undefined}
         className={cx(
           styles["status-dot"],
-          statusVariants({ pulse, inverted, color }),
+          statusVariants({ size, pulse, inverted, color }),
         )}
       />
       {(children || children === 0) && (

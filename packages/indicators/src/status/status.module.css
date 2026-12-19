@@ -1,3 +1,5 @@
+@import "@uiid/tokens/component/status.tokens.css";
+
 .status {
   display: inline-flex;
 }
@@ -8,7 +10,13 @@
   border-radius: 99999px;
   display: inline-block;
   flex-shrink: 0;
-  width: 0.5rem;
+}
+
+.size-small {
+  width: var(--status-size-sm);
+}
+.size-medium {
+  width: var(--status-size-md);
 }
 
 @keyframes pulse {
