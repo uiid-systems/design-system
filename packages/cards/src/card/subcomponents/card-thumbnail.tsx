@@ -8,13 +8,14 @@ import styles from "../card.module.css";
 export const CardThumbnail = ({
   className,
   children,
+  w = "full",
   ...props
 }: CardThumbnailProps) => {
   return (
     <Stack
       data-slot="card-thumbnail"
       className={cx(styles["card-thumbnail"], className)}
-      w="full"
+      w={w}
       {...props}
     >
       {children}

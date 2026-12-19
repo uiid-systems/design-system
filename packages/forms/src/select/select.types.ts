@@ -140,7 +140,7 @@ export type SelectProps<
   /** Reaches the value. `size` and `placeholder` are set on Select itself. */
   ValueProps?: Omit<SelectValueProps, "size" | "placeholder">;
   /** Reaches the Field around the select. The keys Select hands to Field itself are left out. */
-  FieldProps?: FieldSlotProps<"name" | "required" | "disabled" | "size">;
+  FieldProps?: FieldSlotProps<"name" | "required" | "disabled" | "size" | "w">;
   IconProps?: SelectIconProps;
 }> &
   /*

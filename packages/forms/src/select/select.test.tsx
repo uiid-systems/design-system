@@ -1564,11 +1564,22 @@ describe("Select RootProps precedence", () => {
 describe("Select FieldProps", () => {
   it("reaches the field around it", () => {
     const { container } = render(
-      <Select FieldProps={{ className: "outer", w: "full" }} />,
+      <Select FieldProps={{ className: "outer", mt: 2 }} />,
     );
     const field = container.querySelector("[data-slot='field-root']");
     expect(field).toHaveClass("outer");
-    expect(field).toHaveAttribute("data-ui-w", "full");
+    expect(field).toHaveAttribute("data-ui-mt", "2");
+  });
+
+  /* The cast stands in for untyped code, which the slot type cannot stop. */
+  it("lets a top-level w win over one in the slot", () => {
+    const { container } = render(
+      <Select w={200} FieldProps={{ w: "full" } as never} />,
+    );
+    expect(container.querySelector("[data-slot='field-root']")).toHaveAttribute(
+      "data-ui-w",
+      "200",
+    );
   });
 
   /* The cast stands in for untyped code, which the slot type cannot stop. */
@@ -1608,6 +1619,12 @@ describe("Select FieldProps", () => {
       <Select
         // @ts-expect-error -- `size` is set on Select itself
         FieldProps={{ size: "small" }}
+      />
+    );
+    void (
+      <Select
+        // @ts-expect-error -- `w` is set on Select itself
+        FieldProps={{ w: "full" }}
       />
     );
   });
