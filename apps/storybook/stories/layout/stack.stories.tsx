@@ -36,3 +36,7 @@ export const Centered: Story = {
 export const Polymorphic: Story = {
   render: () => <Examples.Polymorphic />,
 };
+
+export const Rounded: Story = {
+  render: () => <Examples.Rounded />,
+};

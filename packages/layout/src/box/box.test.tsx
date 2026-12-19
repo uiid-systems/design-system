@@ -158,4 +158,22 @@ describe("Box", () => {
     box.click();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it("rounds its corners with the rounded toggle", () => {
+    const { rerender } = render(
+      <Box rounded data-testid="box">
+        x
+      </Box>,
+    );
+    const box = screen.getByTestId("box");
+    expect(box).toHaveAttribute("data-ui-rounded", "");
+    expect(box).not.toHaveAttribute("rounded");
+
+    rerender(
+      <Box rounded={false} data-testid="box">
+        x
+      </Box>,
+    );
+    expect(box).not.toHaveAttribute("data-ui-rounded");
+  });
 });

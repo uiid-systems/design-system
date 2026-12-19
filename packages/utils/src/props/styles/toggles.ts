@@ -24,6 +24,9 @@ export const toggleProps = {
   grow: {
     declarations: ["flex: 1", "min-width: 0", "min-height: 0"],
   },
+  rounded: {
+    declarations: ["border-radius: var(--globals-border-radius)"],
+  },
 } satisfies Record<keyof ToggleProps, ToggleProp>;
 
 export const togglePropKeys = keysOf(toggleProps);
@@ -35,4 +38,6 @@ export type ToggleProps = {
   wrap?: boolean;
   /** Take the flex parent's leftover space, shrinking below its content if needed */
   grow?: boolean;
+  /** Round the corners to the global border radius */
+  rounded?: boolean;
 };

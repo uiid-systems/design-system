@@ -44,3 +44,7 @@ export const Wrapped: Story = {
 export const Polymorphic: Story = {
   render: () => <Examples.Polymorphic />,
 };
+
+export const Rounded: Story = {
+  render: () => <Examples.Rounded />,
+};

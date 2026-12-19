@@ -33,4 +33,22 @@ describe("Stack", () => {
     // Spacing props forward through to the underlying Box.
     expect(stack).toHaveAttribute("data-ui-p", "4");
   });
+
+  it("rounds its corners with the rounded toggle", () => {
+    const { rerender } = render(
+      <Stack rounded data-testid="stack">
+        x
+      </Stack>,
+    );
+    const stack = screen.getByTestId("stack");
+    expect(stack).toHaveAttribute("data-ui-rounded", "");
+    expect(stack).not.toHaveAttribute("rounded");
+
+    rerender(
+      <Stack rounded={false} data-testid="stack">
+        x
+      </Stack>,
+    );
+    expect(stack).not.toHaveAttribute("data-ui-rounded");
+  });
 });

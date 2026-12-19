@@ -13,6 +13,12 @@ describe("stylePropsCss", () => {
     expect(css).toContain("[data-ui-wrap] {\n    flex-wrap: wrap;");
   });
 
+  it("rounds to the global border radius", () => {
+    expect(css).toContain(
+      "[data-ui-rounded] {\n    border-radius: var(--globals-border-radius);",
+    );
+  });
+
   it("keeps a child's own flex under an evenly parent", () => {
     expect(css).toContain("[data-ui-evenly] > :not([data-ui-flex]) {");
   });

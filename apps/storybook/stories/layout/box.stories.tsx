@@ -35,3 +35,7 @@ export const Polymorphic: Story = {
 export const Grow: Story = {
   render: () => <Examples.Grow />,
 };
+
+export const Rounded: Story = {
+  render: () => <Examples.Rounded />,
+};
