@@ -150,7 +150,12 @@
     padding-inline: 0;
   }
 
-  [data-orientation="vertical"] & {
+  /*
+   * Scoped to the group's own panel, because other components write
+   * `data-orientation` on ancestors. `:where()` keeps the specificity below the
+   * icon-only width above.
+   */
+  :where(.toggle-group-panel)[data-orientation="vertical"] & {
     width: 100%;
 
     &:has(svg:only-child) {

@@ -352,6 +352,13 @@ describe("Card", () => {
     expect(thumbnail(container)).toHaveAttribute("data-ui-w", "full");
 
     rerender(
+      <Card thumbnail={<img alt="" />} ThumbnailProps={{ w: undefined }}>
+        Body
+      </Card>,
+    );
+    expect(thumbnail(container)).toHaveAttribute("data-ui-w", "full");
+
+    rerender(
       <Card thumbnail={<img alt="" />} ThumbnailProps={{ w: 200 }}>
         Body
       </Card>,
