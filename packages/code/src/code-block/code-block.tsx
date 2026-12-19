@@ -123,33 +123,39 @@ export const CodeBlock = ({
     [expandedControlled, onExpandedChange],
   );
 
-  // Closing returns focus to whatever had it when the view opened. When that
-  // was nothing, the body, or an element since removed (an open on mount, or a
-  // click in Safari, which does not focus the clicked button), the inline
-  // toggle takes it instead. Base UI treats a function as an explicit return,
-  // so focus moves on close even if the caller moved it outside the view first.
+  // Closing returns focus to the control that opened the view, or to the inline
+  // toggle when there is none: an open on mount, an opener since removed, or a
+  // click in Safari, which does not focus the clicked button. Base UI treats a
+  // function as an explicit return and skips its own check for focus that has
+  // already moved elsewhere, so that check is made here.
   const fullscreenButtonRef = React.useRef<HTMLButtonElement>(null);
   const inlineFullscreenButtonRef = useComposedRefs(
     FullscreenButtonProps?.ref,
     fullscreenButtonRef,
   );
-  const focusedAtOpenRef = React.useRef<Element | null>(null);
+  const popupRef = React.useRef<HTMLDivElement>(null);
+  const openerRef = React.useRef<HTMLElement | null>(null);
   React.useLayoutEffect(() => {
     if (!fullscreen) return;
     const doc = fullscreenButtonRef.current?.ownerDocument ?? document;
-    focusedAtOpenRef.current = doc.activeElement;
+    openerRef.current = outsideMenus(doc.activeElement as HTMLElement | null);
   }, [fullscreen]);
   const returnFocus = React.useCallback(() => {
-    const focused = focusedAtOpenRef.current;
-    if (focused?.isConnected && focused !== focused.ownerDocument.body) {
-      return true;
+    const toggle = fullscreenButtonRef.current;
+    const focused = (toggle?.ownerDocument ?? document)
+      .activeElement as HTMLElement | null;
+    if (
+      isFocusTarget(focused, toggle) &&
+      !popupRef.current?.contains(focused)
+    ) {
+      return false;
     }
-    return fullscreenButtonRef.current ?? true;
+    const opener = openerRef.current;
+    return isFocusTarget(opener, toggle) ? opener : (toggle ?? true);
   }, []);
 
   const [overflows, setOverflows] = React.useState(false);
   const contentWrapperRef = React.useRef<HTMLDivElement>(null);
-  const popupRef = React.useRef<HTMLDivElement>(null);
 
   // Truthy, as in CodeEditor, so `rows={0}` means no cap.
   const hasRows = !!rows;
@@ -305,6 +311,33 @@ export const CodeBlock = ({
   );
 };
 CodeBlock.displayName = "CodeBlock";
+
+/**
+ * Whether focus was put on `element` on purpose. The page body never counts,
+ * nor does a `tabindex="-1"` container around the block, such as a Dialog: Safari
+ * focuses that when a button inside it is clicked.
+ */
+const isFocusTarget = (
+  element: HTMLElement | null,
+  toggle: HTMLElement | null,
+): element is HTMLElement =>
+  !!element?.isConnected &&
+  element !== element.ownerDocument.body &&
+  !(element.tabIndex < 0 && element.contains(toggle));
+
+/**
+ * A menu item is gone once its menu closes, so the button that opened the menu
+ * stands in for it, as the menu's `aria-labelledby` names it. A submenu's button
+ * is itself a menu item, so this climbs to the first one outside any menu.
+ */
+const outsideMenus = (element: HTMLElement | null): HTMLElement | null => {
+  const menu = element?.closest('[role="menu"]');
+  const id = menu?.getAttribute("aria-labelledby");
+  const trigger = id ? menu?.ownerDocument.getElementById(id) : null;
+  return trigger?.hasAttribute("aria-haspopup") && !menu?.contains(trigger)
+    ? outsideMenus(trigger)
+    : element;
+};
 
 type WithContent = { children?: unknown; dangerouslySetInnerHTML?: unknown };
 

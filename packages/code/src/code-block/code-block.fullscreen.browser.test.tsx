@@ -303,6 +303,83 @@ describe("CodeBlock fullscreen focus return without a focused opener", () => {
       .toHaveFocus();
   });
 
+  it("returns focus to the toggle when the click focused the Dialog around it", async () => {
+    // Safari focuses the Dialog, the clicked button's nearest focusable ancestor.
+    let focusedAtClick: Element | null = null;
+    const focusDialog = (event: React.MouseEvent<HTMLElement>) => {
+      event.preventDefault();
+      event.currentTarget.closest<HTMLElement>('[role="dialog"]')!.focus();
+    };
+    render(
+      <Dialog defaultOpen title="Outer">
+        <div
+          onClickCapture={() => {
+            focusedAtClick = document.activeElement;
+          }}
+        >
+          <CodeBlock
+            code="x"
+            html={toHtml("x")}
+            filename="a.ts"
+            fullscreenable
+            FullscreenButtonProps={{ onMouseDown: focusDialog }}
+          />
+        </div>
+      </Dialog>,
+    );
+    const locator = page.getByRole("button", { name: "Enter fullscreen" });
+    await expect.element(locator).toBeInTheDocument();
+    const toggle = locator.element() as HTMLElement;
+
+    await userEvent.click(toggle);
+    expect(focusedAtClick).toBe(
+      document.querySelector('[data-slot="dialog-popup"]'),
+    );
+    const fullscreen = page.getByRole("dialog", { name: "a.ts" });
+    await expect.element(fullscreen).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(fullscreen).not.toBeInTheDocument();
+    await expect.poll(() => document.activeElement).toBe(toggle);
+  });
+
+  it("leaves focus where the caller moved it on close", async () => {
+    const Block = () => {
+      const [fullscreen, setFullscreen] = React.useState(false);
+      const nextRef = React.useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          <button ref={nextRef} type="button">
+            Next
+          </button>
+          <CodeBlock
+            code="x"
+            html={toHtml("x")}
+            filename="a.ts"
+            fullscreenable
+            fullscreen={fullscreen}
+            onFullscreenChange={(next) => {
+              setFullscreen(next);
+              // After the close commits, when the page can take focus again.
+              if (!next) requestAnimationFrame(() => nextRef.current?.focus());
+            }}
+          />
+        </>
+      );
+    };
+    render(<Block />);
+    const next = page.getByRole("button", { name: "Next" }).element();
+    const fullscreen = page.getByRole("dialog", { name: "a.ts" });
+    await openFullscreen();
+    await expect.element(fullscreen).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(fullscreen).not.toBeInTheDocument();
+    // Past Base UI's own return, which runs once the view has unmounted.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(document.activeElement).toBe(next);
+  });
+
   it("returns focus to the caller's own control through finalFocus", async () => {
     let focusedAtClick: Element | null = null;
     const Opener = () => {
