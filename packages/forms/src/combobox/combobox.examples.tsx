@@ -43,6 +43,22 @@ export const Default = () => (
   <Combobox items={MOCK_COMBOBOX_ITEMS} placeholder="Search fruit" />
 );
 
+/* Typing matches a label or a keyword: "holl" finds the Netherlands. */
+export const Keywords = () => (
+  <Combobox
+    label="Country"
+    description="Other names work too, such as Holland or Deutschland."
+    placeholder="Search countries"
+    items={[
+      { value: "at", label: "Austria", keywords: ["Österreich"] },
+      { value: "de", label: "Germany", keywords: ["Deutschland"] },
+      { value: "nl", label: "Netherlands", keywords: ["Holland"] },
+      { value: "ch", label: "Switzerland", keywords: ["Schweiz", "Suisse"] },
+      { value: "fr", label: "France" },
+    ]}
+  />
+);
+
 /* The tier reaches the input, so a combobox lines up with a sibling Input. */
 export const Sizes = () => (
   <Stack gap={4}>

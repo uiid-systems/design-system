@@ -5,6 +5,7 @@
 Use Combobox when you want to:
 
 - Narrow a long list by typing — `items` supplies the options and filtering is handled for you
+- Find an option by text it does not show, with `keywords` on its record
 - Label it inline with `label` and `description` instead of composing a `Field` by hand
 - Put an icon or a hint inside the control with `before` and `after`
 - Match a control row with `size` (`xsmall`, `small`, `medium`, `large`) — the tier reaches the input, so it lines up with a sibling [`Input`](../input/README.md)
@@ -15,6 +16,8 @@ Use Combobox when you want to:
 Leave `value` unset and the combobox runs itself; pass `value` and `onValueChange` to drive it yourself. Give it a `name` and a surrounding [`Form`](../form/README.md) publishes the matching entry of its `errors` map onto it.
 
 `value` is not limited to strings. `Combobox` is generic over `Value` and `Multiple`, as Base UI's `Root` is: pass `items` of records and `Value` is inferred from them, so `itemToStringLabel`, `value` and `onValueChange` are typed by the record, and `multiple` makes the value an array. Each row reads its text from `itemToStringLabel` when you pass it, then from an object value's own `label`, then its `value` field, then from a primitive value, never as `[object Object]`. Pass `itemToStringValue` for a `name`d field, so the hidden input holds a useful value; the monolith keys object rows by it too. An object with neither a `label` nor a primitive `value` field renders an empty row, so pass `itemToStringLabel` for one. `ComboboxItem` takes the same `label` when you compose the list yourself. The monolith renders flat `items` only; compose the parts for grouped items.
+
+An option record can carry `keywords: string[]`, extra text that typing matches and no row shows: `{ value: "nl", label: "Netherlands", keywords: ["Holland"] }` is found by "holl". The field lives on the item itself, next to whatever other fields the record has, so `value` and `onValueChange` carry it too, and it works the same on `Combobox`, on `ComboboxRoot`, with `multiple`, and on each option inside a group. Keywords match as labels do, with Base UI's `contains` filter in the root's `locale`. A `filter` of your own replaces the whole match, so keywords are ignored unless it reads them, and `filter={null}` turns filtering off. A primitive item such as a string has nowhere to hold keywords, so make it a record to give it some.
 
 For a custom row, give a composed `ComboboxItem` `children`: they draw the whole row in place of its label, and the row keeps its padding, highlight and option role. Its accessible name is the text the children show, so hide decorative content from assistive technology with `aria-hidden`. `ComboboxItemIndicator` marks the selected row, with a check by default or with `children` of your own. It stays mounted on every row and hidden until the row is selected, so picking one never shifts the layout; pass `keepMounted={false}` to mount it on the selected row only. The default rows show no indicator.
 

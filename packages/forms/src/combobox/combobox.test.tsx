@@ -12,12 +12,15 @@ import type {
   ComboboxItemProps,
   ComboboxPopupProps,
   ComboboxProps,
+  ComboboxRootProps,
 } from "./combobox.types";
 import {
   ComboboxChip,
   ComboboxChips,
   ComboboxClear,
   ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
   ComboboxInput,
   ComboboxItem,
   ComboboxItemIndicator,
@@ -1762,5 +1765,198 @@ describe("ComboboxItemIndicator", () => {
     await user.click(input);
     expect(indicatorIn(/Grace Hopper/)).toHaveAttribute("data-selected");
     expect(indicatorIn(/Ada Lovelace/)).not.toHaveAttribute("data-selected");
+  });
+});
+
+describe("Combobox keywords", () => {
+  type Country = { value: string; label: string; keywords?: string[] };
+  const netherlands: Country = {
+    value: "nl",
+    label: "Netherlands",
+    keywords: ["Holland", "Dutch"],
+  };
+  const austria: Country = {
+    value: "at",
+    label: "Austria",
+    keywords: ["Österreich"],
+  };
+  const france: Country = { value: "fr", label: "France" };
+  const countries = [netherlands, austria, france];
+
+  /** The composed parts, with the rows flat or one group per `items` group. */
+  const Composed = <Multiple extends boolean = false>({
+    grouped,
+    ...props
+  }: ComboboxRootProps<Country, Multiple> & { grouped?: boolean }) => {
+    const row = (item: Country) => (
+      <ComboboxItem key={item.value} value={item} />
+    );
+
+    return (
+      <ComboboxRoot<Country, Multiple> {...props}>
+        <ComboboxInput />
+        <ComboboxPortal>
+          <ComboboxPositioner>
+            <ComboboxPopup>
+              <ComboboxList>
+                {grouped
+                  ? (group: { label: string; items: Country[] }) => (
+                      <ComboboxGroup key={group.label} items={group.items}>
+                        <ComboboxGroupLabel>{group.label}</ComboboxGroupLabel>
+                        {group.items.map(row)}
+                      </ComboboxGroup>
+                    )
+                  : row}
+              </ComboboxList>
+              <ComboboxEmpty />
+            </ComboboxPopup>
+          </ComboboxPositioner>
+        </ComboboxPortal>
+      </ComboboxRoot>
+    );
+  };
+
+  const optionsFor = async (query: string) => {
+    const user = userEvent.setup();
+    const input = screen.getByRole("combobox");
+    await user.clear(input);
+    await user.type(input, query);
+    return screen.queryAllByRole("option").map((option) => option.textContent);
+  };
+
+  for (const [name, Subject] of [
+    ["the monolith", Combobox<Country>],
+    ["the composed parts", Composed<false>],
+  ] as const) {
+    describe(`on ${name}`, () => {
+      it("matches a keyword and never shows it", async () => {
+        render(<Subject items={countries} />);
+
+        expect(await optionsFor("holl")).toEqual(["Netherlands"]);
+        expect(screen.queryByText(/holland/i)).not.toBeInTheDocument();
+      });
+
+      it("matches the label, with or without keywords beside it", async () => {
+        render(<Subject items={countries} />);
+
+        expect(await optionsFor("nether")).toEqual(["Netherlands"]);
+        expect(await optionsFor("fran")).toEqual(["France"]);
+        expect(await optionsFor("zzz")).toEqual([]);
+      });
+
+      it("uses a custom filter and ignores keywords", async () => {
+        const filter = vi.fn((item: Country, query: string) =>
+          item.label.toLowerCase().startsWith(query),
+        );
+        render(<Subject items={countries} filter={filter} />);
+
+        expect(await optionsFor("holl")).toEqual([]);
+        expect(await optionsFor("net")).toEqual(["Netherlands"]);
+        expect(filter).toHaveBeenCalled();
+      });
+
+      it("keeps filter={null} as no filtering", async () => {
+        render(<Subject items={countries} filter={null} />);
+
+        expect(await optionsFor("zzz")).toHaveLength(countries.length);
+      });
+    });
+  }
+
+  it("uses a custom filter from RootProps", async () => {
+    render(<Combobox items={countries} RootProps={{ filter: () => false }} />);
+
+    expect(await optionsFor("holl")).toEqual([]);
+  });
+
+  it("matches keywords without regard to case or accents, as labels do", async () => {
+    render(<Combobox items={countries} />);
+
+    expect(await optionsFor("OSTERREICH")).toEqual(["Austria"]);
+  });
+
+  it("matches keywords in the root's locale", async () => {
+    // Swedish sorts "ö" as its own letter, so "o" does not match it.
+    render(<Combobox items={countries} locale="sv" />);
+
+    expect(await optionsFor("osterreich")).toEqual([]);
+    expect(await optionsFor("österreich")).toEqual(["Austria"]);
+  });
+
+  it("matches a label from itemToStringLabel beside the keywords", async () => {
+    render(
+      <Combobox
+        items={[{ code: "nl", name: "Netherlands", keywords: ["Holland"] }]}
+        itemToStringLabel={(item) => item.name}
+      />,
+    );
+
+    expect(await optionsFor("nether")).toEqual(["Netherlands"]);
+    expect(await optionsFor("holl")).toEqual(["Netherlands"]);
+    expect(await optionsFor("nl")).toEqual([]);
+  });
+
+  it("matches keywords inside groups and drops the groups left empty", async () => {
+    render(
+      <Composed
+        grouped
+        items={[
+          { label: "North", items: [netherlands] },
+          { label: "South", items: [austria, france] },
+        ]}
+      />,
+    );
+
+    expect(await optionsFor("dutch")).toEqual(["Netherlands"]);
+    expect(screen.getByText("North")).toBeInTheDocument();
+    expect(screen.queryByText("South")).not.toBeInTheDocument();
+  });
+
+  it("matches keywords in multiple mode and selects the whole record", async () => {
+    const onValueChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <Composed
+        multiple
+        items={countries}
+        defaultValue={[france]}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    expect(await optionsFor("dutch")).toEqual(["Netherlands"]);
+    await user.click(screen.getByRole("option"));
+
+    expect(onValueChange).toHaveBeenCalledWith(
+      [france, netherlands],
+      expect.anything(),
+    );
+  });
+
+  it("lists every option on open while the query is the selected label", async () => {
+    const user = userEvent.setup();
+    render(<Combobox items={countries} defaultValue={netherlands} />);
+
+    await user.click(screen.getByRole("combobox"));
+
+    expect(screen.getByRole("combobox")).toHaveValue("Netherlands");
+    expect(screen.getAllByRole("option")).toHaveLength(countries.length);
+  });
+
+  it("ignores a keywords field that is not an array of strings", async () => {
+    render(
+      <Combobox
+        items={[
+          { value: "a", label: "Text", keywords: "holland" },
+          { value: "b", label: "Null", keywords: null },
+          { value: "c", label: "Record", keywords: { holland: true } },
+          { value: "d", label: "Mixed", keywords: [null, 7, {}, "holland"] },
+        ]}
+      />,
+    );
+
+    expect(await optionsFor("holland")).toEqual(["Mixed"]);
+    expect(await optionsFor("7")).toEqual([]);
+    expect(await optionsFor("text")).toEqual(["Text"]);
   });
 });
