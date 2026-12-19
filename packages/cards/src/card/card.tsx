@@ -96,7 +96,10 @@ export const Card = ({
       data-variant={variant}
       {...(isShell && SHELL_CONTAINER_PROPS)}
       // A caller's style merges over the padding variables.
-      {...mergeProps<"div">(paddingStyle && { style: paddingStyle }, props)}
+      {...mergeProps<typeof CardContainer>(
+        paddingStyle && { style: paddingStyle },
+        props,
+      )}
       pt={padding.top}
       pb={padding.bottom}
       pl={padding.start}

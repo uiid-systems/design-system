@@ -12,8 +12,8 @@ type StyleProps = BorderProps & LayoutProps & SpacingProps & SizingProps;
 
 export type BoxProps = React.HTMLAttributes<HTMLElement> &
   DomAttributes & {
-    /** Ref to the underlying element */
-    ref?: React.Ref<HTMLDivElement>;
+    /** Ref to the rendered element, whatever `render` makes it */
+    ref?: React.Ref<HTMLElement>;
     /** Replace the rendered element, e.g. `render={<section />}` */
     render?: RenderProp;
     /** Inline styles merged onto the element */

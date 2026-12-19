@@ -27,7 +27,7 @@ const THRESHOLD = 1;
  * the component that calls this.
  */
 export const useBodyOverflow = (labelledBy?: string) => {
-  const [body, setBody] = useState<HTMLDivElement | null>(null);
+  const [body, setBody] = useState<HTMLElement | null>(null);
   const [overflows, setOverflows] = useState(false);
 
   useEffect(() => {

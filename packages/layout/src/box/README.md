@@ -10,6 +10,8 @@ Use Box directly when:
 - You need to render as a non-div semantic element (`<section>`, `<form>`, etc.) via the `render` prop
 - You're composing a new layout primitive
 
+`ref` takes a ref to whatever element `render` produces, such as a `RefObject<HTMLElement>` with `render={<nav />}`. To use a state setter as the ref, type the state as `HTMLElement | null`.
+
 ## Style props
 
 Spacing (`gap`, `p*`, `m*`), sizing (`w`, `h`, `min*`, `max*`), border (`b*`), alignment (`ax`, `ay`, `direction`) and `flex` props render as `data-ui-*` attributes resolved by `@uiid/tokens` CSS, so load `@uiid/tokens/globals.css` (or `@uiid/design-system/globals.css`). Your own unlayered CSS overrides them from a class.
