@@ -24,3 +24,11 @@ export const MOCK_COMBOBOX_COUNTRIES = [
   "Kenya",
   "New Zealand",
 ];
+
+export type MockComboboxPerson = { id: string; name: string; role: string };
+
+export const MOCK_COMBOBOX_PEOPLE: MockComboboxPerson[] = [
+  { id: "ada", name: "Ada Lovelace", role: "Mathematician" },
+  { id: "grace", name: "Grace Hopper", role: "Computer scientist" },
+  { id: "katherine", name: "Katherine Johnson", role: "Physicist" },
+];
