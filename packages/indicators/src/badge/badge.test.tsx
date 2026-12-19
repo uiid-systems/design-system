@@ -90,8 +90,54 @@ describe("Badge", () => {
     expect(part(container, "badge")).not.toHaveClass(styles["colored"]);
   });
 
-  // Icon size, gap and Status alignment are checked rendered, in the
-  // WithIcon and WithStatus story play functions.
+  it.each(["solid", "subtle", "ghost"] as const)(
+    "applies the %s variant, with and without a color",
+    (variant) => {
+      const { container, rerender } = render(
+        <Badge variant={variant}>New</Badge>,
+      );
+      const root = part(container, "badge");
+      expect(root).toHaveClass(styles[`variant-${variant}`]);
+      expect(root).not.toHaveClass(styles["colored"]);
+
+      rerender(
+        <Badge variant={variant} color="green">
+          New
+        </Badge>,
+      );
+      expect(root).toHaveClass(styles[`variant-${variant}`]);
+      expect(root).toHaveClass("palette-green");
+      expect(root).toHaveClass(styles["colored"]);
+    },
+  );
+
+  it.each([undefined, "green"] as const)(
+    "names no variant by default (color %s)",
+    (color) => {
+      const { container } = render(<Badge color={color}>New</Badge>);
+      expect(part(container, "badge")?.className).not.toContain("variant-");
+    },
+  );
+
+  it.each(["sans", "serif", "mono"] as const)(
+    "sets the label in the %s family",
+    (family) => {
+      const { container } = render(<Badge family={family}>12</Badge>);
+      expect(part(container, "badge-text")).toHaveAttribute(
+        "data-ui-family",
+        family,
+      );
+      expect(part(container, "badge")).not.toHaveAttribute("family");
+    },
+  );
+
+  it("names no family on the label by default", () => {
+    const { container } = render(<Badge>12</Badge>);
+    expect(part(container, "badge-text")).not.toHaveAttribute("data-ui-family");
+  });
+
+  // Variant colors and contrast, mono digit widths, icon size, gap and Status
+  // alignment are checked rendered, in the story play functions.
   it("declares no border variable, since no border is drawn", () => {
     expect(badgeCss).not.toMatch(/--badge-border:/);
   });

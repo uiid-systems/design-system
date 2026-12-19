@@ -11,6 +11,12 @@ export const badgeColorStyles = paletteVariantStyles(styles["colored"]);
 
 export const badgeVariants = cva({
   variants: {
+    /** Surface treatment: `solid` fills, `subtle` tints, `ghost` paints only the text. Unset, a badge is tinted with a `color` and solid without one. */
+    variant: {
+      solid: styles["variant-solid"],
+      subtle: styles["variant-subtle"],
+      ghost: styles["variant-ghost"],
+    },
     size: {
       small: styles["size-small"],
       medium: styles["size-medium"],

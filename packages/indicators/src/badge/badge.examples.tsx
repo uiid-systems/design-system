@@ -1,15 +1,33 @@
-import { Group } from "@uiid/layout";
+import { Group, Stack } from "@uiid/layout";
 import { PALETTE_HUES } from "@uiid/tokens";
 
 import { Status } from "../status/status";
 import { Badge } from "./badge";
 import type { BadgeVariants } from "./badge.types";
 
+type Variant = NonNullable<BadgeVariants["variant"]>;
 type Size = NonNullable<BadgeVariants["size"]>;
+
+const VARIANTS: Variant[] = ["solid", "subtle", "ghost"];
 
 const SIZES: Size[] = ["small", "medium", "large"];
 
 export const Default = () => <Badge>New</Badge>;
+
+/* Solid fills, subtle tints, and ghost paints only the text, with or without a hue. */
+export const Variants = () => (
+  <Stack gap={2}>
+    {([undefined, "green"] as const).map((color) => (
+      <Group key={color ?? "uncolored"} gap={2} ay="center">
+        {VARIANTS.map((variant) => (
+          <Badge key={variant} variant={variant} color={color}>
+            {variant}
+          </Badge>
+        ))}
+      </Group>
+    ))}
+  </Stack>
+);
 
 /* The size sets the padding; the label stays on the same small, bold step. */
 export const Sizes = () => (
@@ -33,9 +51,19 @@ export const Colors = () => (
   </Group>
 );
 
-/* A bare count says nothing to a screen reader on its own, so name it. */
+/*
+ * Mono digits share one width, so counts line up. A bare count says nothing to
+ * a screen reader on its own, so name it.
+ */
 export const Count = () => (
-  <Badge color="red" size="small" role="status" aria-label="3 unread messages">
+  <Badge
+    variant="solid"
+    family="mono"
+    color="red"
+    size="small"
+    role="status"
+    aria-label="3 unread messages"
+  >
     3
   </Badge>
 );
