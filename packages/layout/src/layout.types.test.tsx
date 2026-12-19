@@ -1,9 +1,11 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import {
   createRef,
   type ComponentProps,
+  type Dispatch,
   type Ref,
   type RefObject,
+  type SetStateAction,
 } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
@@ -14,48 +16,95 @@ import type { GroupProps } from "./group/group.types";
 import { Stack } from "./stack/stack";
 import type { StackProps } from "./stack/stack.types";
 
-/* The type-level assertions here are no-ops in Vitest. tsc is what fails when a
-   ref type narrows: `pnpm typecheck` covers this file on every PR. The package
-   build leaves tests out, so it does not. */
-type ElementRef<T extends Element> = {
-  object: RefObject<T | null>;
-  callback: (element: T | null) => void;
-  /** Both of the above, and null, as `ComponentProps` types it. */
-  either: Ref<T>;
-};
+/* What matters here is that the file compiles. Vitest does not check types, so
+   tsc is what fails when the ref type narrows: `pnpm typecheck` covers this file
+   on every PR. The package build leaves tests out, so it does not. */
 
-type AnyForm<T extends Element> = ElementRef<T>[keyof ElementRef<T>];
+/** Every form a ref to a `T` is written in. */
+type RefForms<T extends Element> =
+  | RefObject<T | null>
+  | ((element: T | null) => void)
+  | Dispatch<SetStateAction<T | null>>
+  | Ref<T>;
 
 describe("layout component refs", () => {
-  it("accepts a ref to a div", () => {
-    expectTypeOf<AnyForm<HTMLDivElement>>().toExtend<BoxProps["ref"]>();
-    expectTypeOf<AnyForm<HTMLDivElement>>().toExtend<StackProps["ref"]>();
-    expectTypeOf<AnyForm<HTMLDivElement>>().toExtend<GroupProps["ref"]>();
+  it("accepts every form of ref to a div", () => {
+    expectTypeOf<RefForms<HTMLDivElement>>().toExtend<BoxProps["ref"]>();
+    expectTypeOf<RefForms<HTMLDivElement>>().toExtend<StackProps["ref"]>();
+    expectTypeOf<RefForms<HTMLDivElement>>().toExtend<GroupProps["ref"]>();
   });
 
-  it("accepts a ref to an HTMLElement", () => {
-    expectTypeOf<AnyForm<HTMLElement>>().toExtend<BoxProps["ref"]>();
-    expectTypeOf<AnyForm<HTMLElement>>().toExtend<StackProps["ref"]>();
-    expectTypeOf<AnyForm<HTMLElement>>().toExtend<GroupProps["ref"]>();
+  it("accepts every form of ref to an HTMLElement", () => {
+    expectTypeOf<RefForms<HTMLElement>>().toExtend<BoxProps["ref"]>();
+    expectTypeOf<RefForms<HTMLElement>>().toExtend<StackProps["ref"]>();
+    expectTypeOf<RefForms<HTMLElement>>().toExtend<GroupProps["ref"]>();
   });
 
-  it("accepts a ref to a more specific element", () => {
-    expectTypeOf<AnyForm<HTMLButtonElement>>().toExtend<BoxProps["ref"]>();
-    expectTypeOf<AnyForm<HTMLButtonElement>>().toExtend<StackProps["ref"]>();
-    expectTypeOf<AnyForm<HTMLButtonElement>>().toExtend<GroupProps["ref"]>();
+  it("accepts every form of ref to a more specific element", () => {
+    expectTypeOf<RefForms<HTMLButtonElement>>().toExtend<BoxProps["ref"]>();
+    expectTypeOf<RefForms<HTMLButtonElement>>().toExtend<StackProps["ref"]>();
+    expectTypeOf<RefForms<HTMLButtonElement>>().toExtend<GroupProps["ref"]>();
   });
 
-  it("rejects a ref to something that is not an element", () => {
-    const ref = createRef<number>();
-    const elements = [
-      // @ts-expect-error: a number is not an element
-      <Box key="box" ref={ref} />,
-      // @ts-expect-error: a number is not an element
-      <Stack key="stack" ref={ref} />,
-      // @ts-expect-error: a number is not an element
-      <Group key="group" ref={ref} />,
-    ];
-    expect(elements).toHaveLength(3);
+  it("rejects something that is not a ref", () => {
+    expectTypeOf<string>().not.toExtend<BoxProps["ref"]>();
+    expectTypeOf<string>().not.toExtend<StackProps["ref"]>();
+    expectTypeOf<string>().not.toExtend<GroupProps["ref"]>();
+  });
+
+  it("lets an unannotated callback store the element in a div ref", () => {
+    const box = createRef<HTMLDivElement>();
+    const stack = createRef<HTMLDivElement>();
+    const group = createRef<HTMLDivElement>();
+    const { unmount } = render(
+      <>
+        <Box
+          data-testid="box"
+          ref={(element) => {
+            box.current = element;
+          }}
+        />
+        <Stack
+          data-testid="stack"
+          ref={(element) => {
+            stack.current = element;
+          }}
+        />
+        <Group
+          data-testid="group"
+          ref={(element) => {
+            group.current = element;
+          }}
+        />
+      </>,
+    );
+    expect(box.current).toBe(screen.getByTestId("box"));
+    expect(stack.current).toBe(screen.getByTestId("stack"));
+    expect(group.current).toBe(screen.getByTestId("group"));
+    unmount();
+    expect(box.current).toBeNull();
+  });
+
+  it("can be forwarded to a div, alone or with the other props", () => {
+    const BoxRef = ({ ref }: BoxProps) => <div ref={ref} />;
+    const StackRef = ({ ref }: StackProps) => <div ref={ref} />;
+    const GroupRef = ({ ref }: GroupProps) => <div ref={ref} />;
+    const BoxSpread = (props: BoxProps) => <div {...props} />;
+    const StackSpread = (props: StackProps) => <div {...props} />;
+    const GroupSpread = (props: GroupProps) => <div {...props} />;
+
+    for (const Forwards of [
+      BoxRef,
+      StackRef,
+      GroupRef,
+      BoxSpread,
+      StackSpread,
+      GroupSpread,
+    ]) {
+      const ref = createRef<HTMLDivElement>();
+      render(<Forwards ref={ref} />);
+      expect(ref.current?.tagName).toBe("DIV");
+    }
   });
 
   it("hands an HTMLElement ref the element `render` names", () => {

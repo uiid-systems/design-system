@@ -74,8 +74,7 @@ export const CollapsibleCard = ({
    */
   return (
     <Collapsible.Root
-      // Base UI types its root's ref as a div, whatever `render` returns.
-      ref={ref as React.Ref<HTMLDivElement>}
+      ref={ref}
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
