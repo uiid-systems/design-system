@@ -1,0 +1,10 @@
+{
+  "$description": "UIID Design System - Status Component Tokens",
+  "status": {
+    "size": {
+      "$type": "dimension",
+      "sm": { "$value": "0.375rem" },
+      "md": { "$value": "0.5rem" }
+    }
+  }
+}

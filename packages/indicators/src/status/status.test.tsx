@@ -109,6 +109,24 @@ describe("Status", () => {
     expect(part(container, "status")).not.toHaveClass(styles["toggle-pulse"]);
   });
 
+  it("defaults the dot to the medium size", () => {
+    const { container } = render(<Status />);
+    const dot = part(container, "status-dot");
+    expect(dot).toHaveClass(styles["size-medium"]);
+    expect(dot).not.toHaveClass(styles["size-small"]);
+  });
+
+  it.each(["small", "medium"] as const)(
+    "applies the %s size to the dot, not the root",
+    (size) => {
+      const { container } = render(<Status size={size}>Online</Status>);
+      const root = part(container, "status");
+      expect(part(container, "status-dot")).toHaveClass(styles[`size-${size}`]);
+      expect(root).not.toHaveClass(styles[`size-${size}`]);
+      expect(root).not.toHaveAttribute("size");
+    },
+  );
+
   it("leaves the dot uncolored by default", () => {
     const { container } = render(<Status />);
     expect(part(container, "status-dot")).not.toHaveAttribute("data-colored");

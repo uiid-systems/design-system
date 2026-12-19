@@ -21,6 +21,18 @@ export const Colors = () => (
   </Group>
 );
 
+/* Only the dot changes size; the label stays the same. */
+export const Sizes = () => (
+  <Group gap={4} ay="center">
+    <Status color="green" size="small">
+      Small
+    </Status>
+    <Status color="green" size="medium">
+      Medium
+    </Status>
+  </Group>
+);
+
 /* The dot pulses; with reduced motion it holds still at full opacity. */
 export const Pulse = () => (
   <Status color="red" pulse>
