@@ -1,4 +1,6 @@
+import { Menu } from "@base-ui/react/menu";
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -1994,6 +1996,10 @@ describe("CodeBlock fullscreen focus return", () => {
     });
   };
 
+  /** Past Base UI's focus return, which runs in a microtask after the close. */
+  const settleFocus = () =>
+    act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
   it("returns focus to the toggle when the view opened on mount", async () => {
     const user = userEvent.setup();
     const Block = () => {
@@ -2142,6 +2148,127 @@ describe("CodeBlock fullscreen focus return", () => {
     await closeWithEscape(user);
     await waitFor(() => expect(opener).toHaveFocus());
   });
+
+  it.each(["Next", "Page"])(
+    "leaves focus where the caller moved it on close: %s",
+    async (name) => {
+      const user = userEvent.setup();
+      const Block = () => {
+        const [fullscreen, setFullscreen] = React.useState(false);
+        return (
+          <main tabIndex={-1} aria-label="Page">
+            <button type="button" aria-label="Next" />
+            <CodeBlock
+              code="const x = 1;"
+              fullscreenable
+              fullscreen={fullscreen}
+              onFullscreenChange={(next) => {
+                setFullscreen(next);
+                if (!next) target.focus();
+              }}
+            />
+          </main>
+        );
+      };
+      render(<Block />);
+      const target = screen.getByLabelText(name);
+      await user.click(inlineToggle());
+      await screen.findByRole("dialog");
+
+      await closeWithEscape(user);
+      await settleFocus();
+      expect(target).toHaveFocus();
+    },
+  );
+
+  it.each([
+    ["a menu", false],
+    ["a submenu", true],
+  ])(
+    "returns focus to the menu's button when opened from %s",
+    async (_, nested) => {
+      const user = userEvent.setup();
+      const Block = () => {
+        const [fullscreen, setFullscreen] = React.useState(false);
+        const item = (
+          <Menu.Item onClick={() => setFullscreen(true)}>Expand</Menu.Item>
+        );
+        const popup = (children: React.ReactNode) => (
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup>{children}</Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        );
+        return (
+          <>
+            <Menu.Root>
+              <Menu.Trigger>Actions</Menu.Trigger>
+              {popup(
+                nested ? (
+                  <Menu.SubmenuRoot>
+                    <Menu.SubmenuTrigger>View</Menu.SubmenuTrigger>
+                    {popup(item)}
+                  </Menu.SubmenuRoot>
+                ) : (
+                  item
+                ),
+              )}
+            </Menu.Root>
+            <CodeBlock
+              code="const x = 1;"
+              fullscreenable
+              fullscreen={fullscreen}
+              onFullscreenChange={setFullscreen}
+            />
+          </>
+        );
+      };
+      render(<Block />);
+      const actions = screen.getByRole("button", { name: "Actions" });
+
+      // By keyboard, since happy-dom cannot hover its way into a submenu.
+      const pressOn = async (name: string, key: string) => {
+        const item = await screen.findByRole("menuitem", { name });
+        await waitFor(() => expect(item).toHaveFocus());
+        await user.keyboard(key);
+      };
+      act(() => actions.focus());
+      await user.keyboard("{Enter}");
+      if (nested) await pressOn("View", "{ArrowRight}");
+      await pressOn("Expand", "{Enter}");
+      await screen.findByRole("dialog");
+      await waitFor(() =>
+        expect(document.querySelector('[role="menu"]')).toBeNull(),
+      );
+
+      await closeWithEscape(user);
+      await waitFor(() => expect(actions).toHaveFocus());
+    },
+  );
+
+  it.each([-1, 0])(
+    "returns focus to the toggle when a click focused a tabIndex={%i} container around the block",
+    async (tabIndex) => {
+      // Safari focuses the nearest focusable ancestor of a clicked button, such
+      // as the Dialog the block is in, or its body when that scrolls.
+      const user = userEvent.setup();
+      render(
+        <div data-testid="container" tabIndex={tabIndex}>
+          <CodeBlock code="const x = 1;" fullscreenable />
+        </div>,
+      );
+      const container = screen.getByTestId("container");
+      act(() => container.focus());
+      expect(container).toHaveFocus();
+
+      fireEvent.click(inlineToggle());
+      await screen.findByRole("dialog");
+
+      await closeWithEscape(user);
+      await waitFor(() => expect(inlineToggle()).toHaveFocus());
+    },
+  );
 
   it("returns focus to the caller's finalFocus target", async () => {
     const user = userEvent.setup();

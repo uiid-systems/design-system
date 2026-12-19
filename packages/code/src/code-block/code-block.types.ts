@@ -167,8 +167,9 @@ export type CodeBlockProps = Omit<React.ComponentProps<"div">, "onCopy"> & {
   onFullscreenChange?: (fullscreen: boolean) => void;
   /**
    * Where focus goes when the fullscreen view closes, as Base UI's Dialog
-   * `finalFocus`. Unset, focus returns to whatever had it when the view opened,
-   * or to the block's fullscreen toggle when that was nothing or the page body.
+   * `finalFocus`. Unset, focus stays put if your code has already moved it
+   * elsewhere. Otherwise it returns to the control that opened the view, or to
+   * the block's fullscreen toggle when none had focus.
    * Set it to return focus to your own control, which Safari does not focus on
    * click.
    */
