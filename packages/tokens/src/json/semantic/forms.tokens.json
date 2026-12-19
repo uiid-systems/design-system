@@ -4,6 +4,11 @@
     "bg": { "$value": "{shade.accent}", "$type": "color" },
     "bg-hover": { "$value": "{shade.surface}", "$type": "color" },
     "bg-focus": { "$value": "{shade.accent}", "$type": "color" },
+    "focus-color": {
+      "$value": "initial",
+      "$type": "color",
+      "$description": "Focus ring colour for form controls. `initial` leaves it unset, so a ring uses --globals-outline-color as it stands on the control. A reference here would resolve once at :root and miss a local override of that token. A ring needs 3:1 against what is behind it; `transparent` hides it."
+    },
     "padding": {
       "y": { "$value": "0.75rem", "$type": "dimension" }
     },

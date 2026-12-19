@@ -155,7 +155,7 @@ export function Combobox<
                   />
                 ))}
             </ComboboxList>
-            <ComboboxEmpty />
+            <ComboboxEmpty size={ListProps?.size} />
           </ComboboxPopup>
         </ComboboxPositioner>
       </ComboboxPortal>

@@ -1,0 +1,11 @@
+{
+  "$description": "UIID Design System - Popup Layer Component Tokens, for the popup Select, Combobox and Autocomplete share. `initial` leaves a token unset, so the rule that reads it falls back to the popup's own value.",
+  "popup-layer": {
+    "popup": {
+      "max-width": { "$value": "initial", "$type": "dimension" }
+    },
+    "item": {
+      "muted-color": { "$value": "initial", "$type": "color" }
+    }
+  }
+}

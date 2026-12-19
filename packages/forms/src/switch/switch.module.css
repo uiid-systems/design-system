@@ -37,7 +37,7 @@
   }
 
   &:focus-visible {
-    outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
+    outline: var(--globals-outline-style) var(--globals-outline-width) var(--forms-focus-color, var(--globals-outline-color));
     outline-offset: var(--globals-outline-offset);
   }
 }

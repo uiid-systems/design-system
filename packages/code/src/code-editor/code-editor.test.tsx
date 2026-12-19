@@ -14,8 +14,15 @@ import { CodeEditor } from "./code-editor";
 import type { CodeEditorProps } from "./code-editor.types";
 
 import blockStyles from "../code-block/code-block.module.css";
+import editorCss from "./code-editor.module.css?raw";
 
 describe("CodeEditor", () => {
+  it("takes its focus ring from --forms-focus-color, like a form control", () => {
+    expect(editorCss).toContain(
+      "outline: var(--globals-outline-width) var(--forms-focus-color, var(--globals-outline-color));",
+    );
+  });
+
   // ============================================
   // RENDERING
   // ============================================
