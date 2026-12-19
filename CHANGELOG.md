@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.11.0](https://github.com/uiid-systems/design-system/compare/v0.10.2...v0.11.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ui:** Select's FieldProps no longer accepts w. Use Select's own w.
+
+### Features
+
+* **tokens:** add a sticky z-index token ([#842](https://github.com/uiid-systems/design-system/issues/842)) ([adccc27](https://github.com/uiid-systems/design-system/commit/adccc275fdd1f78fc927c064c77b96db9040d872))
+* **ui:** add a loading state to ComboboxStatus ([#841](https://github.com/uiid-systems/design-system/issues/841)) ([e4c34a4](https://github.com/uiid-systems/design-system/commit/e4c34a4c9148a695b2c5c9a9bcb2caff9a108360))
+* **ui:** add a rounded toggle to Box, Stack and Group ([#835](https://github.com/uiid-systems/design-system/issues/835)) ([e790948](https://github.com/uiid-systems/design-system/commit/e7909486ecf5228ccec0c4982eefffe8aa14d686))
+* **ui:** add Combobox part sizes and popup and focus tokens ([#840](https://github.com/uiid-systems/design-system/issues/840)) ([1d6009d](https://github.com/uiid-systems/design-system/commit/1d6009d59f8988dd96b5d33ec83a9e46722bcf70))
+* **ui:** add ComboboxItemIndicator for custom Combobox rows ([#839](https://github.com/uiid-systems/design-system/issues/839)) ([2fd0a3a](https://github.com/uiid-systems/design-system/commit/2fd0a3a4654d40487ddfdc1c1e81557cd57a1912))
+* **ui:** add small and medium sizes to Status ([#834](https://github.com/uiid-systems/design-system/issues/834)) ([08029a9](https://github.com/uiid-systems/design-system/commit/08029a91571c6e5049fb8e542ae154871426a7c7))
+* **ui:** add solid, subtle and ghost variants and a family prop to Badge ([#836](https://github.com/uiid-systems/design-system/issues/836)) ([67039d4](https://github.com/uiid-systems/design-system/commit/67039d4439c1d100d9eff702869bfb2eb5653d4a))
+* **ui:** match Combobox options by keywords ([#838](https://github.com/uiid-systems/design-system/issues/838)) ([9c6de36](https://github.com/uiid-systems/design-system/commit/9c6de362ed0ffc055e17bdcd64483e76e202cdcd))
+
+
+### Bug Fixes
+
+* **ui:** accept a ref to any rendered element on layout components ([#837](https://github.com/uiid-systems/design-system/issues/837)) ([92f9c31](https://github.com/uiid-systems/design-system/commit/92f9c31a512bee16717445d923726c3836b1562a))
+* **ui:** keep focus in Input and Textarea when a focused slot goes inert ([#830](https://github.com/uiid-systems/design-system/issues/830)) ([3f5d645](https://github.com/uiid-systems/design-system/commit/3f5d6458d6b90b03ea30b7453e4a23db5bf4a964))
+* **ui:** keep Markdown table header cells on one line ([#827](https://github.com/uiid-systems/design-system/issues/827)) ([899a285](https://github.com/uiid-systems/design-system/commit/899a285b45643b238a5a2ce2661a1c4985cfc9e0))
+* **ui:** keep streamed markdown close behind fast streams ([#846](https://github.com/uiid-systems/design-system/issues/846)) ([90f902f](https://github.com/uiid-systems/design-system/commit/90f902f6c495e1157232e25f244b1017ba34d2de))
+* **ui:** line a Select's selected row up with its trigger ([#828](https://github.com/uiid-systems/design-system/issues/828)) ([8a8cecb](https://github.com/uiid-systems/design-system/commit/8a8cecb389d051b8c1329663b5a7c475faffe2f4))
+* **ui:** return focus to the right place when fullscreen code closes ([#845](https://github.com/uiid-systems/design-system/issues/845)) ([3bc074a](https://github.com/uiid-systems/design-system/commit/3bc074adeb2dbdb3c7d65acac62028afb115bfac))
+* **ui:** show a Select list's scrollbar for mouse users when not aligned ([#831](https://github.com/uiid-systems/design-system/issues/831)) ([842ae13](https://github.com/uiid-systems/design-system/commit/842ae13af52d6933a9cf8f6bdcbd817db0c1ec71))
+* **ui:** size a bare icon in a CollapsibleCard title ([#829](https://github.com/uiid-systems/design-system/issues/829)) ([56e8d0a](https://github.com/uiid-systems/design-system/commit/56e8d0a7f6617ecc3573d6d21bcd5dba857f12ef))
+* **ui:** stop three width bugs in ToggleGroup, Select and Card ([#844](https://github.com/uiid-systems/design-system/issues/844)) ([49f8f5d](https://github.com/uiid-systems/design-system/commit/49f8f5dc0b62933e0178c09151c55d6ed9b9fa3b))
+
 ## [0.10.2](https://github.com/uiid-systems/design-system/compare/v0.10.1...v0.10.2) (2026-12-05)
 
 
