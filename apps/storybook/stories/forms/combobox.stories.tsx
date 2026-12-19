@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Combobox } from "@uiid/design-system";
+import { expect, screen, userEvent, waitFor } from "storybook/test";
 
 import * as Examples from "../../../../packages/forms/src/combobox/combobox.examples";
 import { MOCK_COMBOBOX_ITEMS } from "../../../../packages/forms/src/combobox/combobox.mocks";
@@ -88,6 +89,36 @@ export const Invalid: Story = { render: () => <Examples.Invalid /> };
 export const Controlled: Story = { render: () => <Examples.Controlled /> };
 export const Uncontrolled: Story = { render: () => <Examples.Uncontrolled /> };
 export const Multiple: Story = { render: () => <Examples.Multiple /> };
+
+/* Every row holds a check; only the selected row's is visible, and it moves with the selection. */
+export const CustomRows: Story = {
+  render: () => <Examples.CustomRows />,
+  play: async ({ canvas }) => {
+    const open = async () => {
+      await userEvent.click(canvas.getByRole("combobox"));
+      await screen.findByRole("option", { name: /Ada Lovelace/ });
+    };
+    const expectCheck = (name: RegExp, visibility: "visible" | "hidden") => {
+      const check = screen
+        .getByRole("option", { name })
+        .querySelector<HTMLElement>('[data-slot="combobox-item-indicator"]');
+      expect(check).not.toBeNull();
+      expect(getComputedStyle(check!).visibility).toBe(visibility);
+    };
+
+    await open();
+    expectCheck(/Ada Lovelace/, "visible");
+    expectCheck(/Grace Hopper/, "hidden");
+
+    await userEvent.click(screen.getByRole("option", { name: /Grace Hopper/ }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(canvas.getByRole("combobox")).toHaveValue("Grace Hopper");
+
+    await open();
+    expectCheck(/Grace Hopper/, "visible");
+    expectCheck(/Ada Lovelace/, "hidden");
+  },
+};
 export const Grouped: Story = { render: () => <Examples.Grouped /> };
 
 /* A hundred options in a 320px viewport: the popup stays inside the viewport, its list scrolls, and a long option wraps. The input fills the viewport edge to edge, wider than the room Base UI's collision padding leaves, so the popup's width has to yield to the available width rather than match the input. */

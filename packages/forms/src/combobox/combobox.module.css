@@ -1,0 +1,16 @@
+/* Centred on the row, which aligns its content to the start. */
+.combobox-item-indicator {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* Mounted on every row to hold its width; shown only once the row is picked. */
+.combobox-item-indicator:not([data-selected]) {
+  visibility: hidden;
+}
+
+.combobox-item-indicator-check {
+  width: var(--list-icon-size);
+  height: var(--list-icon-size);
+}

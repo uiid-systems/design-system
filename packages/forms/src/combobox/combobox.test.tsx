@@ -5,6 +5,7 @@ import { describe, it, expect, expectTypeOf, vi } from "vitest";
 
 import { Form } from "../form/form";
 import { Combobox } from "./combobox";
+import { CustomRows } from "./combobox.examples";
 import type {
   ComboboxInputGroupProps,
   ComboboxInputProps,
@@ -19,6 +20,7 @@ import {
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
+  ComboboxItemIndicator,
   ComboboxList,
   ComboboxPopup,
   ComboboxPortal,
@@ -31,6 +33,7 @@ import {
 import inputStyles from "../input/input.module.css";
 import inputGroupStyles from "../shared/input-group/input-group.module.css";
 import popupLayerStyles from "../shared/popup-layer/popup-layer.module.css";
+import comboboxStyles from "./combobox.module.css";
 
 describe("Combobox", () => {
   const defaultItems = ["apple", "banana", "cherry", "date", "elderberry"];
@@ -1579,5 +1582,185 @@ describe("Combobox ListProps", () => {
   it("rejects ListProps the control owns", () => {
     // @ts-expect-error -- Combobox renders the rows itself
     void (<Combobox ListProps={{ children: "Other" }} />);
+  });
+});
+
+/* A row draws its `children` in place of its label, so a custom row needs no
+   `render` of its own to get out of the way. */
+describe("Combobox custom rows", () => {
+  const renderRow = (row: React.ReactNode) =>
+    render(
+      <ComboboxRoot inline defaultValue="ada">
+        <ComboboxInput />
+        <ComboboxList>{row}</ComboboxList>
+      </ComboboxRoot>,
+    );
+
+  it("renders children as the whole row, with no label beside them", () => {
+    renderRow(
+      <ComboboxItem value="ada">
+        <span data-testid="custom">Countess of Lovelace</span>
+      </ComboboxItem>,
+    );
+
+    // The accessible name is exactly what the row shows, not its value.
+    const option = screen.getByRole("option", { name: "Countess of Lovelace" });
+    expect(option).toHaveTextContent(/^Countess of Lovelace$/);
+    expect(screen.getByTestId("custom").parentElement).toBe(option);
+    expect(option.children).toHaveLength(1);
+  });
+
+  it("does not add an object value's own label beside children", () => {
+    renderRow(
+      <ComboboxItem value={{ value: "ada", label: "Ada Lovelace" }}>
+        <span>Countess of Lovelace</span>
+      </ComboboxItem>,
+    );
+
+    expect(screen.getByRole("option")).toHaveTextContent(
+      /^Countess of Lovelace$/,
+    );
+  });
+
+  it("falls back to the label when children paint nothing", () => {
+    renderRow(<ComboboxItem value="ada">{null}</ComboboxItem>);
+    expect(screen.getByRole("option", { name: "ada" })).toBeInTheDocument();
+  });
+
+  it("keeps the row's class, highlight and selection", async () => {
+    const onValueChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <ComboboxRoot inline onValueChange={onValueChange}>
+        <ComboboxInput />
+        <ComboboxList>
+          <ComboboxItem value="ada">
+            <span>Countess of Lovelace</span>
+          </ComboboxItem>
+        </ComboboxList>
+      </ComboboxRoot>,
+    );
+
+    await user.click(screen.getByRole("combobox"));
+    await user.keyboard("{ArrowDown}");
+
+    const option = screen.getByRole("option");
+    expect(option).toHaveClass(popupLayerStyles["popup-layer-item"]);
+    expect(option).toHaveAttribute("data-highlighted");
+
+    await user.keyboard("{Enter}");
+    expect(onValueChange).toHaveBeenCalledWith("ada", expect.anything());
+  });
+});
+
+describe("ComboboxItemIndicator", () => {
+  const people = ["ada", "grace"];
+  const renderRows = (
+    indicator: React.ReactNode,
+    rootProps: { multiple?: boolean } = {},
+  ) =>
+    render(
+      <ComboboxRoot
+        inline
+        defaultValue={rootProps.multiple ? ["ada"] : "ada"}
+        {...rootProps}
+      >
+        <ComboboxInput />
+        <ComboboxList>
+          {people.map((person) => (
+            <ComboboxItem key={person} value={person}>
+              <span>{person}</span>
+              {indicator}
+            </ComboboxItem>
+          ))}
+        </ComboboxList>
+      </ComboboxRoot>,
+    );
+  const indicatorIn = (name: string | RegExp) =>
+    screen
+      .getByRole("option", { name })
+      .querySelector("[data-slot='combobox-item-indicator']") as Element;
+
+  it("shows a check by default and stays out of the row's name", () => {
+    renderRows(<ComboboxItemIndicator />);
+
+    expect(indicatorIn("ada").querySelector("svg")).toBeInTheDocument();
+    expect(indicatorIn("ada")).toHaveAttribute("aria-hidden", "true");
+    // Base UI's own `✔️` would show up in the row's text.
+    expect(screen.getByRole("option", { name: "ada" })).toHaveTextContent(
+      /^ada$/,
+    );
+  });
+
+  it("takes children in place of the check", () => {
+    renderRows(
+      <ComboboxItemIndicator>
+        <i data-testid="mark" />
+      </ComboboxItemIndicator>,
+    );
+
+    expect(indicatorIn("ada")).toContainElement(
+      screen.getAllByTestId("mark")[0],
+    );
+    expect(indicatorIn("ada").querySelector("svg")).not.toBeInTheDocument();
+  });
+
+  /* Mounted on every row, so picking one never changes its width. The CSS
+     alone keeps it off the rows that are not picked. */
+  it("is mounted on every row and visible only on the selected one", async () => {
+    const user = userEvent.setup();
+    renderRows(<ComboboxItemIndicator />, { multiple: true });
+
+    expect(indicatorIn("ada")).toHaveAttribute("data-selected");
+    expect(getComputedStyle(indicatorIn("ada")).visibility).not.toBe("hidden");
+    const before = indicatorIn("grace");
+    expect(getComputedStyle(before).visibility).toBe("hidden");
+
+    await user.click(screen.getByRole("option", { name: "grace" }));
+
+    expect(indicatorIn("grace")).toBe(before);
+    expect(getComputedStyle(before).visibility).not.toBe("hidden");
+  });
+
+  it("mounts on the selected row only with keepMounted={false}", () => {
+    renderRows(<ComboboxItemIndicator keepMounted={false} />);
+    expect(indicatorIn("ada")).toBeInTheDocument();
+    expect(indicatorIn("grace")).toBeNull();
+  });
+
+  it("merges className and forwards the ref and other props", () => {
+    const ref = createRef<HTMLSpanElement>();
+    render(
+      <ComboboxRoot inline defaultValue="ada">
+        <ComboboxList>
+          <ComboboxItem value="ada">
+            <ComboboxItemIndicator ref={ref} className="caller" id="mark" />
+          </ComboboxItem>
+        </ComboboxList>
+      </ComboboxRoot>,
+    );
+
+    expect(ref.current).toHaveClass(
+      "caller",
+      comboboxStyles["combobox-item-indicator"],
+    );
+    expect(ref.current).toHaveAttribute("id", "mark");
+  });
+
+  it("moves with the selection in the custom rows example", async () => {
+    const user = userEvent.setup();
+    render(<CustomRows />);
+    const input = screen.getByRole("combobox");
+
+    await user.click(input);
+    expect(indicatorIn(/Ada Lovelace/)).toHaveAttribute("data-selected");
+
+    await user.click(screen.getByRole("option", { name: /Grace Hopper/ }));
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(input).toHaveValue("Grace Hopper");
+
+    await user.click(input);
+    expect(indicatorIn(/Grace Hopper/)).toHaveAttribute("data-selected");
+    expect(indicatorIn(/Ada Lovelace/)).not.toHaveAttribute("data-selected");
   });
 });

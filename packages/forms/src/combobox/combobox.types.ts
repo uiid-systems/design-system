@@ -75,8 +75,23 @@ export type ComboboxItemProps<Value = string> = Omit<
 > & {
   /** The value this item selects, typed by the combobox's `Value`. */
   value?: Value;
-  /** The row's text, for a value that is not its own label. */
+  /**
+   * The row's text, for a value that is not its own label. `children` draw the
+   * whole row in its place.
+   */
   label?: React.ReactNode;
+};
+/** Base UI's ItemIndicator props, with `keepMounted` on by default. */
+export type ComboboxItemIndicatorProps = Omit<
+  WithStringClassName<BaseCombobox.ItemIndicator.Props>,
+  "keepMounted"
+> & {
+  /**
+   * Keep the indicator in the DOM, hidden, on rows that are not selected, so
+   * selecting a row never changes its width.
+   * @default true
+   */
+  keepMounted?: boolean;
 };
 export type ComboboxEmptyProps = WithStringClassName<BaseCombobox.Empty.Props>;
 export type ComboboxInputGroupProps =
