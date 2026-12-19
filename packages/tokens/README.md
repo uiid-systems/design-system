@@ -40,6 +40,27 @@ Colors follow the system preference by default. Set `data-theme="light"` or `dat
 
 Portalled overlays such as Dialog, Popover, Menu and Tooltip render at the end of `<body>`, outside any themed section, so they take the root scheme.
 
+## Stacking order
+
+Four `--globals-z-index-*` tokens set the page-level layers, lowest first:
+
+| Token                        | Value | What it is for                                                                                                |
+| ---------------------------- | ----- | ------------------------------------------------------------------------------------------------------------- |
+| `--globals-z-index-sticky`   | `40`  | Pinned page chrome, such as a sticky header or a pinned footer: it stays above the page and below every popup |
+| `--globals-z-index-backdrop` | `50`  | The backdrop behind an open overlay                                                                           |
+| `--globals-z-index-popup`    | `51`  | Dialogs, drawers, popovers, tooltips, menus and the select and combobox popups                                |
+| `--globals-z-index-toast`    | `60`  | Toasts, which show over an open dialog                                                                        |
+
+A z-index only takes effect on a positioned element or a flex or grid item, so set the sticky token next to `position: sticky` or `position: fixed`:
+
+```css
+.page-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--globals-z-index-sticky);
+}
+```
+
 ## TypeScript exports
 
 `src/palette.ts` derives its types from the token JSON, so the union cannot drift from the ramps:
