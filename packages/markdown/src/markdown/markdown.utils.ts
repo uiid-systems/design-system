@@ -66,10 +66,12 @@ type RenderRule = MarkdownToJSX.Options["renderRule"];
 const PARTIAL_FENCE = /(?<=(?:^|\n)[ \t>]*)(?:`+|~+)[ \t]*$/;
 
 /**
- * A last line with nothing but quote markers, or with only fence characters after them. Inside a
- * quoted code block markdown-to-jsx counts it as one more blank line of code.
+ * A last line with nothing but quote markers, or with only fence characters after them, below
+ * another quoted line. Inside a quoted code block markdown-to-jsx counts it as one more blank line
+ * of code. The line above must be quoted, as a `>` alone on a line of unquoted code is code.
  */
-const PARTIAL_QUOTE_LINE = /\n[ \t]*>[ \t>]*(?:(?:`+|~+)[ \t]*)?$/;
+const PARTIAL_QUOTE_LINE =
+  /(?<=(?:^|\n)(?:[ \t]|[-*+][ \t]|\d+[.)][ \t])*>[^\n]*\n)[ \t]*>[ \t>]*(?:(?:`+|~+)[ \t]*)?$/;
 
 /**
  * The streaming source less a last line that may be a fence still arriving. markdown-to-jsx reads

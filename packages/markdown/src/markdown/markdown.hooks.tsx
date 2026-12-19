@@ -49,10 +49,14 @@ export const useStreamPace = (text: string, streaming: boolean) => {
   // streaming stops nothing more is coming, so it shows.
   const end = backlog || streaming ? from : limit;
 
-  // When this stream's last word went out, and the pace it went out at, in words per ms.
-  const last = useRef<{ streamId: number; at: number; rate: number } | null>(
-    null,
-  );
+  // When this stream's last word was due out, the pace it went out at, in words per ms, and
+  // whether it left nothing waiting.
+  const last = useRef<{
+    streamId: number;
+    at: number;
+    rate: number;
+    drained: boolean;
+  } | null>(null);
 
   useEffect(() => {
     if (!backlog) return;
@@ -78,14 +82,19 @@ export const useStreamPace = (text: string, streaming: boolean) => {
     // The first word goes out at once, as does one arriving after a lull longer than an interval.
     // Every chunk re-runs this effect, so a later word's deadline counts from the last release:
     // counted from `now`, chunks arriving faster than the interval would keep pushing it back.
-    const due = lastRelease ? Math.max(lastRelease.at + interval, now) : now;
+    // While words are waiting it may already have passed, so time lost to a slow render or a
+    // throttled timer is made up.
+    const next = lastRelease ? lastRelease.at + interval : now;
+    const due =
+      !lastRelease || lastRelease.drained ? Math.max(next, now) : next;
 
     const timer = setTimeout(() => {
       const fired = performance.now();
-      // Only a timer that fires late (a throttled tab) releases more than one word.
-      const count = 1 + Math.floor(Math.max(0, fired - due) / interval);
-      last.current = { streamId, at: fired, rate };
-      setShown(text.slice(0, advanceWords(text, from, limit, count)));
+      // Only a word that goes out late brings others with it.
+      const late = Math.floor(Math.max(0, fired - due) / interval);
+      const drained = late + 1 >= backlog;
+      last.current = { streamId, at: due + late * interval, rate, drained };
+      setShown(text.slice(0, advanceWords(text, from, limit, late + 1)));
     }, due - now);
 
     return () => clearTimeout(timer);

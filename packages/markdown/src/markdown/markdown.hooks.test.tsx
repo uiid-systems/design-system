@@ -302,42 +302,46 @@ describe("useStreamPace", () => {
     expect(countShown(result.current.text)).toBe(400);
   });
 
-  it("stays about a second behind a stream faster than its top speed, then drains without a rush", () => {
-    const perSecond = REVEAL_STREAM_MAX_RATE * 3;
-    const chunk = perSecond / 20;
-    const { result, rerender } = renderHook(usePace, {
-      initialProps: { text: words(chunk), streaming: true },
-    });
+  // Effects only run between steps, so a 25ms step stands in for a slow render.
+  it.each([1, 25])(
+    "stays about a second behind a stream faster than its top speed, then drains without a rush, at %ims a render",
+    (step) => {
+      const perSecond = REVEAL_STREAM_MAX_RATE * 3;
+      const chunk = perSecond / 20;
+      const { result, rerender } = renderHook(usePace, {
+        initialProps: { text: words(chunk), streaming: true },
+      });
 
-    // Twenty chunks a second for ten seconds.
-    const lag: number[] = [];
-    let arrived = chunk;
-    for (let i = 1; i <= 200; i++) {
-      advance(50, 1);
-      arrived += chunk;
-      rerender({ text: words(arrived), streaming: true });
-      lag.push(arrived - countShown(result.current.text));
-    }
-    const limit = (perSecond * REVEAL_STREAM_MAX_LAG) / 1000;
-    expect(Math.max(...lag)).toBeLessThan(limit * 1.1);
+      // Twenty chunks a second for ten seconds.
+      const lag: number[] = [];
+      let arrived = chunk;
+      for (let i = 1; i <= 200; i++) {
+        advance(50, step);
+        arrived += chunk;
+        rerender({ text: words(arrived), streaming: true });
+        lag.push(arrived - countShown(result.current.text));
+      }
+      const limit = (perSecond * REVEAL_STREAM_MAX_LAG) / 1000;
+      expect(Math.max(...lag)).toBeLessThan(limit * 1.1);
 
-    // The words left go out no faster than they were going while streaming.
-    const left = lag.at(-1)!;
-    rerender({ text: words(arrived), streaming: false });
-    advance(REVEAL_STREAM_CATCH_UP, 1);
-    const drained = countShown(result.current.text) - (arrived - left);
-    expect(drained).toBeGreaterThan(0);
-    expect(drained).toBeLessThanOrEqual(
-      (perSecond * REVEAL_STREAM_CATCH_UP) / 1000 + 1,
-    );
+      // The words left go out no faster than they were going while streaming.
+      const left = lag.at(-1)!;
+      rerender({ text: words(arrived), streaming: false });
+      advance(REVEAL_STREAM_CATCH_UP, step);
+      const drained = countShown(result.current.text) - (arrived - left);
+      expect(drained).toBeGreaterThan(0);
+      expect(drained).toBeLessThanOrEqual(
+        (perSecond * REVEAL_STREAM_CATCH_UP) / 1000 + 1,
+      );
 
-    advance(2500, 1);
-    expect(result.current).toEqual({
-      text: words(arrived),
-      streaming: false,
-      streamId: 0,
-    });
-  });
+      advance(2500, step);
+      expect(result.current).toEqual({
+        text: words(arrived),
+        streaming: false,
+        streamId: 0,
+      });
+    },
+  );
 
   it("renders once per streamed chunk", () => {
     let renders = 0;
