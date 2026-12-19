@@ -25,6 +25,40 @@ Components never name a hue or a step. They apply `.palette-<hue>` and read the 
 
 Eight hues: `red`, `orange`, `yellow`, `green`, `blue`, `indigo`, `purple`, `neutral`.
 
+### Applying a hue to your own element
+
+Components with a `color` prop apply the hue for you. For your own markup, put the hue class on the element and read the `--palette-*` names in your CSS. Both come from `@uiid/design-system`: the `paletteColorStyles` map from its root, and the classes from its `globals.css`.
+
+```tsx
+import {
+  paletteColorStyles,
+  Stack,
+  type PaletteColor,
+} from "@uiid/design-system";
+import { cx } from "@uiid/design-system/utils";
+
+import styles from "./callout.module.css";
+
+type CalloutProps = { hue: PaletteColor; children: React.ReactNode };
+
+export const Callout = ({ hue, children }: CalloutProps) => (
+  <Stack className={cx(paletteColorStyles[hue], styles.callout)} p={4}>
+    {children}
+  </Stack>
+);
+```
+
+```css
+/* callout.module.css */
+.callout {
+  background-color: var(--palette-tint);
+  color: var(--palette-on-tint);
+  border: 1px solid var(--palette-tint-border);
+}
+```
+
+The class names are global and stable, so `className="palette-green"` does the same thing as `paletteColorStyles.green`; the map adds type checking. The class only sets custom properties: it paints nothing until your CSS reads them, on that element or anything inside it. Each value carries a light and a dark colour, so it follows the active scheme with no extra CSS.
+
 ## Why the ramps are hand-authored
 
 `src/json/primitives/colors.tokens.json` holds the eight ramps as plain hex, steps 50–950. They are **authored, not generated**, and each hue's `500` **is** its authored anchor — so a ramp contains the colour it is named after by construction.
