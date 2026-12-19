@@ -35,3 +35,10 @@ export const Polymorphic = () => (
     Rendered as &lt;section&gt; instead of &lt;div&gt;
   </Stack>
 );
+
+export const Rounded = () => (
+  <Stack rounded b={1} p={4} gap={2}>
+    <ExampleBox bg="tomato" w={120} />
+    <ExampleBox bg="gold" w={120} />
+  </Stack>
+);

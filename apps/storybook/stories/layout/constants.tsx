@@ -7,6 +7,7 @@ export const toggleControls: ArgTypes = {
   grow: { control: "boolean", table: { category: "Toggles" } },
   evenly: { control: "boolean", table: { category: "Toggles" } },
   wrap: { control: "boolean", table: { category: "Toggles" } },
+  rounded: { control: "boolean", table: { category: "Toggles" } },
 };
 
 export const sizeControls: ArgTypes = {

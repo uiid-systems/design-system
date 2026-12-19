@@ -60,3 +60,11 @@ export const Polymorphic = () => (
     Parent element rendered as &lt;header&gt; instead of &lt;div&gt;
   </Group>
 );
+
+export const Rounded = () => (
+  <Group rounded b={1} p={4} gap={GAP}>
+    <ExampleBox bg="tomato" />
+    <ExampleBox bg="gold" />
+    <ExampleBox bg="dodgerblue" />
+  </Group>
+);

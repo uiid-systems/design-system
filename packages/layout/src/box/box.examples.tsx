@@ -31,3 +31,9 @@ export const Grow = () => (
     </Box>
   </Box>
 );
+
+export const Rounded = () => (
+  <Box rounded p={4} {...commonProps}>
+    Corners at the global border radius
+  </Box>
+);

@@ -43,4 +43,22 @@ describe("Group", () => {
     expect(screen.getByTestId("one")).toHaveAttribute("data-ui-flex", "1");
     expect(screen.getByTestId("two")).toHaveAttribute("data-ui-flex", "2");
   });
+
+  it("rounds its corners with the rounded toggle", () => {
+    const { rerender } = render(
+      <Group rounded data-testid="group">
+        x
+      </Group>,
+    );
+    const group = screen.getByTestId("group");
+    expect(group).toHaveAttribute("data-ui-rounded", "");
+    expect(group).not.toHaveAttribute("rounded");
+
+    rerender(
+      <Group rounded={false} data-testid="group">
+        x
+      </Group>,
+    );
+    expect(group).not.toHaveAttribute("data-ui-rounded");
+  });
 });
