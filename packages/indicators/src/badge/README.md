@@ -20,6 +20,8 @@ Use Badge when you want to:
 | `subtle`  | The hue's tint                  | Grey `surface` pill with `foreground` text |
 | `ghost`   | The hue's text, with no surface | `foreground` text, with no surface         |
 
+`ghost` has no surface of its own, so use it on the page or on its own hue's tint, not on a filled or inverted surface such as a tooltip. A colored Status is drawn in the same fill as a colored `solid` badge, so its dot disappears into one of its own hue; pair it with `subtle` or `ghost` instead.
+
 The root renders a `Group`, so it takes layout props (`gap`, `p`, `ax`, `ay`, …). It defaults to `ay="center"`; pass it to change that. Spacing between an icon and the label comes from the label row, not the root's `gap`. Remaining props are forwarded to the root.
 
 A badge is a `<div>`, so it does not belong inside a paragraph. For an inline dot in running text, use [Status](../status/README.md).

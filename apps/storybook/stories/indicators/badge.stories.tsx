@@ -126,10 +126,13 @@ export const Variants: Story = {
   play: async ({ canvas }) => {
     const rows = canvas.getAllByTestId("row");
     await expect(rows).toHaveLength(2 * (colors.length + 1));
+    let uncoloredText = "";
     for (const [index, row] of rows.entries()) {
       const page = getComputedStyle(
         row.closest("[data-theme]")!,
       ).backgroundColor;
+      // `luminance` ignores alpha, so a lost page background must fail here.
+      await expect(page).not.toBe(TRANSPARENT);
       const [unset, solid, subtle, ghost] = [...row.children].map((badge) => {
         const { backgroundColor: bg } = getComputedStyle(badge);
         const label = badge.querySelector('[data-slot="badge-text"]')!;
@@ -144,6 +147,11 @@ export const Variants: Story = {
       await expect(solid.bg).not.toBe(TRANSPARENT);
       await expect(subtle.bg).not.toBe(TRANSPARENT);
       await expect(solid.bg).not.toBe(subtle.bg);
+
+      // Ghost keeps subtle's text, so in a hue it is that hue, not the shade.
+      await expect(ghost.fg).toBe(subtle.fg);
+      if (uncolored) uncoloredText = ghost.fg;
+      else await expect(ghost.fg).not.toBe(uncoloredText);
 
       // WCAG AA for text, on the badge's own surface or the page behind it.
       for (const { bg, fg } of [solid, subtle, ghost]) {
@@ -172,10 +180,14 @@ export const Counts: Story = {
     </Stack>
   ),
   play: async ({ canvas }) => {
-    const widths = canvas
-      .getAllByRole("status")
-      .map((badge) => badge.getBoundingClientRect().width);
-    await expect(widths).toHaveLength(3);
+    const badges = canvas.getAllByRole("status");
+    await expect(badges).toHaveLength(3);
+    // Many sans fonts also have equal-width digits, so check the family too.
+    for (const badge of badges) {
+      const label = badge.querySelector('[data-slot="badge-text"]')!;
+      await expect(getComputedStyle(label).fontFamily).toContain("monospace");
+    }
+    const widths = badges.map((badge) => badge.getBoundingClientRect().width);
     for (const width of widths) {
       await expect(width).toBeCloseTo(widths[0], 1);
     }

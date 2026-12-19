@@ -119,6 +119,23 @@ describe("Badge", () => {
     },
   );
 
+  // Avatar paints from `.colored` too, so its row also guards its tint.
+  it.each([
+    [".badge", "--shade-foreground", "--shade-background"],
+    [".variant-subtle", "--shade-surface", "--shade-foreground"],
+    [".variant-ghost", undefined, "--shade-foreground"],
+    [".colored", "--palette-tint", "--palette-on-tint"],
+    [".colored.variant-solid", "--palette-fill", "--palette-on-fill"],
+    // Sets no foreground, so it keeps the one `.colored` gives it.
+    [".colored.variant-ghost", undefined, undefined],
+  ])("paints %s from its own tokens", (selector, bg, fg) => {
+    const rule = badgeCss.split(`\n${selector} {`)[1]?.split("}")[0];
+    const read = (name: string) =>
+      rule?.match(new RegExp(`${name}: ([^;]+);`))?.[1];
+    expect(read("--badge-bg")).toBe(bg ? `var(${bg})` : "transparent");
+    expect(read("--badge-fg")).toBe(fg && `var(${fg})`);
+  });
+
   it.each(["sans", "serif", "mono"] as const)(
     "sets the label in the %s family",
     (family) => {

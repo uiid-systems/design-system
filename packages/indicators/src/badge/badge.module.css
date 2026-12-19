@@ -36,9 +36,9 @@
   padding: var(--badge-size-lg-padding-y) var(--badge-size-lg-padding-x);
 }
 
-/* Uncolored variants, on the shades an uncolored Button's use. `solid` needs no
-   rule here: it is what `.badge` already paints. These sit above `.colored`, so
-   a hue replaces both. */
+/* Uncolored variants, on the same shades as an uncolored Button's variants.
+   `solid` needs no rule here: it is what `.badge` already paints. These sit
+   above `.colored`, so a hue replaces both. */
 .variant-subtle {
   --badge-bg: var(--shade-surface);
   --badge-fg: var(--shade-foreground);
