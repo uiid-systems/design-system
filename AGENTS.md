@@ -24,22 +24,24 @@ This repo documents itself through working code. Prefer reading a real component
 
 ## Quick Reference
 
-| Task                 | Command                                   |
-| -------------------- | ----------------------------------------- |
-| Install dependencies | `pnpm install`                            |
-| Build all packages   | `pnpm run build`                          |
-| Build single package | `pnpm run build --filter=@uiid/{package}` |
-| Run tests            | `pnpm test:run`                           |
-| Run tests (watch)    | `pnpm test`                               |
-| Run tests (one pkg)  | `pnpm test:run packages/buttons`          |
-| Run browser tests    | `pnpm test:browser`                       |
-| Typecheck (no build) | `pnpm typecheck`                          |
-| Start Storybook      | `pnpm --filter @uiid/storybook dev`       |
-| Lint                 | `pnpm run lint`                           |
-| Lint and autofix     | `pnpm run lint:fix`                       |
-| Format               | `pnpm run format`                         |
-| Check formatting     | `pnpm run format:check`                   |
-| Check bundle sizes   | `pnpm size`                               |
+| Task                  | Command                                         |
+| --------------------- | ----------------------------------------------- |
+| Install dependencies  | `pnpm install`                                  |
+| Build all packages    | `pnpm run build`                                |
+| Build single package  | `pnpm run build --filter=@uiid/{package}`       |
+| Run tests             | `pnpm test:run`                                 |
+| Run tests (watch)     | `pnpm test`                                     |
+| Run tests (one pkg)   | `pnpm test:run packages/buttons`                |
+| Run browser tests     | `pnpm test:browser`                             |
+| Run Storybook tests   | `pnpm --filter @uiid/storybook exec vitest run` |
+| Check generated props | `pnpm generate:props --check`                   |
+| Typecheck (no build)  | `pnpm typecheck`                                |
+| Start Storybook       | `pnpm --filter @uiid/storybook dev`             |
+| Lint                  | `pnpm run lint`                                 |
+| Lint and autofix      | `pnpm run lint:fix`                             |
+| Format                | `pnpm run format`                               |
+| Check formatting      | `pnpm run format:check`                         |
+| Check bundle sizes    | `pnpm size`                                     |
 
 ## Testing
 
@@ -79,9 +81,9 @@ Find the row matching the files you are touching and read that rule before editi
 
 Skills come from the `uiid` plugin, which lives in the public [`uiid-systems/skills`](https://github.com/uiid-systems/skills) repo. `.claude/settings.json` pins its `uiid-skills` marketplace to a release tag and enables `uiid@uiid-skills`, so Claude Code lists each skill as `uiid:{name}` and loads one when its description matches the task. To move to a newer release, change the `ref` there and in `claude-review.yml`. With any other tool, read `plugins/uiid/skills/{name}/SKILL.md` in that repo, at the pinned tag, when its row applies.
 
-| Skill                       | Covers                                                                                                                               | Read when                                                                                            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `uiid:build-linear-project` | Building a project's ready Linear tickets in parallel with the rules in `.claude/uiid.yml`: build agent, local review loop, draft PR | Asked to work the ready tickets in a Linear project, or changing what a build run checks or may push |
-| `uiid:graph-linear-project` | Showing a Linear project's open tickets in dependency order: a diagram in the project graph pane, or a linked list in chat           | Asked to show or list a project's tickets, blockers and gates                                        |
-| `uiid:review-pr`            | Reviewing a pull request with the agent-skills reviewers, locally or as the Claude Review bot in CI, and the shape of the comment    | Asked to review a PR, or changing what the review bot checks or how its comment reads                |
-| `uiid:triage-findings`      | Sorting a posted review's open findings, from CI or a local review, into fix now or defer, and stopping the fix-review loop          | A review round has landed on a PR and findings are about to be fixed                                 |
+| Skill                  | Covers                                                                                                                                                                  | Read when                                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `uiid:build-project`   | Building a Linear project's ready tickets in parallel, with the checks and commit rules from this repo's docs, scripts and CI: build agent, local review loop, draft PR | Asked to work the ready tickets in a Linear project, or changing how a build run works |
+| `uiid:graph-project`   | Showing a Linear project's open tickets in dependency order: a diagram in the project graph pane, or a linked list in chat                                              | Asked to show or list a project's tickets, blockers and gates                          |
+| `uiid:review-pr`       | Reviewing a pull request with its own set of specialist reviewers, locally or as the Claude Review bot in CI, and the shape of the comment                              | Asked to review a PR, or changing what the review bot checks or how its comment reads  |
+| `uiid:triage-findings` | Sorting a posted review's open findings, from CI or a local review, into fix now or defer, and stopping the fix-review loop                                             | A review round has landed on a PR and findings are about to be fixed                   |
