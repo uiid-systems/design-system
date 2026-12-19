@@ -2149,37 +2149,37 @@ describe("CodeBlock fullscreen focus return", () => {
     await waitFor(() => expect(opener).toHaveFocus());
   });
 
-  it("leaves focus where the caller moved it on close", async () => {
-    const user = userEvent.setup();
-    const Block = () => {
-      const [fullscreen, setFullscreen] = React.useState(false);
-      const nextRef = React.useRef<HTMLButtonElement>(null);
-      return (
-        <>
-          <button ref={nextRef} type="button">
-            Next
-          </button>
-          <CodeBlock
-            code="const x = 1;"
-            fullscreenable
-            fullscreen={fullscreen}
-            onFullscreenChange={(next) => {
-              setFullscreen(next);
-              if (!next) nextRef.current?.focus();
-            }}
-          />
-        </>
-      );
-    };
-    render(<Block />);
-    const next = screen.getByRole("button", { name: "Next" });
-    await user.click(inlineToggle());
-    await screen.findByRole("dialog");
+  it.each(["Next", "Page"])(
+    "leaves focus where the caller moved it on close: %s",
+    async (name) => {
+      const user = userEvent.setup();
+      const Block = () => {
+        const [fullscreen, setFullscreen] = React.useState(false);
+        return (
+          <main tabIndex={-1} aria-label="Page">
+            <button type="button" aria-label="Next" />
+            <CodeBlock
+              code="const x = 1;"
+              fullscreenable
+              fullscreen={fullscreen}
+              onFullscreenChange={(next) => {
+                setFullscreen(next);
+                if (!next) target.focus();
+              }}
+            />
+          </main>
+        );
+      };
+      render(<Block />);
+      const target = screen.getByLabelText(name);
+      await user.click(inlineToggle());
+      await screen.findByRole("dialog");
 
-    await closeWithEscape(user);
-    await settleFocus();
-    expect(next).toHaveFocus();
-  });
+      await closeWithEscape(user);
+      await settleFocus();
+      expect(target).toHaveFocus();
+    },
+  );
 
   it.each([
     ["a menu", false],
@@ -2247,25 +2247,28 @@ describe("CodeBlock fullscreen focus return", () => {
     },
   );
 
-  it("returns focus to the toggle when a click focused a container around the block", async () => {
-    // Safari focuses the nearest focusable ancestor of a clicked button, such
-    // as the Dialog the block is in.
-    const user = userEvent.setup();
-    render(
-      <div data-testid="container" tabIndex={-1}>
-        <CodeBlock code="const x = 1;" fullscreenable />
-      </div>,
-    );
-    const container = screen.getByTestId("container");
-    act(() => container.focus());
-    expect(container).toHaveFocus();
+  it.each([-1, 0])(
+    "returns focus to the toggle when a click focused a tabIndex={%i} container around the block",
+    async (tabIndex) => {
+      // Safari focuses the nearest focusable ancestor of a clicked button, such
+      // as the Dialog the block is in, or its body when that scrolls.
+      const user = userEvent.setup();
+      render(
+        <div data-testid="container" tabIndex={tabIndex}>
+          <CodeBlock code="const x = 1;" fullscreenable />
+        </div>,
+      );
+      const container = screen.getByTestId("container");
+      act(() => container.focus());
+      expect(container).toHaveFocus();
 
-    fireEvent.click(inlineToggle());
-    await screen.findByRole("dialog");
+      fireEvent.click(inlineToggle());
+      await screen.findByRole("dialog");
 
-    await closeWithEscape(user);
-    await waitFor(() => expect(inlineToggle()).toHaveFocus());
-  });
+      await closeWithEscape(user);
+      await waitFor(() => expect(inlineToggle()).toHaveFocus());
+    },
+  );
 
   it("returns focus to the caller's finalFocus target", async () => {
     const user = userEvent.setup();

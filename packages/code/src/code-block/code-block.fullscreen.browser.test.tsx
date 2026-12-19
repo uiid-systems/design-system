@@ -360,8 +360,7 @@ describe("CodeBlock fullscreen focus return without a focused opener", () => {
             fullscreen={fullscreen}
             onFullscreenChange={(next) => {
               setFullscreen(next);
-              // After the close commits, when the page can take focus again.
-              if (!next) requestAnimationFrame(() => nextRef.current?.focus());
+              if (!next) nextRef.current?.focus();
             }}
           />
         </>

@@ -125,7 +125,8 @@ export const CodeBlock = ({
 
   // Closing returns focus to the control that opened the view, or to the inline
   // toggle when there is none: an open on mount, an opener since removed, or a
-  // click in Safari, which does not focus the clicked button. Base UI treats a
+  // click in Safari, which focuses not the clicked button but the page body or
+  // a focusable container around it, such as a Dialog. Base UI treats a
   // function as an explicit return and skips its own check for focus that has
   // already moved elsewhere, so that check is made here.
   const fullscreenButtonRef = React.useRef<HTMLButtonElement>(null);
@@ -142,16 +143,15 @@ export const CodeBlock = ({
   }, [fullscreen]);
   const returnFocus = React.useCallback(() => {
     const toggle = fullscreenButtonRef.current;
-    const focused = (toggle?.ownerDocument ?? document)
-      .activeElement as HTMLElement | null;
-    if (
-      isFocusTarget(focused, toggle) &&
-      !popupRef.current?.contains(focused)
-    ) {
-      return false;
-    }
+    const doc = toggle?.ownerDocument ?? document;
+    const focused = doc.activeElement;
+    const moved =
+      focused && focused !== doc.body && !popupRef.current?.contains(focused);
+    if (moved) return false;
     const opener = openerRef.current;
-    return isFocusTarget(opener, toggle) ? opener : (toggle ?? true);
+    return opener?.isConnected && !opener.contains(toggle)
+      ? opener
+      : (toggle ?? true);
   }, []);
 
   const [overflows, setOverflows] = React.useState(false);
@@ -311,19 +311,6 @@ export const CodeBlock = ({
   );
 };
 CodeBlock.displayName = "CodeBlock";
-
-/**
- * Whether focus was put on `element` on purpose. The page body never counts,
- * nor does a `tabindex="-1"` container around the block, such as a Dialog: Safari
- * focuses that when a button inside it is clicked.
- */
-const isFocusTarget = (
-  element: HTMLElement | null,
-  toggle: HTMLElement | null,
-): element is HTMLElement =>
-  !!element?.isConnected &&
-  element !== element.ownerDocument.body &&
-  !(element.tabIndex < 0 && element.contains(toggle));
 
 /**
  * A menu item is gone once its menu closes, so the button that opened the menu
