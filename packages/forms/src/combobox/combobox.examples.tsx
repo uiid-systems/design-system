@@ -5,12 +5,13 @@ import { UserIcon } from "@uiid/icons/user";
 import { Group, Stack } from "@uiid/layout";
 import { PALETTE_HUES } from "@uiid/tokens";
 import { Text } from "@uiid/typography";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Field } from "../field/field";
 import { Form } from "../form/form";
 import { Combobox } from "./combobox";
 import {
+  MOCK_COMBOBOX_COUNTRIES,
   MOCK_COMBOBOX_ITEMS,
   MOCK_COMBOBOX_PEOPLE,
   type MockComboboxPerson,
@@ -29,6 +30,7 @@ import {
   ComboboxPortal,
   ComboboxPositioner,
   ComboboxRoot,
+  ComboboxStatus,
   ComboboxValue,
 } from "./subcomponents";
 
@@ -238,3 +240,45 @@ export const Grouped = () => (
     </Group>
   </Field>
 );
+
+/*
+ * Items that load the first time the popup opens. `null` silences the empty
+ * message until they arrive, so the list does not also say "No results found."
+ */
+export const LazyItems = () => {
+  const [opened, setOpened] = useState(false);
+  const [items, setItems] = useState<string[]>();
+  const loading = items === undefined;
+
+  useEffect(() => {
+    if (!opened) return;
+    // Stands in for a request.
+    const timeout = setTimeout(() => setItems(MOCK_COMBOBOX_COUNTRIES), 1500);
+    return () => clearTimeout(timeout);
+  }, [opened]);
+
+  return (
+    <ComboboxRoot
+      items={items ?? []}
+      onOpenChange={(open) => {
+        if (open) setOpened(true);
+      }}
+    >
+      <ComboboxInput label="Country" placeholder="Search countries" />
+
+      <ComboboxPortal>
+        <ComboboxPositioner>
+          <ComboboxPopup>
+            <ComboboxStatus loading={loading}>
+              {loading ? "Loading…" : null}
+            </ComboboxStatus>
+            <ComboboxList>
+              {(item: string) => <ComboboxItem key={item} value={item} />}
+            </ComboboxList>
+            <ComboboxEmpty>{loading ? null : undefined}</ComboboxEmpty>
+          </ComboboxPopup>
+        </ComboboxPositioner>
+      </ComboboxPortal>
+    </ComboboxRoot>
+  );
+};

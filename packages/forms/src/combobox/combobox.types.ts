@@ -109,7 +109,13 @@ export type ComboboxTriggerProps =
   WithStringClassName<BaseCombobox.Trigger.Props>;
 export type ComboboxClearProps = WithStringClassName<BaseCombobox.Clear.Props>;
 export type ComboboxIconProps = BaseCombobox.Icon.Props;
-export type ComboboxStatusProps = BaseCombobox.Status.Props;
+export type ComboboxStatusProps = BaseCombobox.Status.Props & {
+  /**
+   * Lead the children with a spinner. It is hidden from screen readers, which
+   * read the children, so it shows only when there are some.
+   */
+  loading?: boolean;
+};
 export type ComboboxGroupProps = BaseCombobox.Group.Props;
 export type ComboboxGroupLabelProps = BaseCombobox.GroupLabel.Props;
 export type ComboboxValueProps = BaseCombobox.Value.Props;

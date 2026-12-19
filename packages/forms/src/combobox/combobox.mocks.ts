@@ -16,6 +16,15 @@ export const MOCK_COMBOBOX_ITEMS: ComboboxProps["items"] = [
   "watermelon",
 ];
 
+export const MOCK_COMBOBOX_COUNTRIES = [
+  "Brazil",
+  "Canada",
+  "France",
+  "Japan",
+  "Kenya",
+  "New Zealand",
+];
+
 export type MockComboboxPerson = { id: string; name: string; role: string };
 
 export const MOCK_COMBOBOX_PEOPLE: MockComboboxPerson[] = [
