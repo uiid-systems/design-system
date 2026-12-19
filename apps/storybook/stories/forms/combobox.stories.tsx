@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Combobox } from "@uiid/design-system";
+import { expect, screen, userEvent, waitFor } from "storybook/test";
 
 import * as Examples from "../../../../packages/forms/src/combobox/combobox.examples";
 import { MOCK_COMBOBOX_ITEMS } from "../../../../packages/forms/src/combobox/combobox.mocks";
@@ -77,6 +78,18 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = { render: (args) => <Combobox {...args} /> };
 
 export const WithLabel: Story = { render: () => <Examples.WithLabel /> };
+/* "holl" is in no label, only in a keyword. The popup is portalled, so its options are looked up on the document. */
+export const Keywords: Story = {
+  render: () => <Examples.Keywords />,
+  play: async () => {
+    await userEvent.type(screen.getByRole("combobox"), "holl");
+    await waitFor(() => {
+      const options = screen.getAllByRole("option");
+      expect(options).toHaveLength(1);
+      expect(options[0]).toHaveTextContent("Netherlands");
+    });
+  },
+};
 export const Sizes: Story = { render: () => <Examples.Sizes /> };
 export const Colors: Story = { render: () => <Examples.Colors /> };
 export const BeforeAfterSlots: Story = {

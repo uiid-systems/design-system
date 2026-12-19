@@ -151,6 +151,9 @@ export type ComboboxProps<
    * be inferred from them. Readonly, so an `as const` list works. An object
    * value takes `itemToStringLabel` for its text, as in Base UI, unless it has
    * a `label` of its own. Grouped items need the composed parts.
+   *
+   * An object item can carry `keywords: string[]`: extra text that typing
+   * matches and no row shows. A `filter` of your own replaces that match.
    */
   items?: readonly Value[];
 }> &
