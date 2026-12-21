@@ -52,7 +52,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: uiid-systems/skills
-          ref: 081263b1974712fb70f217945b15d0dd9c582b55 # v0.4.0
+          ref: 79f86994383b0293968753700aea273222e3f78f # v0.4.1
           path: .uiid-skills
           persist-credentials: false
 
