@@ -134,8 +134,8 @@
    * different at every hue: the hand-authored 100/800 steps spanned ΔL* 2.77
    * (light yellow) to 13.64 (light neutral) for what is nominally the same
    * move, and the weak end did not read as a hover at all. Mixing a fixed
-   * proportion of the foreground into the tint collapses that spread to 0.82
-   * (light) / 1.34 (dark), landing every hue at ΔL* ~10.3-11.6 — the system's
+   * proportion of the foreground into the tint collapses that spread to 1.36
+   * (light) / 1.34 (dark), landing every hue at ΔL* ~10.2-11.6 — the system's
    * own visible-band baseline, since --shade-accent on the page measures 11.54
    * light / 10.53 dark. Measurements: packages/config/scripts/check-palette-contrast.mjs.
    *

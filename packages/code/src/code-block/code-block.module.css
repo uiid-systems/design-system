@@ -130,8 +130,9 @@
   /*
    * Diff and highlight colours are owned here rather than read from a theme
    * layer: a code block needs three hues at once, so it cannot carry a single
-   * `.palette-<hue>` class. The pairs below are the palette's tint / on-tint
-   * steps for each hue, so they track the ramps and clear AA.
+   * `.palette-<hue>` class. The pairs below are ramp steps that clear AA.
+   * In light mode they are paler than the palette's own tints, because syntax
+   * colours have to stay readable on them.
    */
 
   /* Highlighted lines (transformerMetaHighlight + transformerNotationHighlight) */
