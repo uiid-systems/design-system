@@ -21,8 +21,8 @@
  * Every pairing clears WCAG AA (4.5:1) against the surface it is named for,
  * measured from the authored hex in json/primitives/colors.tokens.json. The
  * tightest is 5.14:1 (purple text on the dark page). --palette-text is measured against --shade-background; on
- * a tinted surface read --palette-on-tint instead, which is also what the
- * transparent (ghost) treatment uses.
+ * a tinted surface read --palette-on-tint instead, which is also what a ghost
+ * Button uses, since its hover paints the tint. A ghost Badge has no hover, so it reads --palette-text.
  *
  * --palette-on-tint-muted is secondary text (timestamps, captions) on a resting --palette-tint, quieter than --palette-on-tint. Every hue reads the neutral ramp, 600 light / 400 dark, not its own: the hue's own 600 on its 50 tint fails AA on orange, green and yellow. Against --palette-tint it measures 5.46-6.58:1 light and 5.15-5.83:1 dark. It is for resting surfaces only: on --palette-tint-hover it dips below AA at most hues (3.78-4.89:1), which the contrast script reports without gating.
  *

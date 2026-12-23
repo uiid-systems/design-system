@@ -4,6 +4,7 @@ import { describe, it, expect } from "vitest";
 
 import { Badge } from "./badge";
 import * as Examples from "./badge.examples";
+import { badgeColorStyles } from "./badge.variants";
 
 import styles from "./badge.module.css";
 import badgeCss from "./badge.module.css?raw";
@@ -78,7 +79,7 @@ describe("Badge", () => {
     },
   );
 
-  it("pairs a color with the tinted treatment", () => {
+  it("pairs a color with its palette", () => {
     const { container } = render(<Badge color="green">New</Badge>);
     const root = part(container, "badge");
     expect(root).toHaveClass("palette-green");
@@ -112,28 +113,67 @@ describe("Badge", () => {
   );
 
   it.each([undefined, "green"] as const)(
-    "names no variant by default (color %s)",
+    "defaults to the solid variant (color %s)",
     (color) => {
       const { container } = render(<Badge color={color}>New</Badge>);
-      expect(part(container, "badge")?.className).not.toContain("variant-");
+      expect(part(container, "badge")).toHaveClass(styles["variant-solid"]);
     },
   );
 
-  // Avatar paints from `.colored` too, so its row also guards its tint.
+  it("marks only a neutral badge for the darker tint", () => {
+    const { container, rerender } = render(<Badge color="neutral">New</Badge>);
+    const root = part(container, "badge");
+    expect(root).toHaveClass("palette-neutral", styles["neutral"]);
+    rerender(<Badge color="green">New</Badge>);
+    expect(root).not.toHaveClass(styles["neutral"]);
+    // Avatar wears this map, so the exception must not reach it.
+    expect(badgeColorStyles.neutral).not.toContain(styles["neutral"]);
+  });
+
+  // Avatar paints from `.colored` too, so its row also guards its tint. A
+  // missing value means the rule leaves that part to the one it builds on.
   it.each([
-    [".badge", "--shade-foreground", "--shade-background"],
-    [".variant-subtle", "--shade-surface", "--shade-foreground"],
-    [".variant-ghost", undefined, "--shade-foreground"],
-    [".colored", "--palette-tint", "--palette-on-tint"],
-    [".colored.variant-solid", "--palette-fill", "--palette-on-fill"],
-    // Sets no foreground, so it keeps the one `.colored` gives it.
-    [".colored.variant-ghost", undefined, undefined],
-  ])("paints %s from its own tokens", (selector, bg, fg) => {
+    [
+      ".badge",
+      "var(--shade-foreground)",
+      "var(--shade-background)",
+      "transparent",
+    ],
+    [
+      ".variant-subtle",
+      "var(--shade-surface)",
+      "var(--shade-foreground)",
+      "var(--shade-accent)",
+    ],
+    [".variant-ghost", "transparent", "var(--shade-foreground)", undefined],
+    [".colored", "var(--palette-tint)", "var(--palette-on-tint)", undefined],
+    [
+      ".colored.variant-solid",
+      "var(--palette-fill)",
+      "var(--palette-on-fill)",
+      undefined,
+    ],
+    [
+      ".colored.variant-subtle",
+      undefined,
+      undefined,
+      "var(--palette-tint-border)",
+    ],
+    [".colored.variant-ghost", "transparent", "var(--palette-text)", undefined],
+    [
+      ".neutral.variant-subtle",
+      "light-dark(var(--palette-tint-hover), var(--palette-tint))",
+      undefined,
+      undefined,
+    ],
+  ])("paints %s from its own tokens", (selector, bg, fg, border) => {
     const rule = badgeCss.split(`\n${selector} {`)[1]?.split("}")[0];
+    expect(rule).toBeDefined();
     const read = (name: string) =>
       rule?.match(new RegExp(`${name}: ([^;]+);`))?.[1];
-    expect(read("--badge-bg")).toBe(bg ? `var(${bg})` : "transparent");
-    expect(read("--badge-fg")).toBe(fg && `var(${fg})`);
+    expect(read("--badge-bg")).toBe(bg);
+    expect(read("--badge-fg")).toBe(fg);
+    expect(read("--badge-border-color")).toBe(border);
   });
 
   it.each(["sans", "serif", "mono"] as const)(
@@ -153,11 +193,8 @@ describe("Badge", () => {
     expect(part(container, "badge-text")).not.toHaveAttribute("data-ui-family");
   });
 
-  // Variant colors and contrast, mono digit widths, icon size, gap and Status
-  // alignment are checked rendered, in the story play functions.
-  it("declares no border variable, since no border is drawn", () => {
-    expect(badgeCss).not.toMatch(/--badge-border:/);
-  });
+  // Variant colors, borders and contrast, mono digit widths, icon size, gap and
+  // Status alignment are checked rendered, in the story play functions.
 });
 
 describe("Badge examples", () => {

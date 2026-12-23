@@ -206,6 +206,7 @@ export const Tool = ({
           </Text>
           <Badge
             data-slot="tool-status"
+            variant="subtle"
             size="small"
             color={status.color}
             className={styles["status"]}
