@@ -42,6 +42,8 @@ describe("CollapsibleCard", () => {
     expect(heading).not.toContainElement(trigger);
     expect(titleSlot).not.toBeNull();
     expect(titleSlot).toContainElement(trigger);
+    expect(heading).toHaveAttribute("data-ui-size", "0");
+    expect(trigger.className).toContain("variant-subtle");
   });
 
   it("opens the body from the chevron and closes it again, keeping the footer", async () => {

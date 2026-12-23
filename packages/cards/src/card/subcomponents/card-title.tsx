@@ -22,7 +22,7 @@ export const CardTitle = ({ children, render, ...props }: CardTitleProps) => {
           <Group ay="center" gap={2} render={render} />
         )
       }
-      size={1}
+      size={0}
       weight="semibold"
       {...props}
     >

@@ -68,7 +68,7 @@ describe("Card", () => {
     expect(title?.tagName).toBe("DIV");
     expect(title).toHaveAttribute("data-ui-gap", "2");
     expect(title).toHaveAttribute("data-ui-ay", "center");
-    expect(title).toHaveAttribute("data-ui-size", "1");
+    expect(title).toHaveAttribute("data-ui-size", "0");
     expect(title).toHaveAttribute("data-ui-weight", "semibold");
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });

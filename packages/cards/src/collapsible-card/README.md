@@ -20,7 +20,7 @@ It takes every `Card` prop — `description`, `action`, `footer`, `thumbnail`, `
 | `keepMounted`     | Hides the closed body instead of unmounting it, so its state survives       |
 | `clickableHeader` | The whole header toggles the card, not just the chevron                     |
 
-The chevron is built in: a ghost `xsmall` square `Button` leading the title, pointing right while closed and turning down once open. It takes the card's `color`, so its icon and hover match the card. It sits beside the title rather than inside it, so the title text alone is the card's `<h3>`, sized from `TitleProps`. It is the only trigger, so by default the rest of the header — including an `action` — stays independently clickable.
+The chevron is built in: a subtle `xsmall` square `Button` leading the title, pointing right while closed and turning down once open. It takes the card's `color`, so its fill, icon and hover match the card. It sits beside the title rather than inside it, so the title text alone is the card's `<h3>`, sized from `TitleProps`. It is the only trigger, so by default the rest of the header — including an `action` — stays independently clickable.
 
 An icon placed directly in `title` (not one inside a badge) with no `size` takes `--card-icon-size`, as in a Card title; one with a `size`, a class or a style keeps it. As in Card, `size={24}` is lucide's default, so it can't be told apart from no `size` and takes the card's size too. Size a 24px icon with a class or style. The chevron's icon is not affected.
 
