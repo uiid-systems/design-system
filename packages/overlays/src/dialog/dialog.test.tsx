@@ -515,7 +515,7 @@ describe("Dialog", () => {
 
     const title = screen.getByTestId("title-icon").parentElement;
     expect(title).toHaveAttribute("data-slot", "card-title");
-    expect(title?.parentElement).toHaveAttribute("data-slot", "card-header");
+    expect(title?.closest('[data-slot="card-header"]')).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toHaveAttribute(
       "aria-labelledby",
       title?.id,

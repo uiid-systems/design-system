@@ -7,6 +7,7 @@ import styles from "../card.module.css";
 
 export const CardDescription = ({
   children,
+  size = -1,
   className,
   ...props
 }: CardDescriptionProps) => {
@@ -14,6 +15,7 @@ export const CardDescription = ({
     <Text
       data-slot="card-description"
       render={<p />}
+      size={size}
       className={cx(styles["card-description"], className)}
       {...props}
     >

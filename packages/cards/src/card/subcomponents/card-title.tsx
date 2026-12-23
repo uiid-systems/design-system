@@ -23,7 +23,7 @@ export const CardTitle = ({ children, render, ...props }: CardTitleProps) => {
         )
       }
       size={0}
-      weight="semibold"
+      weight="bold"
       {...props}
     >
       {children}

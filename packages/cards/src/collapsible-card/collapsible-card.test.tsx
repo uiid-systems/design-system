@@ -43,19 +43,22 @@ describe("CollapsibleCard", () => {
     expect(titleSlot).not.toBeNull();
     expect(titleSlot).toContainElement(trigger);
     expect(heading).toHaveAttribute("data-ui-size", "0");
-    expect(trigger.className).toContain("variant-subtle");
+    expect(trigger.className).not.toContain("variant-");
   });
 
   it("sizes the heading from TitleProps", () => {
     render(
-      <CollapsibleCard title="Details" TitleProps={{ size: 3, weight: "bold" }}>
+      <CollapsibleCard
+        title="Details"
+        TitleProps={{ size: 3, weight: "normal" }}
+      >
         Body
       </CollapsibleCard>,
     );
 
     const heading = screen.getByRole("heading", { name: "Details" });
     expect(heading).toHaveAttribute("data-ui-size", "3");
-    expect(heading).toHaveAttribute("data-ui-weight", "bold");
+    expect(heading).toHaveAttribute("data-ui-weight", "normal");
   });
 
   it("opens the body from the chevron and closes it again, keeping the footer", async () => {

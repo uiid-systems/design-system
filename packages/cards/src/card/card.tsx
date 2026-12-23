@@ -6,7 +6,9 @@ import { cx, isRenderable } from "@uiid/utils";
 import {
   CARD_DEFAULT_COLOR,
   SHELL_CONTAINER_PROPS,
+  SHELL_DESCRIPTION_PROPS,
   SHELL_GAP,
+  SHELL_LOCKUP_GAP,
   SHELL_PADDING,
   SHELL_TITLE_PROPS,
 } from "./card.constants";
@@ -117,23 +119,34 @@ export const Card = ({
       {hasHeader && (
         <Group
           data-slot="card-header"
-          ay="center"
-          gap={3}
+          ay={hasDescription ? "start" : "center"}
+          gap={6}
           w="full"
           {...headerProps}
           className={cx(styles["card-header"], headerClassName)}
         >
+          {(hasTitle || hasDescription) && (
+            <Stack
+              data-slot="card-lockup"
+              gap={isShell ? SHELL_LOCKUP_GAP : 1}
+              className={styles["card-lockup"]}
+            >
+              {hasTitle && (
+                <CardTitle {...shellTitleProps} {...TitleProps}>
+                  {Title}
+                </CardTitle>
+              )}
+              {hasDescription && (
+                <CardDescription
+                  {...(isShell && SHELL_DESCRIPTION_PROPS)}
+                  {...DescriptionProps}
+                >
+                  {Description}
+                </CardDescription>
+              )}
+            </Stack>
+          )}
           {hasAction && <CardAction {...ActionProps}>{Action}</CardAction>}
-          {hasTitle && (
-            <CardTitle {...shellTitleProps} {...TitleProps}>
-              {Title}
-            </CardTitle>
-          )}
-          {hasDescription && (
-            <CardDescription {...DescriptionProps}>
-              {Description}
-            </CardDescription>
-          )}
         </Group>
       )}
 

@@ -1,6 +1,32 @@
 /* The chevron points at the title while closed and turns down to the body once open. */
 .collapsible-card-trigger {
+  /* Stays on the first line of a title that wraps. */
+  align-self: flex-start;
+  /* Smaller than any Button size, with a larger icon, so the chevron nearly fills it beside the title. */
+  --forms-icon-size: var(--card-icon-size);
+
+  height: calc(var(--spacing-unit) * 5);
+  /* Button's radius is drawn for taller buttons and looks nearly round at this height. */
+  border-radius: calc(var(--globals-border-radius) / 2);
   flex-shrink: 0;
+  /* Adds to the title row's gap, so the halo keeps clear of the title. */
+  margin-inline-end: var(--spacing-unit);
+  position: relative;
+  /* Button shrinks while pressed, so a press on the edge would be released outside it and never click. */
+  scale: none;
+  transition-property: background-color, border-color, box-shadow, color, opacity, scale;
+
+  /* Button's hover only steps the fill one shade, too little to see at this size, so a halo joins it. */
+  &:hover:not([data-disabled]) {
+    box-shadow: 0 0 0 var(--spacing-unit) color-mix(in oklab, var(--button-bg) 30%, transparent);
+  }
+
+  /* The halo is part of the button: it hovers and clicks out to its outer edge. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * (var(--spacing-unit) + var(--globals-border-width)));
+  }
 
   svg {
     @media (prefers-reduced-motion: no-preference) {
@@ -11,6 +37,11 @@
   &[data-panel-open] svg {
     rotate: 90deg;
   }
+}
+
+/* Lines the description up with the title text: past the chevron, its margin and the title row's gap. */
+.collapsible-card > [data-slot="card-header"] > [data-slot="card-lockup"] > [data-slot="card-description"] {
+  padding-inline-start: calc(8 * var(--spacing-unit));
 }
 
 /*
@@ -33,14 +64,16 @@
   position: relative;
 
   .collapsible-card-trigger {
-    /* A pressed button's scale makes it the containing block, which would shrink the stretch back
-       to the chevron between mousedown and mouseup, so a click on the title would never land. */
-    scale: none;
+    /* The hit area fills the header, not the chevron, plus the halo where it passes the header's edge. */
+    position: static;
 
     &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
+      inset: calc(-1 * var(--spacing-unit));
+    }
+
+    /* Only here, where clicking the title toggles the card. */
+    &:hover:not([data-disabled]) + .collapsible-card-heading {
+      text-decoration-line: underline;
     }
   }
 

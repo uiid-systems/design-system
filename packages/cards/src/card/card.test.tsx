@@ -69,8 +69,29 @@ describe("Card", () => {
     expect(title).toHaveAttribute("data-ui-gap", "2");
     expect(title).toHaveAttribute("data-ui-ay", "center");
     expect(title).toHaveAttribute("data-ui-size", "0");
-    expect(title).toHaveAttribute("data-ui-weight", "semibold");
+    expect(title).toHaveAttribute("data-ui-weight", "bold");
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+  });
+
+  it("renders the description a step below body size, at its own weight", () => {
+    render(<Card title="Billing" description="Supporting copy" />);
+    const description = screen.getByText("Supporting copy");
+
+    expect(description).toHaveAttribute("data-ui-size", "-1");
+    expect(description).not.toHaveAttribute("data-ui-weight");
+  });
+
+  it("takes the description's size and weight from DescriptionProps", () => {
+    render(
+      <Card
+        description="Supporting copy"
+        DescriptionProps={{ size: 1, weight: "bold" }}
+      />,
+    );
+    const description = screen.getByText("Supporting copy");
+
+    expect(description).toHaveAttribute("data-ui-size", "1");
+    expect(description).toHaveAttribute("data-ui-weight", "bold");
   });
 
   it("renders a composed title row on TitleProps.render's element", () => {
@@ -99,7 +120,7 @@ describe("Card", () => {
     const source = cardCss.replace(/\/\*[\s\S]*?\*\//g, "");
     const [, rawSelector = "", declarations = ""] =
       source.match(
-        /(:where\(\.card-header\b[^{}]*card-title[^{}]*svg[^{}]*)\{([^}]*)\}/,
+        /(:where\(\.card-lockup\b[^{}]*card-title[^{}]*svg[^{}]*)\{([^}]*)\}/,
       ) ?? [];
     /** The declarations, one per entry, so `width` can't match `min-width`. */
     const declarationList = declarations
@@ -153,8 +174,8 @@ describe("Card", () => {
      * test below checks on the source.
      */
     const selector = unwrapped.replace(
-      /\.card-header\b/g,
-      `.${styles["card-header"]}`,
+      /\.card-lockup\b/g,
+      `.${styles["card-lockup"]}`,
     );
 
     it("sizes an svg in the title from --card-icon-size", () => {
@@ -244,6 +265,32 @@ describe("Card", () => {
     ).toHaveTextContent("0");
     expect(container.querySelector('[data-slot="card-footer"]')).toBeNull();
     expect(screen.queryByRole("separator")).toBeNull();
+  });
+
+  it("stacks the title over the description, with the action after them", () => {
+    const { container } = render(
+      <Card title="Title" description="Description" action="Action" />,
+    );
+    const slots = (selector: string) =>
+      Array.from(container.querySelector(selector)!.children, (el) =>
+        el.getAttribute("data-slot"),
+      );
+
+    expect(slots('[data-slot="card-header"]')).toEqual([
+      "card-lockup",
+      "card-action",
+    ]);
+    expect(slots('[data-slot="card-lockup"]')).toEqual([
+      "card-title",
+      "card-description",
+    ]);
+  });
+
+  it("renders no lockup for an action on its own", () => {
+    const { container } = render(<Card action="Action" />);
+
+    expect(container.querySelector('[data-slot="card-lockup"]')).toBeNull();
+    expect(screen.getByText("Action")).toBeVisible();
   });
 
   it("builds a header for a description of 0 on its own", () => {
@@ -597,6 +644,15 @@ describe("Card", () => {
 
       expect(title).toHaveAttribute("data-ui-size", "4");
       expect(title).toHaveAttribute("data-ui-weight", "medium");
+    });
+
+    it("keeps the page header's description at body size", () => {
+      render(
+        <Card variant="shell" title="Overview" description="Supporting copy" />,
+      );
+      const description = screen.getByText("Supporting copy");
+
+      expect(description).toHaveAttribute("data-ui-size", "0");
     });
 
     it("lets TitleProps override the heading level and ramp", () => {
