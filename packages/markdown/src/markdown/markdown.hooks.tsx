@@ -241,7 +241,7 @@ export const useStreamReveal = ({
           span(
             word,
             word.length,
-            key === undefined ? index : `${key}-${index}`,
+            key === undefined ? index : `${String(key)}-${index}`,
           ),
         ),
       unit: (children, length, key) => span(children, length, key),
