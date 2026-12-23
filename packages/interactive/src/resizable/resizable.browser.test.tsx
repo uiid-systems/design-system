@@ -1,4 +1,3 @@
-import "@uiid/tokens/globals.css";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
