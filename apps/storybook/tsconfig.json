@@ -1,6 +1,10 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    // Storybook reads props tables through this config. Without the condition it
+    // would read each package's built types, which lag behind the source.
+    "customConditions": ["@uiid/source"],
+    "resolveJsonModule": true,
     "noEmit": true,
     "types": ["vitest/globals", "@testing-library/jest-dom/vitest"],
     "paths": {
