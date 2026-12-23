@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.11.1](https://github.com/uiid-systems/design-system/compare/v0.11.0...v0.11.1) (2026-12-23)
+
+
+### Features
+
+* **ui:** card tinkering ([#857](https://github.com/uiid-systems/design-system/issues/857)) ([401907f](https://github.com/uiid-systems/design-system/commit/401907f145a949053533f37733454202cdf8be88))
+* **ui:** default Badge to solid, give subtle a border and rework its stories ([#858](https://github.com/uiid-systems/design-system/issues/858)) ([315f6ba](https://github.com/uiid-systems/design-system/commit/315f6bab3118d07e9745d24869da2f75a6d3c333))
+* **ui:** soften card borders and add a default shadow ([#860](https://github.com/uiid-systems/design-system/issues/860)) ([5e288eb](https://github.com/uiid-systems/design-system/commit/5e288eb1592e156dd075983a72066afd2d908a28))
+
+
+### Bug Fixes
+
+* **ui:** update the libraries the packages ship ([#852](https://github.com/uiid-systems/design-system/issues/852)) ([d1b6260](https://github.com/uiid-systems/design-system/commit/d1b6260f2e468e03dc081c5fecbd5d6e246b199c))
+
 ## [0.11.0](https://github.com/uiid-systems/design-system/compare/v0.10.2...v0.11.0) (2026-12-19)
 
 
