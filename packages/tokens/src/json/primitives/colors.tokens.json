@@ -45,7 +45,13 @@
       "950": {
         "$value": "#230001"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#ffd4ce"
+      },
+      "tint-border": {
+        "$value": "#fdb1a8"
+      }
     },
     "orange": {
       "50": {
@@ -70,7 +76,7 @@
         "$value": "#c56500"
       },
       "700": {
-        "$value": "#7f3f00"
+        "$value": "#7a3c00"
       },
       "800": {
         "$value": "#5b2b00"
@@ -81,7 +87,13 @@
       "950": {
         "$value": "#1a0800"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#fed7be"
+      },
+      "tint-border": {
+        "$value": "#f6b88f"
+      }
     },
     "yellow": {
       "50": {
@@ -106,7 +118,7 @@
         "$value": "#ad8900"
       },
       "700": {
-        "$value": "#6c5400"
+        "$value": "#634d00"
       },
       "800": {
         "$value": "#4e3c00"
@@ -117,7 +129,13 @@
       "950": {
         "$value": "#130c00"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#f7de9a"
+      },
+      "tint-border": {
+        "$value": "#e6c465"
+      }
     },
     "green": {
       "50": {
@@ -153,7 +171,13 @@
       "950": {
         "$value": "#001205"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#c6ebce"
+      },
+      "tint-border": {
+        "$value": "#9bd9ab"
+      }
     },
     "blue": {
       "50": {
@@ -189,7 +213,13 @@
       "950": {
         "$value": "#00092b"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#cfe1fe"
+      },
+      "tint-border": {
+        "$value": "#a9c8ff"
+      }
     },
     "indigo": {
       "50": {
@@ -225,7 +255,13 @@
       "950": {
         "$value": "#0e0033"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#dcdcff"
+      },
+      "tint-border": {
+        "$value": "#c1c0ff"
+      }
     },
     "purple": {
       "50": {
@@ -261,7 +297,13 @@
       "950": {
         "$value": "#15002a"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#e7d7fe"
+      },
+      "tint-border": {
+        "$value": "#d4b9f7"
+      }
     },
     "neutral": {
       "50": {

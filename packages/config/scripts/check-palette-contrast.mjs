@@ -3,7 +3,7 @@
  * Palette contrast + perceptual-separation check.
  *
  * `palette.css` claims in prose that "every pairing clears WCAG AA (4.5:1)
- * against the surface it is named for" and that "the tightest is 5.14:1".
+ * against the surface it is named for" and that "the tightest is 4.51:1".
  * Nothing checked that. This does, from the authored hex in the token JSON, so
  * a retune that breaks the claim fails here instead of in review.
  *
@@ -180,20 +180,19 @@ const TINT_HOVER_MIX = 0.12;
  * is meant to read as "paper", not as a tinted surface.
  */
 const treatment = (hue, m) => {
+  const neutral = hue === "neutral";
   const tint =
-    hue === "neutral" && m === 0
-      ? "#ffffff"
-      : step(hue, m === 0 ? "50" : "900");
+    neutral && m === 0 ? "#ffffff" : step(hue, m === 0 ? "tint" : "900");
 
   return {
     fill: step(hue, m === 0 ? "700" : "400"),
     onFill: step(hue, m === 0 ? "50" : "950"),
     fillHover: step(hue, m === 0 ? "800" : "300"),
     tint,
-    onTint: step(hue, m === 0 ? "800" : "200"),
+    onTint: step(hue, m === 0 ? (neutral ? "800" : "700") : "200"),
     /*
      * The neutral ramp in every hue, not the hue's own: the hue's own 600 on
-     * its 50 tint measures below AA on orange, green and yellow.
+     * its light tint measures below AA on orange, green and yellow.
      */
     onTintMuted: step("neutral", m === 0 ? "600" : "400"),
     /*
@@ -202,7 +201,7 @@ const treatment = (hue, m) => {
      * the only place the two can drift.
      */
     tintHover: mixOklab(SHADE.foreground[m], tint, TINT_HOVER_MIX),
-    tintBorder: step(hue, m === 0 ? "200" : "700"),
+    tintBorder: step(hue, m === 0 ? (neutral ? "200" : "tint-border") : "700"),
     text: step(hue, m === 0 ? "700" : "400"),
   };
 };
