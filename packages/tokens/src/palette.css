@@ -20,11 +20,13 @@
  *
  * Every pairing clears WCAG AA (4.5:1) against the surface it is named for,
  * measured from the authored hex in json/primitives/colors.tokens.json. The
- * tightest is 5.14:1 (purple text on the dark page). --palette-text is measured against --shade-background; on
- * a tinted surface read --palette-on-tint instead, which is also what the
- * transparent (ghost) treatment uses.
+ * tightest is 4.51:1 (green --palette-on-tint on the light --palette-tint-hover). --palette-text is measured against --shade-background; on
+ * a tinted surface read --palette-on-tint instead, which is also what a ghost
+ * Button uses, since its hover paints the tint. A ghost Badge has no hover, so it reads --palette-text.
  *
- * --palette-on-tint-muted is secondary text (timestamps, captions) on a resting --palette-tint, quieter than --palette-on-tint. Every hue reads the neutral ramp, 600 light / 400 dark, not its own: the hue's own 600 on its 50 tint fails AA on orange, green and yellow. Against --palette-tint it measures 5.46-6.58:1 light and 5.15-5.83:1 dark. It is for resting surfaces only: on --palette-tint-hover it dips below AA at most hues (3.78-4.89:1), which the contrast script reports without gating.
+ * --palette-on-tint-muted is secondary text (timestamps, captions) on a resting --palette-tint, quieter than --palette-on-tint. Every hue reads the neutral ramp, 600 light / 400 dark, not its own: the hue's own 600 on its light tint fails AA on orange, green and yellow. Against --palette-tint it measures 4.88-6.58:1 light and 5.15-5.83:1 dark. It is for resting surfaces only: on --palette-tint-hover it dips below AA at most hues (3.65-4.89:1), which the contrast script reports without gating.
+ *
+ * The light --palette-tint and --palette-tint-border read a hue's own `tint` and `tint-border` values, not ramp steps. A ramp's light steps differ in saturation from hue to hue (green-50 is over three times as saturated as blue-50), so tints taken from them did not look like one set. The `tint` values share one lightness and close to one chroma; yellow gets more, because it reads as beige without it.
  *
  * These are global class names rather than CSS-module ones on purpose: modules
  * hash per build, so a module here could not be reached from globals.css and
@@ -41,10 +43,10 @@
     --palette-fill: light-dark(var(--color-red-700), var(--color-red-400));
     --palette-on-fill: light-dark(var(--color-red-50), var(--color-red-950));
     --palette-fill-hover: light-dark(var(--color-red-800), var(--color-red-300));
-    --palette-tint: light-dark(var(--color-red-50), var(--color-red-900));
-    --palette-on-tint: light-dark(var(--color-red-800), var(--color-red-200));
+    --palette-tint: light-dark(var(--color-red-tint), var(--color-red-900));
+    --palette-on-tint: light-dark(var(--color-red-700), var(--color-red-200));
     --palette-on-tint-muted: light-dark(var(--color-neutral-600), var(--color-neutral-400));
-    --palette-tint-border: light-dark(var(--color-red-200), var(--color-red-700));
+    --palette-tint-border: light-dark(var(--color-red-tint-border), var(--color-red-700));
     --palette-text: light-dark(var(--color-red-700), var(--color-red-400));
   }
 
@@ -52,10 +54,10 @@
     --palette-fill: light-dark(var(--color-orange-700), var(--color-orange-400));
     --palette-on-fill: light-dark(var(--color-orange-50), var(--color-orange-950));
     --palette-fill-hover: light-dark(var(--color-orange-800), var(--color-orange-300));
-    --palette-tint: light-dark(var(--color-orange-50), var(--color-orange-900));
-    --palette-on-tint: light-dark(var(--color-orange-800), var(--color-orange-200));
+    --palette-tint: light-dark(var(--color-orange-tint), var(--color-orange-900));
+    --palette-on-tint: light-dark(var(--color-orange-700), var(--color-orange-200));
     --palette-on-tint-muted: light-dark(var(--color-neutral-600), var(--color-neutral-400));
-    --palette-tint-border: light-dark(var(--color-orange-200), var(--color-orange-700));
+    --palette-tint-border: light-dark(var(--color-orange-tint-border), var(--color-orange-700));
     --palette-text: light-dark(var(--color-orange-700), var(--color-orange-400));
   }
 
@@ -63,10 +65,10 @@
     --palette-fill: light-dark(var(--color-yellow-700), var(--color-yellow-400));
     --palette-on-fill: light-dark(var(--color-yellow-50), var(--color-yellow-950));
     --palette-fill-hover: light-dark(var(--color-yellow-800), var(--color-yellow-300));
-    --palette-tint: light-dark(var(--color-yellow-50), var(--color-yellow-900));
-    --palette-on-tint: light-dark(var(--color-yellow-800), var(--color-yellow-200));
+    --palette-tint: light-dark(var(--color-yellow-tint), var(--color-yellow-900));
+    --palette-on-tint: light-dark(var(--color-yellow-700), var(--color-yellow-200));
     --palette-on-tint-muted: light-dark(var(--color-neutral-600), var(--color-neutral-400));
-    --palette-tint-border: light-dark(var(--color-yellow-200), var(--color-yellow-700));
+    --palette-tint-border: light-dark(var(--color-yellow-tint-border), var(--color-yellow-700));
     --palette-text: light-dark(var(--color-yellow-700), var(--color-yellow-400));
   }
 
@@ -74,10 +76,10 @@
     --palette-fill: light-dark(var(--color-green-700), var(--color-green-400));
     --palette-on-fill: light-dark(var(--color-green-50), var(--color-green-950));
     --palette-fill-hover: light-dark(var(--color-green-800), var(--color-green-300));
-    --palette-tint: light-dark(var(--color-green-50), var(--color-green-900));
-    --palette-on-tint: light-dark(var(--color-green-800), var(--color-green-200));
+    --palette-tint: light-dark(var(--color-green-tint), var(--color-green-900));
+    --palette-on-tint: light-dark(var(--color-green-700), var(--color-green-200));
     --palette-on-tint-muted: light-dark(var(--color-neutral-600), var(--color-neutral-400));
-    --palette-tint-border: light-dark(var(--color-green-200), var(--color-green-700));
+    --palette-tint-border: light-dark(var(--color-green-tint-border), var(--color-green-700));
     --palette-text: light-dark(var(--color-green-700), var(--color-green-400));
   }
 
@@ -85,10 +87,10 @@
     --palette-fill: light-dark(var(--color-blue-700), var(--color-blue-400));
     --palette-on-fill: light-dark(var(--color-blue-50), var(--color-blue-950));
     --palette-fill-hover: light-dark(var(--color-blue-800), var(--color-blue-300));
-    --palette-tint: light-dark(var(--color-blue-50), var(--color-blue-900));
-    --palette-on-tint: light-dark(var(--color-blue-800), var(--color-blue-200));
+    --palette-tint: light-dark(var(--color-blue-tint), var(--color-blue-900));
+    --palette-on-tint: light-dark(var(--color-blue-700), var(--color-blue-200));
     --palette-on-tint-muted: light-dark(var(--color-neutral-600), var(--color-neutral-400));
-    --palette-tint-border: light-dark(var(--color-blue-200), var(--color-blue-700));
+    --palette-tint-border: light-dark(var(--color-blue-tint-border), var(--color-blue-700));
     --palette-text: light-dark(var(--color-blue-700), var(--color-blue-400));
   }
 
@@ -96,10 +98,10 @@
     --palette-fill: light-dark(var(--color-indigo-700), var(--color-indigo-400));
     --palette-on-fill: light-dark(var(--color-indigo-50), var(--color-indigo-950));
     --palette-fill-hover: light-dark(var(--color-indigo-800), var(--color-indigo-300));
-    --palette-tint: light-dark(var(--color-indigo-50), var(--color-indigo-900));
-    --palette-on-tint: light-dark(var(--color-indigo-800), var(--color-indigo-200));
+    --palette-tint: light-dark(var(--color-indigo-tint), var(--color-indigo-900));
+    --palette-on-tint: light-dark(var(--color-indigo-700), var(--color-indigo-200));
     --palette-on-tint-muted: light-dark(var(--color-neutral-600), var(--color-neutral-400));
-    --palette-tint-border: light-dark(var(--color-indigo-200), var(--color-indigo-700));
+    --palette-tint-border: light-dark(var(--color-indigo-tint-border), var(--color-indigo-700));
     --palette-text: light-dark(var(--color-indigo-700), var(--color-indigo-400));
   }
 
@@ -107,10 +109,10 @@
     --palette-fill: light-dark(var(--color-purple-700), var(--color-purple-400));
     --palette-on-fill: light-dark(var(--color-purple-50), var(--color-purple-950));
     --palette-fill-hover: light-dark(var(--color-purple-800), var(--color-purple-300));
-    --palette-tint: light-dark(var(--color-purple-50), var(--color-purple-900));
-    --palette-on-tint: light-dark(var(--color-purple-800), var(--color-purple-200));
+    --palette-tint: light-dark(var(--color-purple-tint), var(--color-purple-900));
+    --palette-on-tint: light-dark(var(--color-purple-700), var(--color-purple-200));
     --palette-on-tint-muted: light-dark(var(--color-neutral-600), var(--color-neutral-400));
-    --palette-tint-border: light-dark(var(--color-purple-200), var(--color-purple-700));
+    --palette-tint-border: light-dark(var(--color-purple-tint-border), var(--color-purple-700));
     --palette-text: light-dark(var(--color-purple-700), var(--color-purple-400));
   }
 
@@ -132,8 +134,8 @@
    * different at every hue: the hand-authored 100/800 steps spanned ΔL* 2.77
    * (light yellow) to 13.64 (light neutral) for what is nominally the same
    * move, and the weak end did not read as a hover at all. Mixing a fixed
-   * proportion of the foreground into the tint collapses that spread to 0.82
-   * (light) / 1.34 (dark), landing every hue at ΔL* ~10.3-11.6 — the system's
+   * proportion of the foreground into the tint collapses that spread to 1.36
+   * (light) / 1.34 (dark), landing every hue at ΔL* ~10.2-11.6 — the system's
    * own visible-band baseline, since --shade-accent on the page measures 11.54
    * light / 10.53 dark. Measurements: packages/config/scripts/check-palette-contrast.mjs.
    *

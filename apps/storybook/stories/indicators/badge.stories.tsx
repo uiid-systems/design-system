@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Group, Badge, Stack, Status } from "@uiid/design-system";
+import { CircleAlertIcon } from "@uiid/icons/circle-alert";
 import { CircleCheckIcon } from "@uiid/icons/circle-check";
+import { ClockIcon } from "@uiid/icons/clock";
 import { expect } from "storybook/test";
 
 /** The box of an element's own text, leaving out its child elements. */
@@ -13,10 +15,16 @@ const textRect = (element: Element) => {
   return range.getBoundingClientRect();
 };
 
-/** WCAG relative luminance of an opaque computed `rgb()` color. */
+/**
+ * WCAG relative luminance of an opaque color. Painting it first turns any
+ * computed format into sRGB bytes: a `color-mix()` computes to `oklab()`.
+ */
 const luminance = (color: string) => {
-  const [r, g, b] = color.match(/[\d.]+/g)!.map((channel) => {
-    const c = Number(channel) / 255;
+  const context = document.createElement("canvas").getContext("2d")!;
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((byte) => {
+    const c = byte / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -29,15 +37,30 @@ const contrast = (a: string, b: string) => {
 
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
+const colors = [
+  "neutral",
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "blue",
+  "indigo",
+  "purple",
+] as const;
+
+const variants = ["solid", "subtle", "ghost"] as const;
+
+const sizes = ["small", "medium", "large"] as const;
+
 const meta = {
   title: "Indicators/Badge",
   component: Badge,
-  tags: ["beta"],
-  args: {},
+  args: { children: "Badge" },
   argTypes: {
+    children: { control: "text" },
     variant: {
       control: "select",
-      options: [undefined, "solid", "subtle", "ghost"],
+      options: variants,
       table: { category: "Variants" },
     },
     family: {
@@ -47,26 +70,15 @@ const meta = {
     },
     size: {
       control: "select",
-      options: ["small", "medium", "large"],
+      options: sizes,
       table: { category: "Variants" },
     },
     color: {
       control: "select",
-      options: [
-        undefined,
-        "red",
-        "orange",
-        "yellow",
-        "green",
-        "blue",
-        "indigo",
-        "purple",
-        "neutral",
-      ],
+      options: [undefined, ...colors],
       table: { category: "Variants" },
     },
   },
-  render: (args) => <Badge {...args}>Badge</Badge>,
 } satisfies Meta<typeof Badge>;
 
 export default meta;
@@ -74,110 +86,145 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "Badge" };
 
-const colors = [
-  "red",
-  "orange",
-  "yellow",
-  "green",
-  "blue",
-  "indigo",
-  "purple",
-  "neutral",
-] as const;
-
-export const Colors: Story = {
-  render: (args) => (
-    <Group gap={2}>
-      {colors.map((color) => (
-        <Badge key={color} {...args} color={color}>
-          {color}
+/* Solid is the default. Without a color, each variant uses the page's own shades. */
+export const Variants: Story = {
+  render: () => (
+    <Group gap={2} ay="center">
+      {variants.map((variant) => (
+        <Badge key={variant} variant={variant}>
+          {variant}
         </Badge>
       ))}
     </Group>
   ),
 };
 
-const variants = [undefined, "solid", "subtle", "ghost"] as const;
+/* The size sets the padding; the label stays the same. */
+export const Sizes: Story = {
+  render: () => (
+    <Group gap={2} ay="center">
+      {sizes.map((size) => (
+        <Badge key={size} size={size}>
+          {size}
+        </Badge>
+      ))}
+    </Group>
+  ),
+};
 
-/* Every variant in both themes, uncolored and in each hue. */
-export const Variants: Story = {
-  render: (args) => (
-    <Group gap={4}>
+/* Every variant, uncolored and in each hue, in both themes. */
+export const Colors: Story = {
+  render: () => (
+    <Stack gap={0} ax="start">
       {(["light", "dark"] as const).map((theme) => (
-        <Stack key={theme} data-theme={theme} gap={2} p={4}>
-          {[undefined, ...colors].map((color) => (
-            <Group key={color ?? "uncolored"} gap={2} data-testid="row">
-              {variants.map((variant) => (
+        <Stack key={theme} data-theme={theme} gap={3} p={4}>
+          {variants.map((variant) => (
+            <Group key={variant} gap={2} data-testid={variant}>
+              {[undefined, ...colors].map((color) => (
                 <Badge
-                  key={variant ?? "unset"}
-                  {...args}
+                  key={color ?? "uncolored"}
                   color={color}
                   variant={variant}
                 >
-                  {variant ?? "unset"}
+                  {color ?? "none"}
                 </Badge>
               ))}
             </Group>
           ))}
         </Stack>
       ))}
-    </Group>
+    </Stack>
   ),
   play: async ({ canvas }) => {
-    const rows = canvas.getAllByTestId("row");
-    await expect(rows).toHaveLength(2 * (colors.length + 1));
-    let uncoloredText = "";
-    for (const [index, row] of rows.entries()) {
-      const page = getComputedStyle(
-        row.closest("[data-theme]")!,
-      ).backgroundColor;
-      // `luminance` ignores alpha, so a lost page background must fail here.
-      await expect(page).not.toBe(TRANSPARENT);
-      const [unset, solid, subtle, ghost] = [...row.children].map((badge) => {
-        const { backgroundColor: bg } = getComputedStyle(badge);
-        const label = badge.querySelector('[data-slot="badge-text"]')!;
-        return { bg, fg: getComputedStyle(label).color };
-      });
+    for (const variant of variants) {
+      const rows = canvas.getAllByTestId(variant);
+      await expect(rows).toHaveLength(2);
+      for (const row of rows) {
+        const page = getComputedStyle(
+          row.closest("[data-theme]")!,
+        ).backgroundColor;
+        // `luminance` ignores alpha, so a lost page background must fail here.
+        await expect(page).not.toBe(TRANSPARENT);
+        await expect(row.children).toHaveLength(colors.length + 1);
 
-      // Naming no variant is solid when uncolored and subtle in a hue.
-      const uncolored = index % (colors.length + 1) === 0;
-      await expect(unset).toEqual(uncolored ? solid : subtle);
+        // A hue must replace the uncolored greys. `.variant-subtle` and
+        // `.colored` are equally specific, so only their order decides that.
+        const paint = (badge: Element) => ({
+          bg: getComputedStyle(badge).backgroundColor,
+          fg: getComputedStyle(badge.querySelector('[data-slot="badge-text"]')!)
+            .color,
+        });
+        const [uncolored, ...hued] = [...row.children].map(paint);
+        for (const { bg, fg } of hued) {
+          await expect(fg).not.toBe(uncolored.fg);
+          if (variant !== "ghost") await expect(bg).not.toBe(uncolored.bg);
+        }
 
-      await expect(ghost.bg).toBe(TRANSPARENT);
-      await expect(solid.bg).not.toBe(TRANSPARENT);
-      await expect(subtle.bg).not.toBe(TRANSPARENT);
-      await expect(solid.bg).not.toBe(subtle.bg);
+        for (const badge of row.children) {
+          const {
+            backgroundColor: bg,
+            borderTopColor: border,
+            borderTopWidth,
+          } = getComputedStyle(badge);
+          const label = badge.querySelector('[data-slot="badge-text"]')!;
+          const surface = bg === TRANSPARENT ? page : bg;
 
-      // Ghost keeps subtle's text, so in a hue it is that hue, not the shade.
-      await expect(ghost.fg).toBe(subtle.fg);
-      if (uncolored) uncoloredText = ghost.fg;
-      else await expect(ghost.fg).not.toBe(uncoloredText);
+          // Every variant reserves the border, so they are all one size.
+          await expect(borderTopWidth).toBe("1px");
+          if (variant === "subtle") {
+            await expect(border).not.toBe(TRANSPARENT);
+            await expect(border).not.toBe(bg);
+          } else {
+            await expect(border).toBe(TRANSPARENT);
+          }
+          if (variant === "ghost") await expect(bg).toBe(TRANSPARENT);
+          else await expect(contrast(surface, page)).toBeGreaterThan(1.05);
 
-      // WCAG AA for text, on the badge's own surface or the page behind it.
-      for (const { bg, fg } of [solid, subtle, ghost]) {
-        const surface = bg === TRANSPARENT ? page : bg;
-        await expect(contrast(fg, surface)).toBeGreaterThanOrEqual(4.5);
+          // WCAG AA for text, on the badge's own surface or the page behind it.
+          await expect(
+            contrast(getComputedStyle(label).color, surface),
+          ).toBeGreaterThanOrEqual(4.5);
+        }
       }
     }
   },
 };
 
-/* Mono digits share one width, so counts line up in a column. */
-export const Counts: Story = {
-  args: { variant: "solid", family: "mono", size: "small" },
-  render: (args) => (
-    <Stack gap={2} ax="start">
-      {[111, 444, 888].map((count) => (
-        <Badge
-          key={count}
-          {...args}
-          role="status"
-          aria-label={`${count} unread messages`}
-        >
-          {count}
+/* A mono label lines figures up: changes, counts and versions. */
+export const Mono: Story = {
+  render: () => (
+    <Group gap={8} ay="start">
+      <Stack gap={2} ax="end">
+        <Badge family="mono" color="green">
+          +12.4%
         </Badge>
-      ))}
-    </Stack>
+        <Badge family="mono" color="red">
+          -3.1%
+        </Badge>
+        <Badge family="mono" color="green">
+          +0.8%
+        </Badge>
+      </Stack>
+      <Stack gap={2} ax="end">
+        {[111, 444, 888].map((count) => (
+          <Badge
+            key={count}
+            family="mono"
+            size="small"
+            role="status"
+            aria-label={`${count} unread messages`}
+          >
+            {count}
+          </Badge>
+        ))}
+      </Stack>
+      <Stack gap={2} ax="start">
+        <Badge family="mono">v2.1.0</Badge>
+        <Badge family="mono" color="blue">
+          v2.2.0-beta
+        </Badge>
+      </Stack>
+    </Group>
   ),
   play: async ({ canvas }) => {
     const badges = canvas.getAllByRole("status");
@@ -196,21 +243,31 @@ export const Counts: Story = {
 
 /* A bare icon is sized and spaced by the badge. */
 export const WithIcon: Story = {
-  render: (args) => (
-    <Group gap={2} ay="center">
-      {(["small", "medium", "large"] as const).map((size) => (
-        <Badge key={size} {...args} size={size} color="green">
-          <CircleCheckIcon />
-          Paid
-        </Badge>
+  render: () => (
+    <Stack gap={3}>
+      {variants.map((variant) => (
+        <Group key={variant} gap={2} ay="center">
+          <Badge variant={variant} color="green">
+            <CircleCheckIcon />
+            Paid
+          </Badge>
+          <Badge variant={variant} color="orange">
+            <ClockIcon />
+            Pending
+          </Badge>
+          <Badge variant={variant} color="red">
+            <CircleAlertIcon />
+            Overdue
+          </Badge>
+        </Group>
       ))}
-    </Group>
+    </Stack>
   ),
   play: async ({ canvasElement }) => {
     const labels = [
       ...canvasElement.querySelectorAll('[data-slot="badge-text"]'),
     ];
-    await expect(labels).toHaveLength(3);
+    await expect(labels).toHaveLength(3 * variants.length);
     for (const label of labels) {
       const icon = label.querySelector("svg")!.getBoundingClientRect();
       const text = textRect(label);
@@ -222,13 +279,27 @@ export const WithIcon: Story = {
   },
 };
 
-/* A dot-only Status lines up with the label. */
+/* A dot-only Status lines up with the label. Subtle keeps the dot visible. */
 export const WithStatus: Story = {
-  render: (args) => (
-    <Badge {...args}>
-      <Status role="img" aria-label="Online" color="green" />
-      Online
-    </Badge>
+  render: () => (
+    <Group gap={2} ay="center">
+      <Badge variant="subtle">
+        <Status color="green" />
+        Active
+      </Badge>
+      <Badge variant="subtle">
+        <Status color="orange" pulse />
+        Syncing
+      </Badge>
+      <Badge variant="subtle">
+        <Status color="red" />
+        Failed
+      </Badge>
+      <Badge variant="subtle">
+        <Status />
+        Inactive
+      </Badge>
+    </Group>
   ),
   play: async ({ canvasElement }) => {
     const label = canvasElement.querySelector('[data-slot="badge-text"]')!;

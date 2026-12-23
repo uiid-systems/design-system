@@ -8,7 +8,7 @@ Use Avatar when you want to:
 - Show a picture with `src` — it replaces the initials once it has loaded, and the initials stay if it is missing or fails
 - Put a `name`, and a `description` under it, beside the avatar
 - Stack the name under the avatar with `orientation="vertical"`; the default is `horizontal`
-- Tint the square with a palette `color` (`red`, `blue`, …), the same treatment a [Badge](../badge/README.md) gets
+- Tint the square with a palette `color` (`red`, `blue`, …), the same tint and text color as a `subtle` [Badge](../badge/README.md)
 
 The image is built on Base UI's [Avatar](https://base-ui.com/react/components/avatar): `AvatarLayers` renders `Avatar.Root`, which tracks whether the image has loaded, `AvatarImage` is `Avatar.Image`, mounted only once it has, and `AvatarInitials` is `Avatar.Fallback`, shown until then. Pass `delay` through `InitialsProps` to hold the initials back for a fast-loading image, and `onLoadingStatusChange` through `ImageProps` to follow the load:
 

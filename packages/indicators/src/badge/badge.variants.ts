@@ -1,17 +1,18 @@
 import { paletteVariantStyles } from "@uiid/tokens";
-import { cva } from "@uiid/utils";
+import { cva, cx } from "@uiid/utils";
 
 import styles from "./badge.module.css";
 
 /**
- * Every hue paired with Badge's own bg/fg/border derivation. Avatar imports
- * this rather than rebuilding the pairing, so the two wear one treatment.
+ * Every hue paired with Badge's tint and text color. Avatar imports this rather
+ * than rebuilding the pairing. The border and the `neutral` exception are
+ * Badge's own, so they are not in this map.
  */
 export const badgeColorStyles = paletteVariantStyles(styles["colored"]);
 
 export const badgeVariants = cva({
   variants: {
-    /** Surface treatment: `solid` fills, `subtle` tints, `ghost` paints only the text. Unset, a badge is tinted with a `color` and solid without one. */
+    /** Surface treatment: `solid` fills, `subtle` tints, `ghost` paints only the text. Defaults to `solid`. */
     variant: {
       solid: styles["variant-solid"],
       subtle: styles["variant-subtle"],
@@ -22,9 +23,13 @@ export const badgeVariants = cva({
       medium: styles["size-medium"],
       large: styles["size-large"],
     },
-    color: badgeColorStyles,
+    color: {
+      ...badgeColorStyles,
+      neutral: cx(badgeColorStyles.neutral, styles["neutral"]),
+    },
   },
   defaultVariants: {
+    variant: "solid",
     size: "medium",
   },
 });

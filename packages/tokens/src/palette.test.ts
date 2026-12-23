@@ -111,10 +111,35 @@ describe("palette.css derived --palette-tint-hover", () => {
   });
 });
 
+describe("palette.css tint steps", () => {
+  /*
+   * check-palette-contrast.mjs measures these steps without reading
+   * palette.css, so a hue pointed at another step would ship unmeasured. Change
+   * the script's `treatment()` along with this.
+   */
+  it.each(PALETTE_HUES)("reads the steps the script measures for %s", (hue) => {
+    const step = (name: string) => `var(--color-${hue}-${name})`;
+    const neutral = hue === "neutral";
+    const body = (blockFor(hue)?.body ?? "").replace(/\s+/g, "");
+    const read = (name: string) =>
+      body.match(new RegExp(`${name}:light-dark\\((.*?)\\);`))?.[1];
+
+    expect(read("--palette-tint")).toBe(
+      `${neutral ? "#ffffff" : step("tint")},${step("900")}`,
+    );
+    expect(read("--palette-on-tint")).toBe(
+      `${step(neutral ? "800" : "700")},${step("200")}`,
+    );
+    expect(read("--palette-tint-border")).toBe(
+      `${step(neutral ? "200" : "tint-border")},${step("700")}`,
+    );
+  });
+});
+
 describe("palette.css --palette-on-tint-muted", () => {
   /*
-   * Every hue reads the neutral ramp, not its own: the hue's own 600 on its 50
-   * tint fails AA on orange, green and yellow. Asserted so a tidy-up that
+   * Every hue reads the neutral ramp, not its own: the hue's own 600 on its
+   * light tint fails AA on orange, green and yellow. Asserted so a tidy-up that
    * "matches" it to the other per-hue lines cannot quietly revert it.
    */
   it("reads neutral 600 / 400 in every hue block", () => {

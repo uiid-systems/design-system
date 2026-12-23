@@ -105,6 +105,7 @@ describe("Tool", () => {
     const status = getStatus()!;
     expect(status).toHaveTextContent(label);
     expect(status).toHaveClass(`palette-${TOOL_STATES[state].color}`);
+    expect(status?.className).toContain("variant-subtle");
   });
 
   it("gives every state its own label and hue", () => {
