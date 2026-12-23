@@ -15,9 +15,9 @@ import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // The whole lucide set is available, but a consumer's build cost must scale with
-// the icons it *uses*, not the ~2,000 available.
+// the icons it *uses*, not the ~2,500 available.
 //
-// lucide-react's root module is a large file of ~1,750 `export … from
+// lucide-react's root module is a large file of ~2,200 `export … from
 // "./icons/*.mjs"` lines plus a namespace re-export of icons/index.mjs, and it is
 // the dominant cost — not the module count. Measured in balance, where this same
 // bug was fixed first, reaching one icon took 70s through the root module and 10s
@@ -133,8 +133,8 @@ describe("@uiid/icons build cost", () => {
     // the documented cost of the barrel, and why everything inside this repo
     // imports the subpath instead.
     //
-    // Fewer modules than export names: aliases share a module, so the ~2,000
-    // names resolve to ~1,768 files.
+    // Fewer modules than export names: aliases share a module, so the ~2,500
+    // names resolve to ~2,200 files.
     expect(graph.lucideRoot).toEqual([]);
     expect(graph.lucideIconFiles).toHaveLength(uniqueIconFiles.size);
     expect(uniqueIconFiles.size).toBeGreaterThan(1700);
@@ -224,6 +224,18 @@ describe("@uiid/icons surface", () => {
     );
 
     expect(missing).toEqual([]);
+  });
+
+  // Lucide 1.95 renamed bold to letter-b and folded trash-2 into trash. Both old
+  // subpaths were already published, so a rename upstream must not remove them.
+  it("keeps the old subpath of an icon lucide has renamed", () => {
+    const read = (file: string) =>
+      readFileSync(`${PKG_DIR}icons/${file}`, "utf8");
+
+    expect(read("bold.js")).toBe(read("letter-b.js"));
+    expect(read("bold.d.ts")).toBe(read("letter-b.d.ts"));
+    expect(read("bold.js")).toContain("default as BoldIcon");
+    expect(read("trash-2.js")).toContain("default as Trash2Icon");
   });
 
   // Our own icons are reached the same way as lucide's, so consumers never need

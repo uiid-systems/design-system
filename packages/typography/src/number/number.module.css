@@ -1,0 +1,9 @@
+/*
+ * NumberFlow sizes each digit's box, and how far it spins, from the element's
+ * line height. Text's own line heights are for running text and would make the
+ * box taller than the digits, so Number holds it at the font size. The slot
+ * adds the specificity to outrank Text's `data-ui-size` rules in any order.
+ */
+.number[data-slot="number"] {
+  line-height: 1;
+}

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,4 +64,23 @@ export function readIconMap() {
   return [...byName]
     .map(([exportName, file]) => ({ exportName, file }))
     .sort((a, b) => a.exportName.localeCompare(b.exportName));
+}
+
+// When lucide renames an icon it keeps the old file, reduced to one line:
+//   export { default } from './letter-b.mjs';   // bold.mjs
+//
+// The root module only names the new file, so the old one is found here. Without
+// it, a rename upstream would remove a subpath consumers already import, such as
+// `@uiid/icons/bold`. Returns old file name → current file name.
+export function readRenamedFiles() {
+  const iconsDir = `${LUCIDE_DIR}/dist/esm/icons`;
+  const renamed = new Map();
+  for (const entry of readdirSync(iconsDir)) {
+    if (!entry.endsWith(".mjs") || entry === "index.mjs") continue;
+    const target = readFileSync(`${iconsDir}/${entry}`, "utf8").match(
+      /^export \{ default \} from '\.\/([^']+)\.mjs'/m,
+    )?.[1];
+    if (target) renamed.set(entry.replace(/\.mjs$/, ""), target);
+  }
+  return renamed;
 }
