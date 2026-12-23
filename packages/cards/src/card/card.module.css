@@ -72,18 +72,14 @@
     color: inherit;
   }
 
-  & > .card-header > :is([data-slot="card-title"], [data-slot="card-description"]) {
+  & > .card-header > .card-lockup {
     max-inline-size: var(--card-shell-lockup-max-width);
-  }
-
-  /* Half the shell's gap={6}, so the lockup reads as one group above the body. */
-  & > .card-header > [data-slot="card-title"] + [data-slot="card-description"] {
-    margin-block-start: calc(3 * var(--spacing-unit));
   }
 }
 
 .card-description {
-  color: var(--palette-on-tint);
+  /* A shell with no `color` has no palette and sits on the page, so it takes the page's muted grey. */
+  color: var(--palette-on-tint-muted, var(--shade-muted));
 }
 
 .card-thumbnail {
@@ -98,31 +94,12 @@
   }
 }
 
-.card-header {
-  & > [data-slot="card-title"] {
-    flex: 1;
-    min-width: 0;
-  }
-
-  & > [data-slot="card-action"] {
-    order: 1;
-    flex-shrink: 0;
-    margin-inline-start: auto;
-  }
-
-  &:has(> [data-slot="card-description"]) {
-    display: flow-root;
-
-    & > [data-slot="card-action"] {
-      float: inline-end;
-      margin-inline-start: calc(3 * var(--spacing-unit));
-      margin-block-end: var(--spacing-unit);
-    }
-  }
-
-  & > [data-slot="card-title"] + [data-slot="card-description"] {
-    margin-block-start: var(--spacing-unit);
-  }
+/* The title over the description, in one column that gives up its width to the action beside it. */
+.card-lockup {
+  flex: 1;
+  min-width: 0;
+  /* A word wider than the column breaks instead of running under the action. */
+  overflow-wrap: break-word;
 }
 
 /*
@@ -134,13 +111,16 @@
  * class or style still sizes the icon. Dialog, Drawer and Popover titles
  * render through this header too.
  */
-:where(.card-header > [data-slot="card-title"] > svg:is(:not([width]), [width="24"])) {
+:where(.card-lockup > [data-slot="card-title"] > svg:is(:not([width]), [width="24"])) {
   width: var(--card-icon-size);
   height: var(--card-icon-size);
   flex-shrink: 0;
 }
 
+/* The lockup has no basis of its own, so this only shrinks once it is wider than the whole header. */
 .card-action {
+  margin-inline-start: auto;
+
   svg {
     width: var(--card-icon-size);
     height: auto;

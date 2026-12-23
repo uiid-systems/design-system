@@ -155,7 +155,7 @@
 }
 
 /* Both resolve the same text-wrap-mode longhand as .composes-text's
-   `text-wrap: pretty`, and win by sitting in uiid.primitives above
+   `text-wrap: wrap`, and win by sitting in uiid.primitives above
    uiid.compositions. */
 :where(.text)[data-ui-balance] {
   text-wrap: balance;

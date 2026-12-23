@@ -47,7 +47,6 @@ export const CollapsibleCard = ({
             color={color}
             shape="square"
             size="xsmall"
-            variant="ghost"
             aria-labelledby={titleId}
             className={styles["collapsible-card-trigger"]}
           >
@@ -59,8 +58,8 @@ export const CollapsibleCard = ({
         id={titleId}
         render={<h3 />}
         className={styles["collapsible-card-heading"]}
-        size={TitleProps?.size ?? 1}
-        weight={TitleProps?.weight ?? "semibold"}
+        size={TitleProps?.size ?? 0}
+        weight={TitleProps?.weight ?? "bold"}
       >
         {title}
       </Text>

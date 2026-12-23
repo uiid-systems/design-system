@@ -122,7 +122,7 @@ export const KeepMounted = () => (
   </CollapsibleCard>
 );
 
-/** The chevron takes the card's `color`, so its icon and hover match the surface. */
+/** The chevron takes the card's `color`, as a solid fill on the card's tint. */
 export const Colors = () => (
   <Group gap={3} wrap>
     {PALETTE_HUES.map((color) => (
