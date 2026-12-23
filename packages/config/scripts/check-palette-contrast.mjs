@@ -3,7 +3,7 @@
  * Palette contrast + perceptual-separation check.
  *
  * `palette.css` claims in prose that "every pairing clears WCAG AA (4.5:1)
- * against the surface it is named for" and that "the tightest is 5.14:1".
+ * against the surface it is named for" and that "the tightest is 4.51:1".
  * Nothing checked that. This does, from the authored hex in the token JSON, so
  * a retune that breaks the claim fails here instead of in review.
  *
@@ -33,9 +33,10 @@
  *   node packages/config/scripts/check-palette-contrast.mjs            # summary + failures
  *   node packages/config/scripts/check-palette-contrast.mjs --verbose  # every pairing, per hue
  *
- * Exits non-zero only if an AA text pairing falls below 4.5:1 — the claim the
- * file makes. Borders and ΔL* bands are reported as advisory, because both
- * turn on a judgement (does 1.4.11 apply to this border; is this band visible
+ * Exits non-zero if an AA text pairing falls below 4.5:1 — the claim the file
+ * makes — if a Toast's close icon falls below 3:1, or if the light tints stop
+ * sharing one lightness. Borders and ΔL* bands are reported as advisory,
+ * because both turn on a judgement (does 1.4.11 apply to this border; is this band visible
  * enough) that a threshold in a script should inform rather than decide.
  */
 
@@ -168,11 +169,20 @@ const SHADE = {
 
 /**
  * The proportion of --shade-foreground palette.css mixes into --palette-tint to
- * get --palette-tint-hover. 12% puts every hue at ΔL* ~10.3-11.6 against its
+ * get --palette-tint-hover. 12% puts every hue at ΔL* ~10.2-11.6 against its
  * tint, matching the --shade-accent baseline below; 10-14% is the defensible
  * range, and below ~10% the weakest hues stop reading as a band.
  */
 const TINT_HOVER_MIX = 0.12;
+
+/**
+ * How much of --palette-on-tint a Toast's resting close icon keeps; the rest is
+ * transparent. Keep in step with `.toast-close` in toast.module.css.
+ */
+const TOAST_CLOSE_MIX = 0.7;
+
+/** How far apart the light tints may sit in OKLCH lightness and still match. */
+const TINT_SPREAD = 0.005;
 
 /**
  * The treatments each hue block in palette.css publishes. Neutral's tint is a
@@ -180,20 +190,19 @@ const TINT_HOVER_MIX = 0.12;
  * is meant to read as "paper", not as a tinted surface.
  */
 const treatment = (hue, m) => {
+  const neutral = hue === "neutral";
   const tint =
-    hue === "neutral" && m === 0
-      ? "#ffffff"
-      : step(hue, m === 0 ? "50" : "900");
+    neutral && m === 0 ? "#ffffff" : step(hue, m === 0 ? "tint" : "900");
 
   return {
     fill: step(hue, m === 0 ? "700" : "400"),
     onFill: step(hue, m === 0 ? "50" : "950"),
     fillHover: step(hue, m === 0 ? "800" : "300"),
     tint,
-    onTint: step(hue, m === 0 ? "800" : "200"),
+    onTint: step(hue, m === 0 ? (neutral ? "800" : "700") : "200"),
     /*
      * The neutral ramp in every hue, not the hue's own: the hue's own 600 on
-     * its 50 tint measures below AA on orange, green and yellow.
+     * its light tint measures below AA on orange, green and yellow.
      */
     onTintMuted: step("neutral", m === 0 ? "600" : "400"),
     /*
@@ -202,7 +211,7 @@ const treatment = (hue, m) => {
      * the only place the two can drift.
      */
     tintHover: mixOklab(SHADE.foreground[m], tint, TINT_HOVER_MIX),
-    tintBorder: step(hue, m === 0 ? "200" : "700"),
+    tintBorder: step(hue, m === 0 ? (neutral ? "200" : "tint-border") : "700"),
     text: step(hue, m === 0 ? "700" : "400"),
   };
 };
@@ -294,6 +303,16 @@ for (let m = 0; m < 2; m++) {
       name: "on-tint-muted / tint-hover",
       v: contrast(t.onTintMuted, t.tintHover),
       min: AA,
+    });
+
+    // The icon is the close button's only visible cue, so 1.4.11 applies.
+    record({
+      scheme,
+      hue,
+      kind: "icon",
+      name: "toast close / tint",
+      v: contrast(mixOklab(t.onTint, t.tint, TOAST_CLOSE_MIX), t.tint),
+      min: NON_TEXT,
     });
 
     // The border is non-text. Advisory, not a gate: whether 1.4.11's 3:1
@@ -396,14 +415,16 @@ if (VERBOSE) {
 }
 
 /*
- * Only the AA text pairings gate the run. That is the claim palette.css makes
- * in prose — "every pairing clears WCAG AA (4.5:1) against the surface it is
- * named for ... the tightest is 5.14:1" — and the one thing a retune must not
+ * The AA text pairings gate the run, along with the Toast icon and the tint
+ * match. The text pairings are the claim palette.css makes in prose — "every pairing clears WCAG AA (4.5:1) against the surface it is
+ * named for ... the tightest is 4.51:1" — and the one thing a retune must not
  * silently break. Borders and perceptual bands are reported as advisory: both
  * involve a judgement (does 1.4.11 apply to this border; is this band visible
  * enough) that a threshold in a script should inform rather than decide.
  */
-const failures = results.filter((r) => r.kind === "aa" && r.v < r.min);
+const failures = results.filter(
+  (r) => (r.kind === "aa" || r.kind === "icon") && r.v < r.min,
+);
 const weak = results.filter((r) => isBand(r) && r.v < r.min);
 
 console.log("\nWCAG AA — text on the surface it is named for (gates this run)");
@@ -472,6 +493,19 @@ if (weak.length) {
   }
 }
 
+console.log("\nMatched light tints — OKLCH lightness spread (gates this run)");
+let unmatched = false;
+for (const name of ["tint", "tint-border"]) {
+  const values = HUES.filter((hue) => hue !== "neutral").map(
+    (hue) => toOklab(step(hue, name))[0],
+  );
+  const spread = Math.max(...values) - Math.min(...values);
+  if (spread > TINT_SPREAD) unmatched = true;
+  console.log(
+    `  ${name.padEnd(12)} ${spread.toFixed(4)}  (limit ${TINT_SPREAD})`,
+  );
+}
+
 if (failures.length) {
   console.log(`\nFAIL — ${failures.length} pairing(s) below threshold:`);
   for (const r of failures.sort((a, b) => a.v - b.v)) {
@@ -479,7 +513,10 @@ if (failures.length) {
       `  ${r.scheme.padEnd(6)} ${r.hue.padEnd(8)} ${r.name.padEnd(26)} ${r.v.toFixed(2)}:1 < ${r.min}:1`,
     );
   }
-  process.exit(1);
 }
+if (unmatched) {
+  console.log("\nFAIL — the light tints no longer share one lightness.");
+}
+if (failures.length || unmatched) process.exit(1);
 
 console.log("\nOK — every WCAG pairing clears its threshold.");

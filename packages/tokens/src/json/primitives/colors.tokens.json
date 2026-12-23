@@ -2,7 +2,7 @@
   "$description": "UIID Design System - Primitive Color Tokens",
   "color": {
     "$type": "color",
-    "$description": "Hand-authored ramps. Each hue's 500 step is the authored anchor, so the ramp contains the colour it is named after by construction. Steps are plain hex: nothing here is derived at build or render time. Retune a hue by editing its steps — every semantic treatment in palette.css follows. One exception: 700 is calibrated rather than free. It is placed ΔL* 10.5 (CIE) above 800, holding the step's oklch hue and chroma, so --palette-fill-hover reads as the same size step at every hue instead of ranging 8.76–15.42. Move 700 or 800 and re-run `node packages/config/scripts/check-palette-contrast.mjs` or that uniformity is silently lost.",
+    "$description": "Hand-authored ramps. Each hue's 500 step is the authored anchor, so the ramp contains the colour it is named after by construction. Steps are plain hex: nothing here is derived at build or render time. Retune a hue by editing its steps — the semantic treatments in palette.css follow, except the light tint and its border, which read the hue's own `tint` and `tint-border`. One exception: 700 is calibrated rather than free. It is placed ΔL* 10.5 (CIE) above 800, holding the step's oklch hue and chroma, so --palette-fill-hover reads as the same size step at every hue instead of ranging 8.76–15.42. Move 700 or 800 and re-run `node packages/config/scripts/check-palette-contrast.mjs` or that uniformity is silently lost.",
     "white": {
       "$value": "#fefefa",
       "$description": "Not a palette hue. Kept because shade.background references it, so the tokens must emit it to render anywhere a theme is not loaded."
@@ -45,7 +45,13 @@
       "950": {
         "$value": "#230001"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#ffd4ce"
+      },
+      "tint-border": {
+        "$value": "#fdb1a8"
+      }
     },
     "orange": {
       "50": {
@@ -70,10 +76,10 @@
         "$value": "#c56500"
       },
       "700": {
-        "$value": "#7f3f00"
+        "$value": "#7a3c00"
       },
       "800": {
-        "$value": "#5b2b00"
+        "$value": "#562900"
       },
       "900": {
         "$value": "#351600"
@@ -81,7 +87,13 @@
       "950": {
         "$value": "#1a0800"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#fed7be"
+      },
+      "tint-border": {
+        "$value": "#f6b88f"
+      }
     },
     "yellow": {
       "50": {
@@ -106,10 +118,10 @@
         "$value": "#ad8900"
       },
       "700": {
-        "$value": "#6c5400"
+        "$value": "#634d00"
       },
       "800": {
-        "$value": "#4e3c00"
+        "$value": "#463600"
       },
       "900": {
         "$value": "#2b2000"
@@ -117,7 +129,13 @@
       "950": {
         "$value": "#130c00"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#f7de9a"
+      },
+      "tint-border": {
+        "$value": "#e6c465"
+      }
     },
     "green": {
       "50": {
@@ -153,7 +171,13 @@
       "950": {
         "$value": "#001205"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#c6ebce"
+      },
+      "tint-border": {
+        "$value": "#9bd9ab"
+      }
     },
     "blue": {
       "50": {
@@ -189,7 +213,13 @@
       "950": {
         "$value": "#00092b"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#cfe1fe"
+      },
+      "tint-border": {
+        "$value": "#a9c8ff"
+      }
     },
     "indigo": {
       "50": {
@@ -225,7 +255,13 @@
       "950": {
         "$value": "#0e0033"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#dcdcff"
+      },
+      "tint-border": {
+        "$value": "#c1c0ff"
+      }
     },
     "purple": {
       "50": {
@@ -261,7 +297,13 @@
       "950": {
         "$value": "#15002a"
       },
-      "$type": "color"
+      "$type": "color",
+      "tint": {
+        "$value": "#e7d7fe"
+      },
+      "tint-border": {
+        "$value": "#d4b9f7"
+      }
     },
     "neutral": {
       "50": {

@@ -207,9 +207,10 @@
 }
 
 /* Ghost Button reads its colour from --button-bg, so this mutes the icon and
-   its hover tint together. */
+   its hover tint together. The X is the button's only visible cue, so it has
+   to clear 3:1 on every tint: check-palette-contrast.mjs gates this mix. */
 .toast-close {
-  --button-bg: color-mix(in oklab, var(--palette-on-tint), transparent 40%);
+  --button-bg: color-mix(in oklab, var(--palette-on-tint), transparent 30%);
 
   &:hover {
     --button-bg: var(--palette-on-tint);

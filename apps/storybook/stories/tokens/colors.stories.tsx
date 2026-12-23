@@ -117,6 +117,23 @@ export const Colors: Story = {
           ))}
         </Stack>
       </Stack>
+      <Stack gap={2}>
+        <Text size={2} weight="semibold">
+          Light tints
+        </Text>
+        <Text size={-1} emphasis="muted">
+          Each hue&rsquo;s light tinted surface and its border, matched across
+          hues so tinted components look like one set.
+        </Text>
+        <Group gap={4}>
+          {RAMPS.filter(([, ramp]) => "tint" in ramp).map(([hue]) => (
+            <Group key={hue} gap={1}>
+              <Swatch cssVar={`color-${hue}-tint`} label={hue} />
+              <Swatch cssVar={`color-${hue}-tint-border`} label="border" />
+            </Group>
+          ))}
+        </Group>
+      </Stack>
 
       <Stack gap={2}>
         <Text size={2} weight="semibold">
