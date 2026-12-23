@@ -286,6 +286,28 @@ describe("Card", () => {
     ]);
   });
 
+  it("centers the action on a lone title, and tops it beside a description", () => {
+    const { container, rerender } = render(
+      <Card title="Title" action="Action" />,
+    );
+    const header = container.querySelector('[data-slot="card-header"]');
+    expect(header).toHaveAttribute("data-ui-ay", "center");
+
+    rerender(<Card title="Title" description="Copy" action="Action" />);
+    expect(header).toHaveAttribute("data-ui-ay", "start");
+  });
+
+  it("sets the description closer to the title than a shell does", () => {
+    const { container, rerender } = render(
+      <Card title="Title" description="Copy" />,
+    );
+    const lockup = () => container.querySelector('[data-slot="card-lockup"]');
+    expect(lockup()).toHaveAttribute("data-ui-gap", "1");
+
+    rerender(<Card variant="shell" title="Title" description="Copy" />);
+    expect(lockup()).toHaveAttribute("data-ui-gap", "3");
+  });
+
   it("renders no lockup for an action on its own", () => {
     const { container } = render(<Card action="Action" />);
 

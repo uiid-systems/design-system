@@ -1,5 +1,9 @@
-/* The chevron points at the title while closed and turns down to the body once open. */
-.collapsible-card-trigger {
+/*
+ * The chevron points at the title while closed and turns down to the body once open. Two classes,
+ * because Button sets some of these at one class in the same layer, and which stylesheet loads
+ * last differs between builds.
+ */
+.collapsible-card .collapsible-card-trigger {
   /* Stays on the first line of a title that wraps. */
   align-self: flex-start;
   /* Smaller than any Button size, with a larger icon, so the chevron nearly fills it beside the title. */
@@ -14,7 +18,7 @@
   position: relative;
   /* Button shrinks while pressed, so a press on the edge would be released outside it and never click. */
   scale: none;
-  transition-property: background-color, border-color, box-shadow, color, opacity, scale;
+  transition-property: background-color, border-color, box-shadow, color, opacity;
 
   /* Button's hover only steps the fill one shade, too little to see at this size, so a halo joins it. */
   &:hover:not([data-disabled]) {
@@ -37,6 +41,11 @@
   &[data-panel-open] svg {
     rotate: 90deg;
   }
+}
+
+/* Lets a word wider than the title row break rather than push the row under the action. */
+.collapsible-card-heading {
+  min-width: 0;
 }
 
 /* Lines the description up with the title text: past the chevron, its margin and the title row's gap. */

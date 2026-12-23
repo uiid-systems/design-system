@@ -99,7 +99,7 @@
   flex: 1;
   min-width: 0;
   /* A word wider than the column breaks instead of running under the action. */
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /*
@@ -117,8 +117,8 @@
   flex-shrink: 0;
 }
 
+/* The lockup has no basis of its own, so this only shrinks once it is wider than the whole header. */
 .card-action {
-  flex-shrink: 0;
   margin-inline-start: auto;
 
   svg {
