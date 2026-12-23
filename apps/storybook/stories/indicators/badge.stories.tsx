@@ -148,6 +148,19 @@ export const Colors: Story = {
         await expect(page).not.toBe(TRANSPARENT);
         await expect(row.children).toHaveLength(colors.length + 1);
 
+        // A hue must replace the uncolored greys. `.variant-subtle` and
+        // `.colored` are equally specific, so only their order decides that.
+        const paint = (badge: Element) => ({
+          bg: getComputedStyle(badge).backgroundColor,
+          fg: getComputedStyle(badge.querySelector('[data-slot="badge-text"]')!)
+            .color,
+        });
+        const [uncolored, ...hued] = [...row.children].map(paint);
+        for (const { bg, fg } of hued) {
+          await expect(fg).not.toBe(uncolored.fg);
+          if (variant !== "ghost") await expect(bg).not.toBe(uncolored.bg);
+        }
+
         for (const badge of row.children) {
           const {
             backgroundColor: bg,

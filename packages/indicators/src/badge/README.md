@@ -17,7 +17,7 @@ Use Badge when you want to:
 | `solid`   | The hue's fill                         | `foreground` pill with `background` text                |
 | `ghost`   | The hue's text, with no surface        | `foreground` text, with no surface                      |
 
-A subtle `neutral` badge fills with neutral's `--palette-tint-hover` rather than its `--palette-tint`, which is the white Card surface and would all but disappear on a light page.
+In light mode a subtle `neutral` badge fills with neutral's `--palette-tint-hover` rather than its `--palette-tint`, which is the white Card surface there and would all but disappear into the page.
 
 `ghost` has no surface of its own and its text is measured against the page, so use it there, not on a tinted, filled or inverted surface such as a tooltip. A colored Status is drawn in the same fill as a colored `solid` badge, so its dot disappears into one of its own hue; pair it with `subtle` or `ghost` instead.
 

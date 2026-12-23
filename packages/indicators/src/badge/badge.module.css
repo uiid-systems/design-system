@@ -53,7 +53,7 @@
 
 /* Color variant: a tinted surface, read from the `.palette-<hue>` class that
    @uiid/tokens applies alongside this one. Avatar reuses these vars via
-   `badgeColorStyles`, so it follows the same treatment. */
+   `badgeColorStyles`, so it wears the same tint and text color. */
 .colored {
   --badge-bg: var(--palette-tint);
   --badge-fg: var(--palette-on-tint);
@@ -74,8 +74,8 @@
   --badge-fg: var(--palette-text);
 }
 
-/* Neutral's tint is the white Card surface, so a badge on it would all but
-   disappear into a light page. It steps to the tint's hover tone instead. */
+/* Neutral's light tint is the white Card surface, so a badge on it would all but
+   disappear into the page. In light mode it steps to the tint's hover tone. */
 .neutral.variant-subtle {
-  --badge-bg: var(--palette-tint-hover);
+  --badge-bg: light-dark(var(--palette-tint-hover), var(--palette-tint));
 }

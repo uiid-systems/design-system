@@ -162,7 +162,7 @@ describe("Badge", () => {
     [".colored.variant-ghost", "transparent", "var(--palette-text)", undefined],
     [
       ".neutral.variant-subtle",
-      "var(--palette-tint-hover)",
+      "light-dark(var(--palette-tint-hover), var(--palette-tint))",
       undefined,
       undefined,
     ],
