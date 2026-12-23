@@ -389,15 +389,15 @@ describe("Card", () => {
     expect(screen.getByRole("separator")).toBeInTheDocument();
   });
 
-  it("renders flat by default and adds the shadow for shadow", () => {
+  it("has a shadow by default and drops it for shadow={false}", () => {
     const { container, rerender } = render(<Card title="Title" />);
     const card = () => container.firstElementChild;
 
-    expect(card()).not.toHaveClass(styles.shadow);
+    expect(card()).toHaveClass(styles.shadow);
     expect(card()).not.toHaveAttribute("shadow");
 
-    rerender(<Card title="Title" shadow />);
-    expect(card()).toHaveClass(styles.shadow);
+    rerender(<Card title="Title" shadow={false} />);
+    expect(card()).not.toHaveClass(styles.shadow);
   });
 
   it("puts the root's style and handlers on the container", async () => {

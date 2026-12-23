@@ -29,7 +29,14 @@ export const ToastRoot = ({
     className={cx(styles["toast"], className)}
     {...props}
   >
-    <Card color={color} w="full" py={3} className={styles["toast-surface"]}>
+    <Card
+      color={color}
+      w="full"
+      py={3}
+      // `toast-surface` brings its own, larger shadow.
+      shadow={false}
+      className={styles["toast-surface"]}
+    >
       {children}
     </Card>
   </BaseToast.Root>

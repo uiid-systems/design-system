@@ -32,7 +32,7 @@ export type CardProps = Omit<StackProps, "title" | "color"> & {
    * `"neutral"`, except on the "shell" variant, which stays transparent until set.
    */
   color?: CardColor;
-  /** Lift the card off the page with a shadow. Off by default; ignored by the "ghost" and "shell" variants. */
+  /** Lift the card off the page with a subtle shadow. On by default; ignored by the "ghost" and "shell" variants. */
   shadow?: boolean;
   description?: React.ReactNode;
   thumbnail?: React.ReactNode;
