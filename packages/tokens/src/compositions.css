@@ -19,7 +19,8 @@
  */
 @layer uiid.compositions {
   .composes-text {
-    text-wrap: pretty;
+    /* Not redundant: text inside a nowrap parent still wraps. */
+    text-wrap: wrap;
     text-rendering: optimizeLegibility;
     font-feature-settings: "kern", "calt", "liga";
   }

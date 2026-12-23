@@ -58,7 +58,7 @@ With `streaming`, syntax whose closer has not arrived yet is held back rather th
 
 Nothing the reader has already seen disappears, because held-back syntax was never shown.
 
-While `streaming`, and with `reveal` until the last word has faded in, text wraps with `text-wrap: wrap` instead of `Prose`'s `pretty`, and headings drop `balance`. Both re-break lines as words arrive, moving words the reader has already seen. Once the text settles it wraps as `Prose` does, which can re-break its lines once.
+While `streaming`, and with `reveal` until the last word has faded in, headings drop `Prose`'s `text-wrap: balance`, which re-breaks lines as words arrive and moves words the reader has already seen. Once the text settles its headings balance again, which can re-break their lines once.
 
 Turn `streaming` off once the message is complete (see [Limitations](#limitations)). Set it from the status you already have: `status === "streaming"` for a chat message, or the in-progress flag of a reasoning step or tool call.
 
