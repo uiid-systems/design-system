@@ -9,7 +9,9 @@ Every lucide icon is available immediately — there is no allowlist and nothing
 ```tsx
 // One icon, one module — the preferred form
 import { GlobeIcon } from "@uiid/icons/globe";
+```
 
+```tsx
 // The barrel — reaches every icon, at the cost of parsing the whole set
 import { GlobeIcon } from "@uiid/icons";
 ```
@@ -17,8 +19,8 @@ import { GlobeIcon } from "@uiid/icons";
 Apps that depend on `@uiid/design-system` rather than on `@uiid/icons` reach the same icons through the facade, which forwards both forms:
 
 ```tsx
-import { GlobeIcon } from "@uiid/design-system/icons/globe";
 import { GlobeIcon } from "@uiid/design-system/icons";
+import { GlobeIcon } from "@uiid/design-system/icons/globe";
 ```
 
 ## Which import to use where
