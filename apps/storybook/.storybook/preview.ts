@@ -1,5 +1,6 @@
 import type { Preview } from "@storybook/react-vite";
-import { themes, getPreferredColorScheme } from "storybook/theming";
+import { themes } from "storybook/theming";
+import { getPreferredColorScheme } from "storybook/theming/emotion";
 
 /*
  * Tokens only — layer order, custom properties, and the shared compositions.
@@ -25,37 +26,6 @@ const preview: Preview = {
       matchers: {
         color: /(background|color)$/i,
         date: /Date$/i,
-      },
-    },
-    options: {
-      storySort: {
-        order: [
-          "Introduction",
-          "Releases",
-          "AI Agent Guidelines",
-          "Tokens",
-          ["Primitives", "Components"],
-          "Typography",
-          ["Overview"],
-          "Layout",
-          ["Overview"],
-          "Cards",
-          ["Overview"],
-          "Buttons",
-          ["Overview"],
-          "Lists",
-          ["Overview"],
-          "Overlays",
-          ["Overview"],
-          "Forms",
-          ["Form"],
-          "Navigation",
-          "Interactive",
-          "Indicators",
-          "Tables",
-          "Code",
-        ],
-        locales: "en-US",
       },
     },
     a11y: {
