@@ -46,6 +46,18 @@ describe("CollapsibleCard", () => {
     expect(trigger.className).toContain("variant-subtle");
   });
 
+  it("sizes the heading from TitleProps", () => {
+    render(
+      <CollapsibleCard title="Details" TitleProps={{ size: 3, weight: "bold" }}>
+        Body
+      </CollapsibleCard>,
+    );
+
+    const heading = screen.getByRole("heading", { name: "Details" });
+    expect(heading).toHaveAttribute("data-ui-size", "3");
+    expect(heading).toHaveAttribute("data-ui-weight", "bold");
+  });
+
   it("opens the body from the chevron and closes it again, keeping the footer", async () => {
     const user = userEvent.setup();
     render(
