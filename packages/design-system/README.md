@@ -16,7 +16,6 @@ Import the stylesheet once, at your app's root. It carries the design tokens and
 
 ```tsx
 import "@uiid/design-system/globals.css";
-
 import { Button, Stack } from "@uiid/design-system";
 
 export function Actions() {
