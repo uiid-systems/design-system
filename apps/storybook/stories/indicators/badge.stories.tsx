@@ -55,7 +55,6 @@ const sizes = ["small", "medium", "large"] as const;
 const meta = {
   title: "Indicators/Badge",
   component: Badge,
-  tags: ["beta"],
   args: { children: "Badge" },
   argTypes: {
     children: { control: "text" },
