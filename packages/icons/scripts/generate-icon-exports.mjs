@@ -4,7 +4,7 @@ import { PKG_DIR, readIconMap, specifierFor } from "./lucide-icon-map.mjs";
 
 // Regenerates the full barrel: every lucide icon, under its canonical `*Icon`
 // name. Each one is re-exported from its own lucide module rather than from
-// lucide-react's root, which is a single large file of ~1,750 re-export lines
+// lucide-react's root, which is a single large file of ~2,200 re-export lines
 // plus a namespace re-export of icons/index.mjs. Importing anything from that
 // root makes a consumer's bundler parse the whole set — see README.md.
 //

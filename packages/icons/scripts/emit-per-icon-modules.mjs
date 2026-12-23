@@ -1,6 +1,11 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 
-import { PKG_DIR, readIconMap, specifierFor } from "./lucide-icon-map.mjs";
+import {
+  PKG_DIR,
+  readIconMap,
+  readRenamedFiles,
+  specifierFor,
+} from "./lucide-icon-map.mjs";
 
 // Emits one tiny module per icon, so a consumer can reach a single icon without
 // the bundler walking the whole set:
@@ -8,9 +13,9 @@ import { PKG_DIR, readIconMap, specifierFor } from "./lucide-icon-map.mjs";
 //   import { GlobeIcon } from "@uiid/icons/globe";
 //
 // A consumer's build cost then scales with the icons it uses, not with the
-// ~1,750 the package makes available. These are written directly rather than
+// ~2,200 the package makes available. These are written directly rather than
 // bundled: each is a one-line re-export of an external package, so routing them
-// through vite as ~1,750 lib entries would only slow this package's own build.
+// through vite as ~2,200 lib entries would only slow this package's own build.
 //
 // They live in icons/ rather than dist/ deliberately: `build` empties dist
 // first (packages/config/scripts/clean-build-output.mjs), so anything written there is deleted
@@ -62,8 +67,26 @@ export function emitPerIconModules({ clean = true } = {}) {
     namesByFile.set(file, names);
   }
 
-  for (const [file, names] of namesByFile) {
-    const specifier = specifierFor(file);
+  // An icon lucide has renamed stays importable from its old subpath, with the
+  // same exports as the new one.
+  const modules = [...namesByFile].map(([file, names]) => ({
+    file,
+    names,
+    specifier: specifierFor(file),
+  }));
+  for (const [file, target] of readRenamedFiles()) {
+    const names = namesByFile.get(target);
+    if (namesByFile.has(file)) continue;
+    // Skipping it would silently drop a subpath consumers may already import.
+    if (!names) {
+      throw new Error(
+        `lucide-react forwards icons/${file}.mjs to ${target}.mjs, which exports no icon. Update scripts/lucide-icon-map.mjs.`,
+      );
+    }
+    modules.push({ file, names, specifier: specifierFor(target) });
+  }
+
+  for (const { file, names, specifier } of modules) {
     writeFileSync(
       `${outDir}/${file}.js`,
       `${names
@@ -92,7 +115,7 @@ export function emitPerIconModules({ clean = true } = {}) {
 
   return {
     iconCount: icons.length,
-    moduleCount: namesByFile.size + 1,
+    moduleCount: modules.length + 1,
     outDir,
   };
 }

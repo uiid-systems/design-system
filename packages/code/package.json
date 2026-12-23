@@ -42,9 +42,9 @@
     "build": "node ../config/scripts/clean-build-output.mjs && tsc -b && vite build"
   },
   "dependencies": {
-    "@shikijs/langs": "^4.6.0",
-    "@shikijs/themes": "^4.6.0",
-    "@shikijs/transformers": "^4.6.0",
+    "@shikijs/langs": "^4.8.2",
+    "@shikijs/themes": "^4.8.2",
+    "@shikijs/transformers": "^4.8.2",
     "@uiid/buttons": "workspace:*",
     "@uiid/icons": "workspace:*",
     "@uiid/interactive": "workspace:*",
@@ -54,7 +54,7 @@
     "@uiid/typography": "workspace:*",
     "@uiid/utils": "workspace:*",
     "cva": "1.0.0-beta.12",
-    "shiki": "^4.6.0"
+    "shiki": "^4.8.2"
   },
   "peerDependencies": {
     "@base-ui/react": "^1.9.0",
@@ -62,13 +62,13 @@
     "react-dom": "^19.1.1"
   },
   "devDependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@uiid/cards": "workspace:*",
     "@uiid/config": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "typescript": "~7.0.2"
+    "typescript": "~7.1.2"
   }
 }

@@ -83,8 +83,8 @@ Add `reveal` and each word fades and un-blurs in as it arrives, with the same mo
 Markdown from a model is untrusted, so the app decides which links stay clickable and whether images load. Pass components for `a` and `img`; each gets the element's props, with dangerous schemes already dropped (see [Security](#security)). That is a blocklist, so before an override reuses a URL anywhere a browser navigates, such as an `href` built from an image's `src` or a `window.open` call, allowlist the scheme: check that `new URL(url, location.href).protocol` is `http:` or `https:`, plus `mailto:` for links. The `a` override renders every link, including autolinks, reference links and footnote links.
 
 ```tsx
-import type { ComponentPropsWithoutRef } from "react";
 import { Markdown, type MarkdownOverrides } from "@uiid/markdown";
+import type { ComponentPropsWithoutRef } from "react";
 
 const ExternalLink = (props: ComponentPropsWithoutRef<"a">) => (
   <a {...props} target="_blank" rel="noopener noreferrer" />

@@ -41,7 +41,7 @@
     "build": "node ../config/scripts/clean-build-output.mjs && tsc -b && vite build"
   },
   "dependencies": {
-    "@number-flow/react": "^0.5.10",
+    "@number-flow/react": "^0.6.2",
     "@uiid/tokens": "workspace:*",
     "@uiid/utils": "workspace:*"
   },
@@ -55,6 +55,6 @@
     "@uiid/config": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "typescript": "~7.0.2"
+    "typescript": "~7.1.2"
   }
 }
