@@ -8,13 +8,13 @@ import type { BadgeVariants } from "./badge.types";
 type Variant = NonNullable<BadgeVariants["variant"]>;
 type Size = NonNullable<BadgeVariants["size"]>;
 
-const VARIANTS: Variant[] = ["solid", "subtle", "ghost"];
+const VARIANTS: Variant[] = ["subtle", "solid", "ghost"];
 
 const SIZES: Size[] = ["small", "medium", "large"];
 
 export const Default = () => <Badge>New</Badge>;
 
-/* Solid fills, subtle tints, and ghost paints only the text, with or without a hue. */
+/* Subtle, the default, tints, solid fills, and ghost paints only the text, with or without a hue. */
 export const Variants = () => (
   <Stack gap={2}>
     {([undefined, "green"] as const).map((color) => (
@@ -40,15 +40,34 @@ export const Sizes = () => (
   </Group>
 );
 
-/* A hue turns the badge into a tint, with text and border drawn from it. */
+/* Every variant draws its surface, border and text from the one hue. */
 export const Colors = () => (
-  <Group gap={2} wrap>
-    {PALETTE_HUES.map((color) => (
-      <Badge key={color} color={color}>
-        {color}
-      </Badge>
+  <Stack gap={3}>
+    {VARIANTS.map((variant) => (
+      <Group key={variant} gap={2} wrap>
+        {PALETTE_HUES.map((color) => (
+          <Badge key={color} color={color} variant={variant}>
+            {color}
+          </Badge>
+        ))}
+      </Group>
     ))}
-  </Group>
+  </Stack>
+);
+
+/* A mono label lines figures up down a column. */
+export const Mono = () => (
+  <Stack gap={2} ax="end">
+    <Badge family="mono" color="green">
+      +12.4%
+    </Badge>
+    <Badge family="mono" color="red">
+      -3.1%
+    </Badge>
+    <Badge family="mono" color="green">
+      +0.8%
+    </Badge>
+  </Stack>
 );
 
 /*

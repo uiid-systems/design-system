@@ -3,10 +3,12 @@
 .badge {
   --badge-bg: var(--shade-foreground);
   --badge-fg: var(--shade-background);
+  --badge-border-color: transparent;
 
   background-color: var(--badge-bg);
   color: var(--badge-fg);
   display: inline-flex;
+  border: var(--globals-border-width) solid var(--badge-border-color);
   border-radius: var(--badge-border-radius);
   line-height: var(--badge-line-height);
 }
@@ -36,12 +38,13 @@
   padding: var(--badge-size-lg-padding-y) var(--badge-size-lg-padding-x);
 }
 
-/* Uncolored variants, on the same shades as an uncolored Button's variants.
-   `solid` needs no rule here: it is what `.badge` already paints. These sit
-   above `.colored`, so a hue replaces both. */
+/* Uncolored variants, on the page's shades. `solid` needs no rule here: it is
+   what `.badge` already paints. These sit above `.colored`, so a hue replaces
+   both. */
 .variant-subtle {
   --badge-bg: var(--shade-surface);
   --badge-fg: var(--shade-foreground);
+  --badge-border-color: var(--shade-accent);
 }
 .variant-ghost {
   --badge-bg: transparent;
@@ -50,21 +53,29 @@
 
 /* Color variant: a tinted surface, read from the `.palette-<hue>` class that
    @uiid/tokens applies alongside this one. Avatar reuses these vars via
-   `badgeColorStyles`, so it follows the same treatment. It is also the colored
-   `subtle`, which needs no rule of its own. */
+   `badgeColorStyles`, so it follows the same treatment. */
 .colored {
   --badge-bg: var(--palette-tint);
   --badge-fg: var(--palette-on-tint);
 }
 
-/* The other colored treatments outrank `.colored` alone, which keeps the tint
-   the default and leaves Avatar, which never takes a variant, on it. */
+/* The colored variants outrank `.colored` alone, which leaves Avatar, which
+   never takes a variant, on the plain tint. */
 .colored.variant-solid {
   --badge-bg: var(--palette-fill);
   --badge-fg: var(--palette-on-fill);
 }
-/* Keeps the tint's foreground, so a ghost stays legible on its hue's tint as
-   well as on the page. */
+.colored.variant-subtle {
+  --badge-border-color: var(--palette-tint-border);
+}
+/* A ghost sits on the page, so it takes the hue's on-page text color. */
 .colored.variant-ghost {
   --badge-bg: transparent;
+  --badge-fg: var(--palette-text);
+}
+
+/* Neutral's tint is the white Card surface, so a badge on it would all but
+   disappear into a light page. It steps to the tint's hover tone instead. */
+.neutral.variant-subtle {
+  --badge-bg: var(--palette-tint-hover);
 }
