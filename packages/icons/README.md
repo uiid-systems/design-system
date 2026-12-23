@@ -29,7 +29,7 @@ import { GlobeIcon } from "@uiid/design-system/icons";
 | Apps consuming the published design system | `@uiid/design-system/icons/<icon>`        | Same guarantee, reached through the facade — apps depend on `@uiid/design-system`, not on `@uiid/icons`.      |
 | Type positions                             | `import type { Icon } from "@uiid/icons"` | A type-only import is erased at compile time, so it costs a consumer's build nothing.                         |
 
-The subpath is lucide's own icon name, as shown on [lucide.dev/icons](https://lucide.dev/icons) — `@uiid/icons/external-link`, `@uiid/icons/arrow-up-right`. It is not always derivable from the export name: `HomeIcon` lives in `house`, `UserCircleIcon` in `circle-user`, `WrapTextIcon` in `text-wrap`.
+The subpath is lucide's own icon name, as shown on [lucide.dev/icons](https://lucide.dev/icons) — `@uiid/icons/external-link`, `@uiid/icons/arrow-up-right`. It is not always derivable from the export name: `HomeIcon` lives in `house`, `UserCircleIcon` in `circle-user`, `WrapTextIcon` in `text-wrap`. When lucide renames an icon, its old subpath keeps working alongside the new one: `@uiid/icons/bold` and `@uiid/icons/letter-b` export the same icon.
 
 ## Naming
 

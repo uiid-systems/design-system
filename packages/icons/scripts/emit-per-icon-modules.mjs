@@ -1,6 +1,11 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 
-import { PKG_DIR, readIconMap, specifierFor } from "./lucide-icon-map.mjs";
+import {
+  PKG_DIR,
+  readIconMap,
+  readRenamedFiles,
+  specifierFor,
+} from "./lucide-icon-map.mjs";
 
 // Emits one tiny module per icon, so a consumer can reach a single icon without
 // the bundler walking the whole set:
@@ -62,8 +67,21 @@ export function emitPerIconModules({ clean = true } = {}) {
     namesByFile.set(file, names);
   }
 
-  for (const [file, names] of namesByFile) {
-    const specifier = specifierFor(file);
+  // An icon lucide has renamed stays importable from its old subpath, with the
+  // same exports as the new one.
+  const modules = [...namesByFile].map(([file, names]) => ({
+    file,
+    names,
+    specifier: specifierFor(file),
+  }));
+  for (const [file, target] of readRenamedFiles()) {
+    const names = namesByFile.get(target);
+    if (names && !namesByFile.has(file)) {
+      modules.push({ file, names, specifier: specifierFor(target) });
+    }
+  }
+
+  for (const { file, names, specifier } of modules) {
     writeFileSync(
       `${outDir}/${file}.js`,
       `${names
@@ -92,7 +110,7 @@ export function emitPerIconModules({ clean = true } = {}) {
 
   return {
     iconCount: icons.length,
-    moduleCount: namesByFile.size + 1,
+    moduleCount: modules.length + 1,
     outDir,
   };
 }

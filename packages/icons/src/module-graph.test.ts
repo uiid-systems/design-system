@@ -226,6 +226,18 @@ describe("@uiid/icons surface", () => {
     expect(missing).toEqual([]);
   });
 
+  // Lucide 1.95 renamed bold to letter-b and folded trash-2 into trash. Both old
+  // subpaths were already published, so a rename upstream must not remove them.
+  it("keeps the old subpath of an icon lucide has renamed", () => {
+    const read = (file: string) =>
+      readFileSync(`${PKG_DIR}icons/${file}`, "utf8");
+
+    expect(read("bold.js")).toBe(read("letter-b.js"));
+    expect(read("bold.d.ts")).toBe(read("letter-b.d.ts"));
+    expect(read("bold.js")).toContain("default as BoldIcon");
+    expect(read("trash-2.js")).toContain("default as Trash2Icon");
+  });
+
   // Our own icons are reached the same way as lucide's, so consumers never need
   // to know which of the two authored a given icon.
   it("serves uiid's own icons from a subpath too", () => {

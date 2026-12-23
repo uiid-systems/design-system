@@ -50,7 +50,7 @@
     "@uiid/icons": "workspace:*",
     "@uiid/layout": "workspace:*",
     "@uiid/utils": "workspace:*",
-    "react-resizable-panels": "^4.6.4"
+    "react-resizable-panels": "^4.28.0"
   },
   "peerDependencies": {
     "@base-ui/react": "^1.9.0",
