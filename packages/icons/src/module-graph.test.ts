@@ -15,9 +15,9 @@ import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // The whole lucide set is available, but a consumer's build cost must scale with
-// the icons it *uses*, not the ~2,000 available.
+// the icons it *uses*, not the ~2,500 available.
 //
-// lucide-react's root module is a large file of ~1,750 `export … from
+// lucide-react's root module is a large file of ~2,200 `export … from
 // "./icons/*.mjs"` lines plus a namespace re-export of icons/index.mjs, and it is
 // the dominant cost — not the module count. Measured in balance, where this same
 // bug was fixed first, reaching one icon took 70s through the root module and 10s
@@ -133,8 +133,8 @@ describe("@uiid/icons build cost", () => {
     // the documented cost of the barrel, and why everything inside this repo
     // imports the subpath instead.
     //
-    // Fewer modules than export names: aliases share a module, so the ~2,000
-    // names resolve to ~1,768 files.
+    // Fewer modules than export names: aliases share a module, so the ~2,500
+    // names resolve to ~2,200 files.
     expect(graph.lucideRoot).toEqual([]);
     expect(graph.lucideIconFiles).toHaveLength(uniqueIconFiles.size);
     expect(uniqueIconFiles.size).toBeGreaterThan(1700);

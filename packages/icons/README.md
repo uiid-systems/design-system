@@ -2,7 +2,7 @@
 
 > The full lucide icon set plus uiid additions — the single source of truth for icons across the design system.
 
-Import icons from here, never from `lucide-react` directly. That guarantees one icon library at one version, and keeps ~2,000 icon names out of the `@uiid/design-system` component barrel.
+Import icons from here, never from `lucide-react` directly. That guarantees one icon library at one version, and keeps ~2,500 icon names out of the `@uiid/design-system` component barrel.
 
 Every lucide icon is available immediately — there is no allowlist and nothing to regenerate before using one.
 
@@ -37,13 +37,13 @@ Every icon is exposed only under its **`*Icon`** name (`GlobeIcon`, never `Globe
 
 ## What's exported
 
-- **~2,000 lucide icons** — the full set, single-named on the `*Icon` convention.
+- **~2,500 lucide icons** — the full set, single-named on the `*Icon` convention.
 - **`LoadingSpinnerIcon`** — a uiid spinner for loading states, reachable at `@uiid/icons/loading-spinner` like any other icon. It spins via the `[data-animate="spin"]` rule in `@uiid/tokens`, so it needs `@uiid/tokens/globals.css` — the same stylesheet every uiid component requires. This package ships no CSS of its own. Like lucide's icons, it renders `aria-hidden="true"` unless you pass an `aria-*` attribute or a `role`. Unlike lucide's runtime it ignores `title`, which neither type accepts; name it with `aria-label`.
 - **`Icon`, `IconProps`** — the shared icon component and props types. `Icon` is `ComponentType<IconProps>`, so an `icon` prop takes a lucide icon, `LoadingSpinnerIcon`, or your own component that renders an `<svg>` from `IconProps`.
 
 ## Why icons are reached per-module
 
-`lucide-react` ships no `exports` field and no per-icon entry points of its own: its root module is a single large file of ~1,750 `export … from "./icons/<name>.mjs"` lines, plus a namespace re-export of `icons/index.mjs`. Importing anything from that root makes a consumer's bundler pull the whole thing.
+`lucide-react` ships no `exports` field and no per-icon entry points of its own: its root module is a single large file of ~2,200 `export … from "./icons/<name>.mjs"` lines, plus a namespace re-export of `icons/index.mjs`. Importing anything from that root makes a consumer's bundler pull the whole thing.
 
 **The cost is in the build, not the output.** Tree-shaking works correctly either way — the emitted bundle is byte-identical and correctly tiny — so bundle size never reveals the problem. What it costs is build time, as a silent stall in the middle of a build. In balance, where this same bug was diagnosed first, it was a multi-minute stall that took a Storybook production build from 70s to 6s once fixed.
 
