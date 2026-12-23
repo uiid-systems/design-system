@@ -12,7 +12,11 @@
   background-color: var(--palette-tint);
   color: var(--palette-on-tint);
   border-radius: var(--globals-border-radius);
-  border: var(--globals-border-width) solid var(--palette-tint-border);
+  /*
+   * Halfway back to the surface, so the edge stays quiet in both schemes and at
+   * every hue. Mixed here because buttons and inputs read the token at full strength.
+   */
+  border: var(--globals-border-width) solid color-mix(in oklab, var(--palette-tint-border) 50%, var(--palette-tint));
   padding: var(--globals-padding-y) var(--globals-padding-x);
 
   /** @todo compose this */
@@ -44,7 +48,7 @@
 }
 
 /*
- * Opt-in with `shadow`. Ghost and shell are shadowless on their own account and
+ * On by default; `shadow={false}` drops it. Ghost and shell are shadowless on their own account and
  * declared below, so they win when both are set.
  */
 .shadow {

@@ -5,11 +5,11 @@
 Use Card when you want to:
 
 - Group related content behind a single surface with consistent padding and border
-- Lift the card off the page with `shadow`. Cards are flat by default; Dialog, Drawer, Popover, Tooltip and the Select and Combobox popups set it for their floating surfaces
+- Lift content off the page: every card has a subtle shadow by default. Pass `shadow={false}` for a flat card
 - Compose a header from any combination of `title`, `description`, and `action` — pass only the props you need
 - Add a flush `thumbnail` above the header (image, illustration, chart). It fills the card's width by default (`w="full"`); `ThumbnailProps={{ w: null }}` releases it
 - Place a `footer` below the body — typically a row of actions. No divider by default; opt in with `FooterProps={{ separator: true }}`. Dialog, Drawer and Popover turn it on for their footers
-- Strip the chrome for inline placements — remove the padding with `p={0}` and the border with `b={0}` (style the background directly if you need it transparent)
+- Strip the chrome for inline placements — remove the padding with `p={0}` the border with `b={0}` and the shadow with `shadow={false}` (style the background directly if you need it transparent)
 - Fill the height left in its parent with `grow`: the card takes the parent's leftover space and the body takes what's left under the header, so a full-height page body (a split view, a document viewer) needs no `calc(100dvh - …)`. The parent has to bound its height. `InnerContainerProps={{ grow: false }}` keeps the body at its content height
 - Fill a page's main content area with `variant="shell"`: the header is the page header (title, description, actions) and `children` is the page body. It's `w="full"` (pass another `w` to size it yourself), pads at `p={6}`, has no border, radius or shadow, and stays transparent until you pass `color`. A plain-text title renders as an `<h2>` at `size={4}` `weight="medium"`, the description stays at `size={0}` and sits 3 units below it (half the shell's gap), and the two cap at 720px. It spaces the header from the body, and the body's children from each other, at `gap={6}`; `p` and `gap` override the container, `InnerContainerProps={{ gap }}` the body. Breadcrumbs and the sidebar sit outside the shell. See the `Shell` example
 - Render as a different element (`<a>`, `<article>`, `<button>`) via the `render` prop. An element with an `href` (a link) gains a scale-on-hover affordance automatically; a `<button>` does not
@@ -32,4 +32,4 @@ The card publishes its inline padding as `--card-padding-inline-start` and `--ca
 
 - Every slot is optional, and a slot mounts on what React paints, not on truthiness. `0` fills it; `false`, `""` and a list with nothing renderable in it leave no element behind, so `description={isDraft && "Draft"}` is safe.
 - `children` on `TitleProps`, `DescriptionProps` or `ActionProps` replaces that slot's content only when it renders something; `false`, `""` or an empty list falls back to the slot prop.
-- `shadow` never needs combining with `variant="ghost"` or `variant="shell"`. Both are shadowless and ignore it.
+- `variant="ghost"` and `variant="shell"` are shadowless and ignore `shadow`, so neither needs `shadow={false}`.

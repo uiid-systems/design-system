@@ -205,11 +205,11 @@ describe("Menu surface", () => {
   });
 
   it("lifts the popup Card with the shadow Select's popup wears", async () => {
-    // The shadow class is the one a `Card` gains from `shadow`.
+    // The shadow class is the one a `Card` loses with `shadow={false}`.
     const { getByTestId, unmount } = render(
       <>
-        <Card data-testid="flat" />
-        <Card data-testid="lifted" shadow />
+        <Card data-testid="flat" shadow={false} />
+        <Card data-testid="lifted" />
       </>,
     );
     const flat = new Set(getByTestId("flat").classList);

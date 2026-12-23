@@ -37,7 +37,7 @@ export const Card = ({
   footer,
   variant,
   color,
-  shadow = false,
+  shadow = true,
   className,
   HeaderProps,
   TitleProps,
