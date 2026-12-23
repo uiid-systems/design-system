@@ -10,6 +10,7 @@ pnpm add @uiid/design-system @base-ui/react
 
 ```tsx
 import { Button, Group, Stack, Text } from "@uiid/design-system";
+
 import "@uiid/design-system/globals.css";
 
 export default function App() {
