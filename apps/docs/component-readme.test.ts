@@ -155,11 +155,12 @@ describe("the home page", () => {
     const links = [...home.matchAll(/\]\(([^)\s]*README\.md[^)\s]*)\)/g)];
     expect(links.length).toBeGreaterThan(0);
     for (const [, href] of links) {
-      const route = readmeLinkToRoute(href);
+      // A component has a page when its directory has a README.
+      const [, pkg, component] = readmeLinkToRoute(href)
+        .split("#")[0]
+        .split("/");
       expect(
-        fs.existsSync(
-          path.join(PACKAGES, route.replace(/^\/([^/]+)\//, "$1/src/")),
-        ),
+        fs.existsSync(path.join(PACKAGES, pkg, "src", component, "README.md")),
         href,
       ).toBe(true);
     }
