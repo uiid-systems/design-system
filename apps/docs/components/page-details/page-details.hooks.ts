@@ -7,7 +7,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
  * outlives a navigation and not a reload. Only a click or the shortcut sets it.
  *
  * Until the user chooses, details is open wherever the page area has room for both: the docs keep their contents list
- * in it. The server can't measure, so it renders details open, and `shell.module.css` hides an open panel nobody chose
+ * in it on a narrow window. The server can't measure, so it renders details open, and `shell.module.css` hides an open panel nobody chose
  * where there is no room.
  *
  * One value isn't worth a state library. If the app adds one, this can move into it.
