@@ -1,0 +1,10 @@
+/* The lists are plain: no bullets, and no indent but the one a nested list is given here. Unlayered, so a padding style prop would lose to the reset. */
+.toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc-list .toc-list {
+  padding-inline-start: 0.75rem;
+}

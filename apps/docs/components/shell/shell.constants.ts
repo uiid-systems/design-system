@@ -1,4 +1,6 @@
-export const SHELL_SPACING = 3;
 export const SHELL_BORDER_WIDTH = 1;
-/** Height in px of every `ShellBar`, bottom border included. */
-export const SHELL_BAR_HEIGHT = 52;
+/** The elements a screen reader reads banners out from. */
+export const SHELL_ANNOUNCER_ID = "shell-announcer";
+export const SHELL_URGENT_ANNOUNCER_ID = "shell-announcer-urgent";
+/** The page's `<main>`, which the skip link goes to. */
+export const SHELL_MAIN_ID = "main-content";

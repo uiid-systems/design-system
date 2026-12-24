@@ -1,7 +1,6 @@
-import { Stack } from "@uiid/design-system";
 import type { Metadata } from "next";
 
-import { Markdown } from "@/components/docs";
+import { DocsPage, Markdown } from "@/components/docs";
 
 export const metadata: Metadata = {
   title: "Changelog",
@@ -9,8 +8,8 @@ export const metadata: Metadata = {
 
 export default function ChangelogPage() {
   return (
-    <Stack data-slot="changelog-page" pb={32} w="full">
+    <DocsPage>
       <Markdown file="CHANGELOG.md" />
-    </Stack>
+    </DocsPage>
   );
 }

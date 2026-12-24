@@ -1,89 +1,123 @@
-/*
- * What the shell needs that a UIID prop doesn't cover: a viewport that never
- * scrolls, and the sidebar's slide.
- */
-
-.shell-root {
-  --shell-sidebar-width: 280px;
-  --shell-transition: var(--globals-transition-duration) var(--globals-transition-easing);
-
-  position: relative;
-}
-
 /* The viewport never scrolls; the sidebar and the main row do. */
 .shell-body {
+  /* `Stack` is inline-flex, which leaves a gap for text descenders under the body and makes the document scroll. */
+  display: flex;
   overflow: hidden;
 }
 
+/* Sets the sidebar's variables, which `sidebar-provider.module.css` lists. The sidebar fills the row below. */
+.shell-frame {
+  --sidebar-height: 100%;
+}
+
+/* The sidebar and the page, side by side. They share the height a banner leaves, whatever the banner's height. */
+.shell-content {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* The header and the page's parts, in a column. It fills the space beside the sidebar. */
+.shell-page {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
 /*
- * Opening and closing the sidebar.
- *
- * The shell arranges three components it doesn't own, so it addresses them by
- * their `data-slot`: `sidebar`, `header` and `main`.
- *
- * The sidebar sits over the inner column's leading edge, out of the flow.
- * The column itself never moves or resizes, so the header's trailing side
- * and the main row's scrollbar stay exactly where they are. Only what sits
- * against the sidebar slides, by a transform: the sidebar, the header's
- * leading group, and the main row's children.
- *
- * The one layout change is the main row's padding, which makes room for the
- * sidebar in a single step. The page is laid out once per toggle rather than
- * on every frame, as an animated width would have it. The row clips sideways
- * so its children can slide without a scrollbar appearing.
- *
- * `visibility` flips once the slide ends, which takes a closed sidebar's
- * links out of the tab order and away from screen readers.
- *
- * The state is `data-sidebar="closed"` on `<html>`, which the sidebar owns;
- * see sidebar.hooks.ts.
- *
- * The slide assumes a left-to-right page: `translateX` is physical, so a
- * right-to-left shell would need its direction flipped.
+ * A page with details is a grid: the header across the top, then the page's parts in one column and details beside all
+ * of them. A part the page leaves out takes no height. Details never makes a row taller; it scrolls inside its own
+ * height. Depends on the slots `header`, `page-banner`, `main`, `page-footer` and `page-details`.
  */
-.shell-root [data-slot="sidebar"] {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: var(--shell-sidebar-width);
+.shell-page:has(> [data-slot="page-details"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  container: shell-page / inline-size;
 }
 
-.shell-root [data-slot="main"] {
-  overflow-x: hidden;
-  padding-inline-end: var(--shell-sidebar-width);
+.shell-page [data-slot="header"]:has(~ [data-slot="page-details"]) {
+  grid-area: 1 / 1 / auto / -1;
 }
 
-.shell-root [data-slot="header"] > :first-child,
-.shell-root [data-slot="main"] > * {
-  transform: translateX(var(--shell-sidebar-width));
+.shell-page [data-slot="page-details"] {
+  grid-area: 2 / 2 / -1 / auto;
+  /* Over anything the page positions. */
+  z-index: 1;
 }
 
-:root[data-sidebar="closed"] .shell-root {
-  [data-slot="sidebar"] {
-    transform: translateX(-100%);
+.shell-page [data-slot="page-details"] ~ [data-slot="page-banner"] {
+  grid-area: 2 / 1;
+}
+
+.shell-page [data-slot="page-details"] ~ [data-slot="main"] {
+  grid-area: 3 / 1;
+}
+
+.shell-page [data-slot="page-details"] ~ [data-slot="page-footer"] {
+  grid-area: 4 / 1;
+}
+
+/*
+ * Beside details the page would be too narrow to read, so details takes the page's place until it is closed. The page
+ * keeps its size and scroll position, and Tab can't reach it underneath. This measures the room the sidebar leaves, not
+ * the window.
+ */
+@container shell-page (width < 44rem) {
+  /* Open only by default, which the server can't measure for: it stays closed here until the user opens it. */
+  .shell-page [data-slot="page-details"][data-open]:not([data-chosen]) {
+    width: 0;
     visibility: hidden;
   }
 
-  [data-slot="main"] {
-    padding-inline-end: 0;
+  .shell-page [data-slot="page-details"][data-open][data-chosen] {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: auto;
   }
 
-  [data-slot="header"] > :first-child,
-  [data-slot="main"] > * {
-    transform: none;
+  .shell-page [data-slot="page-details"][data-open][data-chosen] [data-slot="page-details-body"] {
+    width: 100%;
+    border-inline-start: 0;
+  }
+
+  .shell-page [data-slot="page-details"][data-open][data-chosen] > [data-slot="resize-handle"] {
+    display: none;
+  }
+
+  .shell-page [data-slot="page-details"][data-open][data-chosen] ~ :is([data-slot="page-banner"], [data-slot="main"], [data-slot="page-footer"]) {
+    visibility: hidden;
   }
 }
 
-/* Under reduced motion the sidebar snaps. */
-@media (prefers-reduced-motion: no-preference) {
-  .shell-root [data-slot="sidebar"] {
-    transition:
-      transform var(--shell-transition),
-      visibility var(--globals-transition-duration);
-  }
+.shell-banner {
+  background-color: var(--shade-surface);
+  /* A long link or id wraps rather than running past the edge. */
+  overflow-wrap: anywhere;
+}
 
-  .shell-root [data-slot="header"] > :first-child,
-  .shell-root [data-slot="main"] > * {
-    transition: transform var(--shell-transition);
-  }
+/* For screen readers only. */
+.shell-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Over everything, and off the top of the window until it has focus. */
+.shell-skip-link {
+  position: fixed;
+  inset-block-start: calc(var(--spacing-unit) * 2);
+  inset-inline-start: calc(var(--spacing-unit) * 2);
+  z-index: var(--globals-z-index-popup);
+}
+
+.shell-skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* The skip link puts focus here to set where Tab goes on from. It isn't a control, so it has no ring. Depends on the slots `main-content` and `page-details`. */
+.shell-frame :is([data-slot="main-content"], [data-slot="page-details"]):focus {
+  outline: none;
 }

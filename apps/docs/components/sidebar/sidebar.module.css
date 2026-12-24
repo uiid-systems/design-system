@@ -1,32 +1,58 @@
+/* The sidebar and the page, side by side. The provider's wrapper has no layout of its own; the shell sets its height. */
+.sidebar-provider {
+  display: flex;
+  width: 100%;
+}
+
 /*
- * What the sidebar needs that a UIID prop doesn't cover: its scroll track,
- * the hover underlines and the group chevron. Where the sidebar sits and how
- * it slides belong to whatever lays it out; see shell.module.css.
+ * The docs' own look for the links inside a group: shorter rows, and muted until hovered, focused or current, so a long
+ * component list reads as one quiet block under its group. Depends on the slots `sidebar-sub-item`,
+ * `sidebar-sub-item-row` and `sidebar-item-text`.
  */
-
-/* Long navigation scrolls here, not on the page. */
-.sidebar-nav {
-  overflow-y: auto;
+.sidebar-provider [data-slot="sidebar-sub-item"] {
+  --sidebar-row-height: 1.625rem;
 }
 
-.sidebar-group-trigger {
-  cursor: pointer;
+/* The row takes its height from a style prop, in a layer. This rule is unlayered, so it wins. */
+.sidebar-provider [data-slot="sidebar-sub-item-row"] {
+  height: var(--sidebar-row-height);
 }
 
-.sidebar-group-trigger:hover .sidebar-group-label {
-  text-decoration-line: underline;
+.sidebar-provider [data-slot="sidebar-sub-item"] [data-slot="sidebar-item-text"] {
+  color: var(--shade-muted);
 }
 
-/* A sidebar link is underlined only while it is hovered. */
-.sidebar-link {
-  text-decoration-line: none;
+.sidebar-provider [data-slot="sidebar-sub-item"]:is([data-active], :hover, :focus-within) [data-slot="sidebar-item-text"] {
+  color: var(--shade-foreground);
 }
 
-.sidebar-link:hover {
-  text-decoration-line: underline;
+/*
+ * Smaller icons for the docs. The icon keeps its 16px box, so it stays centred in the collapsed sidebar and the labels
+ * keep one left edge. Depends on the slots `sidebar-item-icon` and `sidebar-group-chevron`.
+ */
+.sidebar-provider [data-slot="sidebar-item-icon"] {
+  align-items: center;
+  justify-content: center;
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
 }
 
-/* `:where()` keeps this below the no-flash style, which must win before hydration. */
-:where(.sidebar-group-trigger[data-panel-open]) .sidebar-group-chevron {
-  rotate: 90deg;
+.sidebar-provider [data-slot="sidebar-item-icon"] > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.sidebar-provider [data-slot="sidebar-group-chevron"] {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* A wider gap between a row's icon and its label than the shell's 8px gutter. Depends on the slot `sidebar-item-text`. */
+.sidebar-provider [data-slot="sidebar-item-text"]:not([data-iconless]) {
+  --sidebar-item-text-start: calc(var(--sidebar-item-inset) + var(--sidebar-icon-size) + 0.75rem);
+}
+
+/* A group's own label, not the links inside it. Depends on the slots `sidebar-group`, `sidebar-item-text` and `sidebar-item-label`. */
+.sidebar-provider [data-slot="sidebar-group"] > [data-slot="sidebar-item-text"] [data-slot="sidebar-item-label"] {
+  font-weight: 700;
 }

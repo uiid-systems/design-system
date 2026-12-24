@@ -1,22 +1,8 @@
-import { Breadcrumbs } from "@/components/breadcrumbs";
-import { SidebarToggle } from "@/components/sidebar";
-
 import type { HeaderProps } from "./header.types";
-import { HeaderGroup, HeaderRoot } from "./subcomponents";
+import { HeaderRoot } from "./subcomponents";
 
-/**
- * The page header: the sidebar toggle and the breadcrumb trail at the leading
- * end, and its `children` at the trailing end.
- */
+/** The bar over the page. Its `children` sit apart, at its two ends. */
 export const Header = ({ children, ...props }: HeaderProps) => {
-  return (
-    <HeaderRoot {...props}>
-      <HeaderGroup ay="center">
-        <SidebarToggle />
-        <Breadcrumbs />
-      </HeaderGroup>
-      {children}
-    </HeaderRoot>
-  );
+  return <HeaderRoot {...props}>{children}</HeaderRoot>;
 };
 Header.displayName = "Header";

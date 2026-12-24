@@ -20,7 +20,9 @@
     ],
     "paths": {
       "@/*": ["./*"]
-    }
+    },
+    // The copied shell's pure helpers import each other with `.ts`, so Node can run them without a build.
+    "allowImportingTsExtensions": true
   },
   "include": [
     "next-env.d.ts",

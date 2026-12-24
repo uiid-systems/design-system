@@ -1,0 +1,842 @@
+/* Above the page's pinned chrome, below popups. */
+.sidebar {
+  /*
+   * Wider than any panel, so it stays the same as the sidebar's width changes. The surface's edge moves by transform
+   * alone, and would jump if this changed too.
+   */
+  --sidebar-surface-width: max(100rem, var(--sidebar-effective-width));
+  /* SIDEBAR_ROW_HEIGHT and SIDEBAR_PADDING in `sidebar.constants.ts`. */
+  --sidebar-row-height: 2rem;
+  --sidebar-padding: 0.75rem;
+  /* Between a row's icon and its text, and after its trailing content. */
+  --sidebar-row-gutter: 0.5rem;
+  --sidebar-row-width: calc(var(--sidebar-width) - 2 * var(--sidebar-padding));
+
+  position: sticky;
+  inset-block-start: 0;
+  z-index: calc(var(--globals-z-index-sticky) + 1);
+  flex-shrink: 0;
+  width: var(--sidebar-width);
+  height: var(--sidebar-height, 100svh);
+}
+
+.sidebar[data-collapsed] {
+  width: var(--sidebar-width-icon);
+}
+
+/* Keep after the collapsed rule so an open panel wins. */
+.sidebar[data-panel-open] {
+  width: calc(var(--sidebar-width-icon) + var(--sidebar-width-panel));
+}
+
+.sidebar-surface {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--sidebar-surface-width);
+  overflow: clip;
+  background-color: var(--shade-background);
+  transform: translateX(calc(var(--sidebar-effective-width) - var(--sidebar-surface-width)));
+}
+
+.sidebar-surface-content {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--sidebar-surface-width);
+  transform: translateX(calc(var(--sidebar-surface-width) - var(--sidebar-effective-width)));
+}
+
+.sidebar-column {
+  width: var(--sidebar-width);
+  height: 100%;
+}
+
+.sidebar[data-collapsed] .sidebar-column {
+  width: var(--sidebar-width-icon);
+}
+
+/* Registered so it can transition. Not inherited, so animating it restyles only the inset, not the whole page. */
+@property --sidebar-page-edge {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/*
+ * The start margin follows the surface's edge while the right edge stays put. LTR only, as the surface's transform is.
+ * Layout containment anchors fixed descendants here, so the effective width they offset themselves by is 0.
+ */
+.sidebar-inset {
+  --sidebar-effective-width: 0px;
+  --sidebar-page-edge: var(--sidebar-edge);
+
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--sidebar-height, 100svh);
+  margin-inline-start: calc(var(--sidebar-page-edge) - var(--sidebar-edge));
+  contain: layout;
+  /* Fixed descendants parked off its edges, like a closed drawer, can't overflow it. No scroll container. */
+  overflow-x: clip;
+}
+
+/* Positioned against the surface's content, so an app can write the panel anywhere inside `Sidebar`. */
+.sidebar-panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--sidebar-width-icon);
+  display: flex;
+  width: var(--sidebar-width-panel);
+  opacity: 0;
+  transform: translateX(0.75rem);
+  visibility: hidden;
+}
+
+.sidebar-panel[data-open] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+.sidebar-panel-inner {
+  min-width: 0;
+}
+
+.sidebar-panel-header {
+  flex-shrink: 0;
+}
+
+.sidebar-panel-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-panel-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/*
+ * A classic scrollbar doesn't fit beside the rail's 32px rows: it would scroll the rail sideways and cover
+ * the rows' edges. The rail still scrolls with the wheel, the trackpad and focus. The content keeps its
+ * expanded width, so the surface's edge clips the fading labels rather than the scroller.
+ */
+.sidebar[data-collapsed] .sidebar-content {
+  width: var(--sidebar-width);
+  overflow-x: hidden;
+  scrollbar-width: none;
+
+  /* Safari before 18.2 ignores `scrollbar-width`. */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Its content takes the rail's width, so an app's divider ends at the rail; the fading labels have their own. */
+.sidebar[data-collapsed] .sidebar-content > * {
+  width: calc(var(--sidebar-width-icon) - 2 * var(--sidebar-padding));
+}
+
+.sidebar-header,
+.sidebar-footer {
+  flex-shrink: 0;
+}
+
+/*
+ * The logo is the button's only svg, so the design system's icon height sizes it: 20px tall. Inside the
+ * button's border, the padding starts it at the rows' 12px inset, in line with their icons.
+ */
+.sidebar-brand {
+  --globals-icon-size: 1.25rem;
+  --forms-size-sm-padding-x: calc(var(--sidebar-item-inset) - var(--globals-border-width));
+  --sidebar-item-inset: 0.75rem;
+}
+
+.sidebar-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* They end where the resize handle starts, so the handle doesn't cover their scrollbars. The rows stay where they were. */
+.sidebar:not([data-collapsed]) .sidebar-content,
+.sidebar .sidebar-panel-body {
+  --sidebar-resize-handle-width: 0.5rem;
+
+  margin-inline-end: var(--sidebar-resize-handle-width);
+  padding-inline-end: calc(var(--sidebar-padding) - var(--sidebar-resize-handle-width));
+}
+
+.sidebar-item,
+.sidebar-section {
+  position: relative;
+}
+
+/*
+ * 12px of padding and this 12px inset centre every icon 32px from the edge, the middle of the 64px rail, in both states.
+ * SidebarSubList's `ml` assumes it. The account trigger takes `.sidebar-item-row` outside a section.
+ */
+.sidebar-item,
+.sidebar-account-menu-trigger {
+  --sidebar-item-inset: 0.75rem;
+}
+
+/*
+ * Menu popups are portaled out of the sidebar, so they set these too. The highlight sits halfway between
+ * the accent and halftone shades: the design system has no shade between them.
+ */
+.sidebar-item,
+.sidebar-account-menu-trigger,
+.sidebar-workspace-switcher-trigger,
+.sidebar-workspace-switcher-popup,
+.sidebar-account-menu-popup,
+.sidebar-flyout-popup {
+  --sidebar-icon-size: 1rem;
+  --sidebar-highlight: color-mix(in oklch, var(--shade-accent), var(--shade-halftone));
+}
+
+.sidebar-sub-item {
+  --sidebar-item-inset: 1.25rem;
+  /* SidebarSubList's `pl={2}`, between the guide line and the rows. */
+  --sidebar-guide-gap: 0.5rem;
+}
+
+/*
+ * Darkens the guide line beside the current page: back across the gap and the line's 1px, centred on the label and
+ * as tall as a line one type step below it.
+ */
+.sidebar-sub-item-guide {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-1 * (var(--sidebar-guide-gap) + 1px));
+  height: calc(var(--text--1-font-size) * var(--text--1-line-height));
+  margin-block: auto;
+}
+
+/* No background transition: a fade splits the highlight between two rows as the pointer moves. */
+.sidebar-item-row {
+  position: relative;
+  margin: 0;
+  padding-block: 0;
+  padding-inline-start: var(--sidebar-item-inset);
+  background: none;
+  color: var(--shade-foreground);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Covers the 2px list gap, so hover doesn't drop between rows. */
+.sidebar-item-row::after {
+  content: "";
+  position: absolute;
+  inset: -1px 0;
+}
+
+/* The menus' `[data-highlighted]` items share this colour: their items set it as their `option` tint. */
+.sidebar-item-row:hover {
+  background-color: var(--sidebar-highlight);
+}
+
+/* Inset, so the scrolling content doesn't clip it. */
+.sidebar-item-row:focus-visible {
+  outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
+  outline-offset: calc(var(--globals-outline-width) * -1);
+}
+
+/*
+ * A ring, not a border, so the row keeps its size. It takes the halftone shade of the sidebar's Separators.
+ * Expanded, an active group's child carries it, not the header. In the rail the child is hidden, so the
+ * group's icon does.
+ */
+[data-active]:not([data-slot="sidebar-group"]) > .sidebar-item-row,
+[data-active][data-rail] > .sidebar-item-row {
+  background-color: var(--shade-surface);
+  box-shadow: inset 0 0 0 var(--globals-border-width) var(--globals-border-color);
+}
+
+/* Forced colours drop the fill and the ring, which would leave the current page unmarked. Thinner than the focus ring, and never in its place. */
+@media (forced-colors: active) {
+  [data-active]:not([data-slot="sidebar-group"]) > .sidebar-item-row:not(:focus-visible),
+  [data-active][data-rail] > .sidebar-item-row:not(:focus-visible),
+  .sidebar-flyout-item[data-active]:not(:focus-visible) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
+[data-disabled] > .sidebar-item-row {
+  opacity: var(--globals-disabled-opacity);
+  background: none;
+  cursor: default;
+}
+
+/* Where a row's text starts. The account trigger takes it too, so its name lines up with the labels above it. */
+.sidebar-item-text,
+.sidebar-account-menu-trigger {
+  --sidebar-item-text-start: calc(var(--sidebar-item-inset) + var(--sidebar-icon-size) + var(--sidebar-row-gutter));
+}
+
+/* Laid over the row, outside its element, so it survives a group swapping its element. Clicks pass through. */
+.sidebar-item-text {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--sidebar-item-text-start) var(--sidebar-row-gutter);
+  display: flex;
+  align-items: center;
+  gap: var(--sidebar-row-gutter);
+  height: var(--sidebar-row-height);
+  color: var(--shade-foreground);
+  pointer-events: none;
+}
+
+.sidebar-item-text[data-iconless] {
+  --sidebar-item-text-start: var(--sidebar-item-inset);
+}
+
+.sidebar-item-text[data-rail] {
+  inset-inline-end: auto;
+  width: calc(var(--sidebar-row-width) - var(--sidebar-item-text-start) - var(--sidebar-row-gutter));
+}
+
+[data-disabled] > .sidebar-item-text {
+  opacity: var(--globals-disabled-opacity);
+}
+
+.sidebar-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-item-icon {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--shade-muted);
+}
+
+.sidebar-item-icon-svg,
+.sidebar-item-trailing > svg {
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
+}
+
+.sidebar-item-trailing > svg {
+  flex-shrink: 0;
+  color: var(--shade-muted);
+}
+
+/* A disabled row's trailing mark, like a lock, is smaller than a chevron, centred in the same 16px slot. */
+:is([data-disabled] > .sidebar-item-text, .sidebar-flyout-item[data-disabled]) > .sidebar-item-trailing > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-inline: 0.125rem;
+}
+
+.sidebar-item-row:hover .sidebar-item-icon {
+  color: light-dark(var(--color-neutral-700), var(--color-neutral-300));
+}
+
+[data-active] > .sidebar-item-row .sidebar-item-icon {
+  color: var(--shade-foreground);
+}
+
+[data-disabled] > .sidebar-item-row .sidebar-item-icon {
+  color: var(--shade-muted);
+}
+
+.sidebar-item-dot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  translate: 50% -50%;
+}
+
+/* The name beside it truncates first. */
+.sidebar-label-badge {
+  flex-shrink: 0;
+}
+
+[data-open] > .sidebar-item-text .sidebar-group-chevron {
+  rotate: 90deg;
+}
+
+/*
+ * In the rail the next item's row takes the sub-list's place, so the sub-list leaves at once, taking no room,
+ * rather than fading over that row. It stays mounted, so it fades back in as the sidebar expands.
+ */
+.sidebar-group-panel[data-rail] {
+  max-height: 0;
+}
+
+/*
+ * Only the rail shows it, in place of the hidden label: short and centred under the icons, and centred in the space
+ * between the sections (the content's 16px gap above, the section's 4px gap below).
+ */
+.sidebar-section > .sidebar-section-separator {
+  --sidebar-rail-separator-width: 1.5rem;
+
+  align-self: center;
+  width: var(--sidebar-rail-separator-width);
+  margin-block: -0.375rem 0.375rem;
+}
+
+.sidebar-section > .sidebar-section-separator:not([data-rail]) {
+  display: none;
+}
+
+.sidebar-section-label[data-rail] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  white-space: nowrap;
+}
+
+.sidebar-trigger-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* In the rail the trigger is its icon or avatar alone, so the text starts where the trigger ends. */
+.sidebar-trigger-text[data-rail] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 100%;
+  width: calc(var(--sidebar-row-width) - 100% - var(--sidebar-row-gutter));
+}
+
+/* Takes no room in the rail, while its content fades where it was. */
+.sidebar-rail-hidden {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sidebar-rail-hidden[data-rail] {
+  width: 0;
+  white-space: nowrap;
+}
+
+.sidebar-rail-fade[data-rail] {
+  opacity: 0;
+  transform: translateX(-0.5rem);
+  visibility: hidden;
+}
+
+/* Under reduced motion the chevron snaps, as the design system's Collapsible panel does. */
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar-group-chevron {
+    transition: rotate var(--globals-transition-duration) var(--globals-transition-easing);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar-surface,
+  .sidebar-surface-content {
+    transition: transform var(--sidebar-edge-transition);
+  }
+
+  /* Same curve and duration as the surface's transform. */
+  .sidebar-inset {
+    transition: --sidebar-page-edge var(--sidebar-edge-transition);
+  }
+
+  /* The edge stays under the pointer while the user drags it. */
+  :root[data-resizing] :is(.sidebar-surface, .sidebar-surface-content, .sidebar-inset) {
+    transition: none;
+  }
+
+  .sidebar-rail-fade {
+    transition:
+      opacity var(--sidebar-enter-duration) var(--sidebar-ease-out),
+      transform var(--sidebar-enter-duration) var(--sidebar-ease-out);
+  }
+
+  .sidebar-rail-fade[data-rail] {
+    transition:
+      opacity var(--sidebar-exit-duration) var(--sidebar-ease-out),
+      transform 0s linear var(--sidebar-exit-duration),
+      visibility 0s linear var(--sidebar-exit-duration);
+  }
+
+  /* As another panel opens, this one keeps its own width until it has faded out. */
+  .sidebar-panel {
+    transition:
+      opacity var(--sidebar-exit-duration) var(--sidebar-ease-out),
+      transform 0s linear var(--sidebar-exit-duration),
+      visibility 0s linear var(--sidebar-exit-duration),
+      width 0s linear var(--sidebar-exit-duration);
+  }
+
+  /* In the rail a section's label sits over its first row, so it leaves at once rather than fading over it. */
+  .sidebar-section-label[data-rail] {
+    transition: none;
+  }
+
+  .sidebar-panel[data-open] {
+    transition:
+      opacity var(--sidebar-panel-enter-duration) var(--sidebar-ease-out),
+      transform var(--sidebar-panel-enter-duration) var(--sidebar-ease-out);
+  }
+
+  .sidebar[data-enter="rail"] .sidebar-panel[data-open] {
+    transition: none;
+  }
+
+  .sidebar[data-enter="switch"] .sidebar-panel[data-open] {
+    transition: opacity var(--sidebar-panel-enter-duration) var(--sidebar-ease-out);
+  }
+}
+
+/* These restate the design system's `popup` composition, which collapses its own transition under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-account-menu-popup,
+  .sidebar-flyout-popup {
+    --globals-transition-duration: 0ms;
+  }
+}
+/* The icon alone in a 40px square, at the expanded inset: 12px of footer padding and 12px of row inset centre it in the 64px rail. */
+.sidebar-account-menu-trigger-rail {
+  align-self: flex-start;
+}
+
+/* Expanded, the name sits at the rows' text start, measured from the trigger's edge rather than flowing after the icon. */
+.sidebar-account-menu-trigger > .sidebar-trigger-text:not([data-rail]) {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--sidebar-item-text-start) var(--sidebar-row-gutter);
+}
+
+/*
+ * The 20px avatar at a 10px inset, inside the header's 12px padding, centres it 32px from the edge in both states,
+ * as the rows' 16px icons are. In the rail the trigger is a 40px square: 10px, the avatar, then 10px.
+ */
+.sidebar-workspace-switcher-trigger {
+  --sidebar-item-inset: 0.625rem;
+}
+
+.sidebar-workspace-switcher-trigger-rail {
+  align-self: flex-start;
+}
+
+/*
+ * The palette's tint pair turned inside out: a dark square with light initials in light mode, and the reverse in
+ * dark mode. Emerald's own fill is a light mint in both.
+ */
+.sidebar-workspace-switcher-avatar {
+  flex-shrink: 0;
+  background-color: var(--palette-on-tint);
+  color: var(--palette-tint);
+}
+
+/* A step below the design system's smallest text (`size={-1}`, 12px), which crowds the trigger's 20px square. */
+.sidebar-workspace-switcher-avatar-initials-compact {
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/*
+ * Wider than the design system's 20rem picker cap. The design system's own max-width still holds it to the room on
+ * screen. Every section's content starts 16px in: the list's rows sit 8px into it and pad 8px more.
+ */
+.sidebar-workspace-switcher-popup {
+  --popup-layer-popup-max-width: 34rem;
+  --list-item-padding-x: 0.5rem;
+  width: 34rem;
+}
+
+/*
+ * The search box is the popup's only field and holds focus while it's open, so the row drops the ghost surface's
+ * hover and focus fills, edge and ring: the caret shows where focus is.
+ */
+.sidebar-workspace-switcher-search {
+  --forms-bg-hover: transparent;
+  --forms-bg-focus: transparent;
+  --forms-border-color: transparent;
+  --forms-focus-color: transparent;
+  padding-block: 0.625rem;
+}
+
+/* The design system's message row adds 8px of its own, so the text lines up with the avatars and the search icon. */
+.sidebar-workspace-switcher-status {
+  padding: 0.25rem 0.5rem 0;
+  color: var(--shade-muted);
+}
+
+/*
+ * Rows highlight in the sidebar's own hover colour with no fade, as the account menu's items do. `option` sits in
+ * a later layer, so the duration it reads is zeroed rather than its `transition` overridden.
+ */
+.sidebar-workspace-switcher-list {
+  --palette-tint-hover: var(--sidebar-highlight);
+  --globals-transition-duration: 0ms;
+  padding-inline: 0.5rem;
+  padding-block-end: 0.5rem;
+}
+
+/* With nothing to list, the empty message sits right under the count. */
+.sidebar-workspace-switcher-list:empty {
+  padding-block-end: 0;
+}
+
+.sidebar-workspace-switcher-row-text {
+  min-width: 0;
+}
+
+.sidebar-workspace-switcher-row-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The design system darkens this on a highlighted option, so the text keeps its contrast against the highlight. */
+.sidebar-workspace-switcher-row-muted {
+  color: var(--popup-layer-item-muted-color, var(--shade-muted));
+}
+
+.sidebar-workspace-switcher-row-end {
+  flex-shrink: 0;
+}
+
+.sidebar-workspace-switcher-check {
+  --list-icon-size: 1rem;
+}
+
+/* Base UI keeps the empty message mounted, so its spacing sits on the box, which shows only when nothing matches. */
+/*
+ * The message's label shrinks to its text, so the box measures the popup's width from the empty element instead.
+ * The design system's message row already insets it 8px, so it spans the popup as the rows' highlight does.
+ */
+.sidebar-workspace-switcher-empty {
+  container-type: inline-size;
+}
+
+.sidebar-workspace-switcher-empty-box {
+  box-sizing: border-box;
+  width: calc(100cqi - 1rem);
+  border: var(--globals-border-width) dashed var(--globals-border-color);
+  color: var(--shade-muted);
+}
+
+.sidebar-workspace-switcher-footer-item {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--shade-foreground);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sidebar-workspace-switcher-footer-item:hover {
+  background-color: var(--sidebar-highlight);
+}
+
+.sidebar-workspace-switcher-footer-item:focus-visible {
+  outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
+  outline-offset: calc(var(--globals-outline-width) * -1);
+}
+
+.sidebar-workspace-switcher-footer-item-icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  color: var(--shade-muted);
+}
+
+/*
+ * The account menu and the rail's flyout take the design system's `popup-positioner`, `popup` and `option` compositions,
+ * restated here in the design system's compositions layer rather than composed. The app compiles this module from source,
+ * and Turbopack rejects `composes` inside `@layer`, which wraps both this module (the app's PostCSS) and
+ * the design system's compositions module. Keep these in step with the design system's own.
+ */
+@layer uiid.compositions {
+  .sidebar-account-menu-positioner,
+  .sidebar-flyout-positioner {
+    display: flex;
+    z-index: var(--globals-z-index-popup);
+    outline: 0;
+  }
+
+  :is(.sidebar-account-menu-positioner, .sidebar-flyout-positioner)[hidden] {
+    display: none;
+  }
+
+  .sidebar-account-menu-popup,
+  .sidebar-flyout-popup {
+    transform-origin: var(--transform-origin, center);
+    transition:
+      transform var(--globals-transition-duration) var(--globals-transition-easing),
+      opacity var(--globals-transition-duration) var(--globals-transition-easing);
+
+    &:where([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      transform: scale(var(--globals-transform-scale-down));
+    }
+
+    &:where([data-instant]) {
+      transition-duration: 0ms;
+    }
+  }
+
+  .sidebar-account-menu-item,
+  .sidebar-flyout-item {
+    padding: var(--list-item-padding-y) var(--list-item-padding-x);
+    border-radius: var(--globals-border-radius);
+    transition: background-color var(--globals-transition-duration) ease-in-out;
+    cursor: pointer;
+
+    &:where(:disabled, [disabled], [data-disabled], [aria-disabled="true"]) {
+      opacity: var(--globals-disabled-opacity);
+      pointer-events: none;
+    }
+
+    &:where([data-highlighted], :focus-visible) {
+      background-color: var(--palette-tint-hover, var(--shade-accent));
+    }
+  }
+}
+
+/* Capped at the room Base UI leaves on screen. The Card's body scrolls, as Popover's does, so the Card itself never clips. */
+.sidebar-account-menu-popup,
+.sidebar-flyout-popup {
+  max-width: var(--available-width);
+  max-height: var(--available-height);
+}
+
+:is(.sidebar-account-menu-popup, .sidebar-flyout-popup) > [data-slot="card-inner-container"] {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Base UI focuses the popup when it opens without the keyboard. The highlighted item shows where focus is. */
+:is(.sidebar-account-menu-popup, .sidebar-flyout-popup):focus {
+  outline: none;
+}
+
+/*
+ * 32px rows, as in the sidebar. The `option` composition's block padding would add to the label's line.
+ * No background transition, as on the sidebar rows: a fade splits the highlight between two items as
+ * the pointer moves. `option` sits in a later layer, so its duration and highlight are set through the
+ * variables it reads rather than overridden. The highlight matches the sidebar rows' hover.
+ */
+.sidebar-account-menu-item,
+.sidebar-flyout-item {
+  --palette-tint-hover: var(--sidebar-highlight);
+  --list-item-padding-x: calc(var(--spacing-unit) * 3);
+  --list-item-padding-y: 0;
+  --globals-transition-duration: 0ms;
+
+  min-height: 2rem;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing-unit) * 2);
+  color: var(--shade-foreground);
+  text-decoration: none;
+}
+
+:is(.sidebar-account-menu-item, .sidebar-flyout-item):focus {
+  outline: none;
+}
+
+:is(.sidebar-account-menu-item, .sidebar-flyout-item)[data-highlighted] :is(.sidebar-account-menu-item-icon, .sidebar-item-icon) {
+  color: var(--shade-foreground);
+}
+
+/* The highlight alone is the current page's fill too, so keyboard focus also gets the rows' inset ring. */
+.sidebar-flyout-item:focus-visible {
+  outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
+  outline-offset: calc(var(--globals-outline-width) * -1);
+}
+
+/* The pointer doesn't highlight the flyout's items through Base UI, so it can't move focus. */
+.sidebar-flyout-item:hover {
+  background-color: var(--sidebar-highlight);
+}
+
+.sidebar-account-menu-popup {
+  min-width: 15rem;
+}
+
+.sidebar-account-menu-header {
+  overflow-wrap: anywhere;
+}
+
+.sidebar-account-menu-item-icon {
+  flex-shrink: 0;
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
+  color: var(--shade-muted);
+}
+
+/* Between groups, Base UI sets `--popup-width` and `--popup-height` to the old size, then the new one, then back to `auto`. */
+.sidebar-flyout-popup {
+  width: var(--popup-width, auto);
+  height: var(--popup-height, auto);
+  min-width: 12rem;
+}
+
+/* The popup is already the surface shade, so the current page fills with the highlight instead. */
+.sidebar-flyout-item[data-active] {
+  background-color: var(--sidebar-highlight);
+}
+
+/* Clips the outgoing group's rows as they leave. */
+.sidebar-flyout-viewport {
+  position: relative;
+  overflow: clip;
+}
+
+/*
+ * Base UI positions its snapshot of the outgoing group absolutely, so it would shrink to its content and pull
+ * each badge in beside its label. Stretched to the viewport, its rows keep their width as they fade.
+ */
+.sidebar-flyout-viewport > [data-previous] {
+  inset-inline: 0;
+}
+
+/*
+ * Between icons the flyout slides to the new icon, resizes, and cross-fades its rows. Base UI sets `data-instant`
+ * once a switch has finished, and on a dismissal, so neither animates.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar-flyout-positioner:not([data-instant]) {
+    transition: top var(--globals-transition-duration) var(--globals-transition-easing);
+  }
+
+  /*
+   * Base UI hands the size back to `auto` once the popup's own transitions end, so the resize runs on the popup.
+   * The `popup` composition sets `transition` from a later layer, so only `!important` adds to it.
+   * `numeric-only` makes Base UI's first step, from `auto` to the old size, snap: interpolated, it would resolve
+   * `auto` against the new rows and start from the new size.
+   */
+  .sidebar-flyout-popup:not([data-instant]) {
+    interpolate-size: numeric-only;
+    transition:
+      transform var(--globals-transition-duration) var(--globals-transition-easing),
+      opacity var(--globals-transition-duration) var(--globals-transition-easing),
+      width var(--globals-transition-duration) var(--globals-transition-easing),
+      height var(--globals-transition-duration) var(--globals-transition-easing) !important;
+  }
+
+  /* A classic scrollbar would flash while the height grows. */
+  .sidebar-flyout-popup:has([data-transitioning]) > [data-slot="card-inner-container"] {
+    overflow-y: hidden;
+  }
+
+  .sidebar-flyout-viewport:not([data-instant]) > :is([data-current], [data-previous]) {
+    transition: opacity var(--globals-transition-duration) var(--globals-transition-easing);
+  }
+
+  .sidebar-flyout-viewport > [data-current][data-starting-style],
+  .sidebar-flyout-viewport > [data-previous][data-ending-style] {
+    opacity: 0;
+  }
+}

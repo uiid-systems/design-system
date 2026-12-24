@@ -1,87 +1,42 @@
-# App shell
+# Docs shell
 
-A page layout for a Next.js app: a sidebar, a header with breadcrumbs and a main area. One file, `nav.ts`, lists the pages, and the sidebar and breadcrumbs are filled from it.
+The docs app's layout started as a copy of the page shell: a sidebar that collapses to icons and can be resized, a header with breadcrumbs, a page area, a details panel and a sticky footer. One file, `nav.ts`, lists the pages, and the sidebar, the breadcrumbs and the pager are filled from it.
 
-The docs app is the working example. There is no installer and no package: to use the shell in another app, copy it.
+The copy belongs to the docs app and is free to differ from the shell it came from. Nothing keeps the two in step, so a fix made in one has to be made in the other by hand.
 
 ## What it is made of
 
-| Path                      | What it does                                          |
-| ------------------------- | ----------------------------------------------------- |
-| `components/shell/`       | The frame: where the sidebar, header and content sit  |
-| `components/sidebar/`     | The navigation list, with groups that open and close  |
-| `components/header/`      | The top bar, holding the breadcrumbs and your links   |
-| `components/breadcrumbs/` | The trail from the home page to the current page      |
-| `components/main/`        | The content area                                      |
-| `lib/nav.ts`              | The types for `nav.ts` and the helpers that read it   |
-| `nav.ts`                  | Your pages. The only file you edit to change the menu |
+| Path                        | What it does                                                                  | Changed for docs                                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation/`               | The sidebar's own parts and state, and the nav model                          | A focus ring on the collapsed sidebar's flyout rows, a mark for the current page in forced colours, and three lint fixes                                   |
+| `components/shell/`         | The frame: where the sidebar, header and page sit                             | A details panel nobody opened stays closed on a narrow page                                                                                                |
+| `components/sidebar/`       | The docs sidebar, mapped from `nav.ts`                                        | Site name beside the logo, no account menu, every group open, the docs' own row styles, no `[` and `]` shortcuts                                           |
+| `components/header/`        | The top bar, holding the breadcrumbs and the project links                    | No                                                                                                                                                         |
+| `components/breadcrumbs/`   | The trail from the home page to the current page                              | Home first, and no crumb for a group                                                                                                                       |
+| `components/main/`          | The page area                                                                 | No                                                                                                                                                         |
+| `components/page-details/`  | The panel on the right, which holds the table of contents                     | Open by default where there is room, closes when a link in it is followed or a page arrives while it covers the page, and keeps focus on something visible |
+| `components/page-footer/`   | The sticky bar under the page, which holds the pager                          | No                                                                                                                                                         |
+| `components/resize-handle/` | The handle on a panel's edge, and the script that restores saved widths       | A focus mark in forced colours                                                                                                                             |
+| `components/docs/`          | What only the docs have: examples, markdown, the pager, the table of contents | Not part of the shell                                                                                                                                      |
+| `constants.ts`              | The layout's shared spacing, and the site's name                              | Site name and description added                                                                                                                            |
 
-## Use it in another Next.js app
+## Add a page
 
-The app needs the App Router, TypeScript and the `@/*` import alias pointing at its root, and no Tailwind, whose base styles clash with the design system. `npx create-next-app@latest my-app --ts --app --no-src-dir --no-tailwind` makes one.
+1. Add a line to `nav.ts`, in its package's group.
+2. Create `app/(components)/{package}/{component}/page.mdx`.
+3. For a new group, add its icon to `components/sidebar/sidebar.icons.ts`. The collapsed sidebar shows only icons, so the typecheck fails without one.
 
-1. Install the dependencies: `npm install @uiid/design-system @uiid/icons jotai`.
-2. Copy the five component folders above from `apps/docs/components/` into your app's `components/`.
-3. Copy `apps/docs/lib/nav.ts` into your app's `lib/`.
-4. Create `nav.ts` at the root of your app (see below).
-5. Replace the contents of `app/globals.css` with `@import "@uiid/design-system/globals.css";`.
-6. Wrap your pages with the shell in `app/layout.tsx` (see below).
+`nav.test.ts` checks the tree's ids and routes, that the nav and the `app/` folder name the same pages, the breadcrumb trail and the pager's order. The other tests beside it cover the table of contents, the details panel's open state and the resize helpers. Tests sit at the app's root because the root test run collects `apps/docs/*.test.ts`, and not the folders under `components/`.
 
-The copied files are yours. Nothing keeps them in step with this repo, so change them freely.
+## How a docs page is laid out
 
-## nav.ts
+`DocsPage`, in `components/docs/`, wraps every page except the not-found page, which uses the shell's `Main`. It renders three siblings the shell lays out: the table of contents in the details panel, the page, and the pager in the sticky footer. It passes no title: a page's `<h1>` is the first heading of the markdown it renders. `mdx-components.tsx` applies it to every MDX page, and the home page and the changelog render it themselves.
 
-```ts
-import type { NavEntry } from "@/lib/nav";
+The table of contents is built on the server, so the panel is in the page's HTML and open from the first paint. `toSections`, in `components/docs/toc.ts`, reads an MDX page's `##` and `###` headings and its titled examples. MDX hands the wrapper the compiled page as one component it has not called, so `toSections` calls it once to read its elements. `toc.test.ts` covers it. A page with no sections, such as Home, gets no panel and no toggle in the header.
 
-export const NAV: NavEntry[] = [
-  { label: "Home", href: "/" },
-  {
-    label: "Guides",
-    href: "/guides",
-    items: [
-      { label: "Getting Started", href: "/guides/getting-started" },
-      { label: "Next Steps", href: "/guides/next-steps" },
-    ],
-  },
-];
-```
+## Known gaps
 
-An entry is a page (`label` and `href`) or a group (`label` and `items`, one level deep). A group may have its own `href`, which gives it a page and a breadcrumb.
-
-To add a page, add an entry here and create the route in `app/`. Page names are written in this file and nowhere else.
-
-## app/layout.tsx
-
-```tsx
-import "./globals.css";
-import { Geist, Geist_Mono } from "next/font/google";
-
-import { Header } from "@/components/header";
-import { Main } from "@/components/main";
-import { Shell, ShellBody } from "@/components/shell";
-import { Sidebar, SidebarScript } from "@/components/sidebar";
-
-// The design system reads its fonts from these two CSS variables.
-const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
-const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
-
-export default function RootLayout({
-  children,
-}: Readonly<React.PropsWithChildren>) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <SidebarScript />
-      </head>
-      <ShellBody className={`${sans.variable} ${mono.variable}`}>
-        <Shell sidebar={<Sidebar title="My App" />} header={<Header />}>
-          <Main>{children}</Main>
-        </Shell>
-      </ShellBody>
-    </html>
-  );
-}
-```
-
-`SidebarScript` restores the sidebar's saved open or closed state before the page paints, so it does not flash. It is an inline script: under a content security policy, pass it the request nonce (`<SidebarScript nonce={nonce} />`) rather than allowing `unsafe-inline`. Links for the header, such as a repository link, go in as `Header`'s children.
+- Some of the copied shell is unused here: the global banner and its announcer in `components/shell/`, page panels in the sidebar, and the account menu and workspace switcher's types and styles in `navigation/`. They are left in so the copy stays easy to compare with the shell.
+- Resizing a panel needs a drag or the keyboard. A pointer that can't drag can only reset the width, with a double-click.
+- The sidebar's collapsed state and its open groups are not saved, so a reload brings back the expanded sidebar with every group open. Only widths are saved.
+- The sidebar has no small-screen mode. On a phone the expanded sidebar leaves the page very little room until it is collapsed.

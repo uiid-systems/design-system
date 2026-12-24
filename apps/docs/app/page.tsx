@@ -1,11 +1,9 @@
-import { Stack } from "@uiid/design-system";
-
-import { Markdown } from "@/components/docs";
+import { DocsPage, Markdown } from "@/components/docs";
 
 export default function HomePage() {
   return (
-    <Stack data-slot="home-page" pb={32} w="full">
+    <DocsPage>
       <Markdown file="README.md" />
-    </Stack>
+    </DocsPage>
   );
 }

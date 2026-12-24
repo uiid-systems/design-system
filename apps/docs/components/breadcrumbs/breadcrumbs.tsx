@@ -4,22 +4,21 @@ import { Breadcrumbs as UiidBreadcrumbs } from "@uiid/design-system";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { buildNavTrail } from "@/lib/nav";
-import { NAV } from "@/nav";
-
 import type { BreadcrumbsProps } from "./breadcrumbs.types";
+import { breadcrumbItems } from "./breadcrumbs.utils";
 
-/**
- * The breadcrumb trail for the current route, built from the project's nav
- * config (`@/nav`). Each crumb's label and link come from its nav entry.
- */
-export const Breadcrumbs = (props: BreadcrumbsProps) => {
-  const pathname = usePathname();
-  const items = buildNavTrail(NAV, pathname).map(({ label, href }) => ({
-    label,
-    value: href,
-  }));
+/** The trail for the current route. A page outside the nav renders none. */
+export const Breadcrumbs = ({ panels, ...props }: BreadcrumbsProps) => {
+  const items = breadcrumbItems(panels, usePathname() ?? "");
+  if (items.length === 0) return null;
 
-  return <UiidBreadcrumbs items={items} linkAs={Link} {...props} />;
+  return (
+    <UiidBreadcrumbs
+      aria-label="Breadcrumbs"
+      items={items}
+      linkAs={Link}
+      {...props}
+    />
+  );
 };
 Breadcrumbs.displayName = "Breadcrumbs";
