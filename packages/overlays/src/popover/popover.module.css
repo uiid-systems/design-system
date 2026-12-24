@@ -6,6 +6,29 @@
   composes: composes-trigger from global;
 }
 
+/*
+ * Paint only. A popover is non-modal by default, so the dim takes no pointer
+ * events and a press on the page still lands on the page. A modal popover
+ * blocks presses with Base UI's own internal backdrop, which leaves the
+ * trigger pressable, so this one stays out of the way there too.
+ *
+ * The shared scrim turns absolute on iOS, which suits a page whose scroll is
+ * locked. Behind a popover the page can still scroll, even a modal one: Base
+ * UI locks scroll for a popover opened by touch only when it is as wide as
+ * the screen. So the dim stays fixed to the screen.
+ */
+.popover-backdrop {
+  composes: composes-backdrop from global;
+  --backdrop-opacity: var(--popover-backdrop-opacity);
+  position: fixed;
+  z-index: var(--popover-backdrop-z-index);
+  pointer-events: none;
+}
+
+.popover-backdrop[data-modal] {
+  --backdrop-opacity: var(--popover-backdrop-modal-opacity);
+}
+
 .popover-positioner {
   composes: composes-popup-positioner from global;
 }

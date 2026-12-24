@@ -233,9 +233,10 @@
    * tokens.
    *
    * --backdrop-opacity sets the cover for one overlay. Dialog and Drawer leave
-   * it unset and take --globals-backdrop-opacity; the form and menu popups set
-   * the lighter --globals-backdrop-subtle-opacity, since a dialog owns the
-   * screen where an open list is still a field in a form being read.
+   * it unset and take --globals-backdrop-opacity; the form and menu popups and
+   * a non-modal Popover set the lighter --globals-backdrop-subtle-opacity,
+   * since a dialog owns the screen where an open list is still a field in a
+   * form being read.
    */
   .composes-backdrop {
     position: fixed;

@@ -27,6 +27,8 @@ export const Playground: Story = {
   ),
 };
 
+export const Backdrop: Story = { render: () => <Examples.Backdrop /> };
+
 export const Positioning: Story = { render: () => <Examples.Positioning /> };
 
 export const HeaderVariants: Story = {

@@ -23,6 +23,29 @@ export const Default = () => (
   </Popover>
 );
 
+/*
+ * The open popover dims the page behind it, more heavily when it is modal
+ * and blocks presses on the page.
+ * Paint only: `backdrop={false}` changes how it looks, never how it behaves.
+ */
+export const Backdrop = () => (
+  <Group gap={2}>
+    <Popover trigger={<Button>Dims the page</Button>} title="Default">
+      {BODY}
+    </Popover>
+    <Popover trigger={<Button>Modal</Button>} title="Modal" modal>
+      {BODY}
+    </Popover>
+    <Popover
+      trigger={<Button>Sits quietly</Button>}
+      title="No backdrop"
+      backdrop={false}
+    >
+      {BODY}
+    </Popover>
+  </Group>
+);
+
 /** Positioning is forwarded to the Base UI positioner via `PositionerProps`. */
 export const Positioning = () => (
   <Group gap={2}>
