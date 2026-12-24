@@ -242,9 +242,10 @@ The popup renders a [`Card`](../../../cards/src/card/README.md), so `PopupProps`
 - `--popup-layer-popup-max-width` caps the popup's width.
 - `--popup-layer-item-muted-color` colors a row's secondary text. It reaches an item's `description` too, when it is set on `:root` or on the popup.
 - `--forms-focus-color` colors the focus ring.
-- `--select-backdrop-opacity` and `--select-backdrop-z-index` set the backdrop's dim and its layer.
+- `--select-backdrop-opacity` and `--select-backdrop-z-index` set the backdrop's dim and its layer for Select alone.
+- `--globals-backdrop-subtle-opacity` sets the dim for every form and menu popup.
 
-The first three work here as they do on [`Combobox`](../combobox/README.md), which describes them in full. The backdrop's dim is lighter than a dialog's: a dialog owns the screen, where a select is still one field in a form the reader needs to keep their place in.
+The first three work here as they do on [`Combobox`](../combobox/README.md), which describes them in full. The backdrop is the scrim Dialog and Drawer draw, the same colour at a lighter cover: a dialog owns the screen, where a select is still one field in a form the reader needs to keep their place in.
 
 ## Accessibility
 
@@ -273,7 +274,3 @@ The first three work here as they do on [`Combobox`](../combobox/README.md), whi
 - The rows sit inside the Card's inner container, so `gap`, `ax` and `ay` on `PopupProps` don't move them.
 - A `render` of your own in `PopupProps` replaces the `Card`. Layout props passed beside it then reach your element as plain attributes.
 - The scroll arrows follow the `alignItemWithTrigger` prop, not the position Base UI ends up using. When Base UI falls back to anchoring an aligned popup below the trigger on its own (a trigger near the top or bottom of the viewport, too little room, or a pinch-zoomed Safari), the arrows stay and the scrollbar stays hidden.
-
-### Packages
-
-- The backdrop uses Select's own `--select-backdrop-*` tokens, so `@uiid/forms` does not depend on `@uiid/overlays`. Theme a select's dim with those tokens, not the dialog's.

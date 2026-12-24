@@ -9,6 +9,7 @@ import {
   AutocompleteRoot,
   AutocompleteInput,
   AutocompletePortal,
+  AutocompleteBackdrop,
   AutocompletePositioner,
   AutocompletePopup,
   AutocompleteList,
@@ -33,10 +34,12 @@ export function Autocomplete<Value = string>({
   required,
   onFocus,
   onBlur,
+  backdrop = true,
   RootProps,
   InputProps,
   InputGroupProps,
   PortalProps,
+  BackdropProps,
   PositionerProps,
   PopupProps,
   ListProps,
@@ -100,6 +103,7 @@ export function Autocomplete<Value = string>({
       />
 
       <AutocompletePortal {...PortalProps}>
+        {backdrop && <AutocompleteBackdrop {...BackdropProps} />}
         <AutocompletePositioner {...PositionerProps}>
           <AutocompletePopup {...PopupProps} {...definedProps({ color })}>
             <AutocompleteList {...ListProps}>

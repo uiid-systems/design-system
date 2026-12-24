@@ -4,6 +4,12 @@
   position: relative;
 }
 
+/* An open list dims the page behind it. The input is still being typed in, so
+   it sits above that dim, level with the list. */
+.input-group-root[data-popup-open] {
+  z-index: var(--globals-z-index-popup);
+}
+
 .input-group-action {
   all: unset;
   cursor: text;
