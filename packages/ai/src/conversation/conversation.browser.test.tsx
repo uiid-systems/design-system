@@ -32,6 +32,11 @@ describe.skipIf(server.browser !== "chromium")(
       });
     };
 
+    const twoFrames = () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+
     const centerOffset = (button: HTMLElement, root: HTMLElement) => {
       const b = button.getBoundingClientRect();
       const r = root.getBoundingClientRect();
@@ -58,11 +63,14 @@ describe.skipIf(server.browser !== "chromium")(
         '[data-slot="conversation-viewport"]',
       )!;
 
-      // Pinned at the bottom, then scrolled up, which is what shows the button.
-      viewport.scrollTo({ top: viewport.scrollHeight, behavior: "instant" });
+      /* Sizing the root makes the content overflow, and the hook's resize
+         observer then jumps to the bottom. Scrolling up only after that jump's
+         scroll event has run is what releases the pin and shows the button. */
+      await expect.poll(() => viewport.scrollTop).toBeGreaterThan(0);
       await expect
         .poll(() => viewport.scrollTop + viewport.clientHeight)
         .toBeGreaterThanOrEqual(viewport.scrollHeight - 1);
+      await twoFrames();
       viewport.scrollTo({ top: 0, behavior: "instant" });
 
       const locator = page.getByRole("button", { name: "Scroll to bottom" });
