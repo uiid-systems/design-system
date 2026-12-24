@@ -1,11 +1,47 @@
 # ConditionalRender
 
-> Wraps children in a provided element when a condition is true; otherwise renders the children alone. Hoists the `{cond ? <Wrapper>{kids}</Wrapper> : kids}` pattern out of the JSX so the children only have to be written once.
+> Wraps its children in an element when a condition is true, and renders the children alone when it is false.
 
-Pair with [`SwitchRender`](../switch-render/README.md) when you need to choose between two wrappers instead of "wrap or don't."
+```tsx
+import { ConditionalRender } from "@uiid/design-system";
 
-Use ConditionalRender when you want to:
+<ConditionalRender condition={!!href} render={<a href={href} />}>
+  Read more
+</ConditionalRender>;
+```
 
-- Wrap text in a link only when an `href` is provided
-- Add an analytics, tracking, or theming wrapper only in certain environments
-- Toggle a wrapper element without restructuring the children tree
+`ConditionalRender` is also exported from `@uiid/layout`. It replaces the `{cond ? <Wrapper>{kids}</Wrapper> : kids}` pattern, so you write the children once. To choose between two wrappers instead of wrapping or not, use [`SwitchRender`](../switch-render/README.md).
+
+## Examples
+
+### Condition is true
+
+When `condition` is true, the children render inside the `render` element. The element keeps its own props.
+
+<!-- example: Wrapped -->
+
+### Condition is false
+
+When `condition` is false, the children render alone with no wrapper.
+
+<!-- example: Unwrapped -->
+
+### A link only when there is an href
+
+Derive the condition from your data to wrap text in a link only when an `href` is provided. The same pattern adds an analytics, tracking or theming wrapper only in certain environments.
+
+<!-- example: ConditionalLink -->
+
+## Props
+
+| Prop        | Type           | Default  | Description                                          |
+| ----------- | -------------- | -------- | ---------------------------------------------------- |
+| `condition` | `boolean`      | required | When true, the children are wrapped in `render`.     |
+| `render`    | `ReactElement` | required | The wrapper element used when the condition is true. |
+| `children`  | `ReactNode`    | none     | The content, rendered with or without the wrapper.   |
+
+ConditionalRender takes no other props. Put props for the wrapper on the `render` element.
+
+## Gotchas
+
+- If you pass no children, a true condition renders the `render` element with its own children. A false condition renders nothing.

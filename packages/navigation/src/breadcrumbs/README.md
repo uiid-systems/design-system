@@ -1,18 +1,9 @@
 # Breadcrumbs
 
-> A trail of links from the site root to the current page. Renders a `<nav>` landmark around an ordered list, with every crumb but the last as a link and the last marked as the current page.
-
-Use Breadcrumbs when you want to:
-
-- Show where the current page sits in a hierarchy, from an array of `{ label, value }` items
-- Render each link through a router's component, such as Next.js `Link`, with `linkAs`
-- Put an icon before a crumb's label with `icon`
-- Compose a trail by hand, such as with a custom separator, from the exported subcomponents
-
-## Quick Reference
+> A trail of links from the site root to the current page. Every crumb but the last is a link, and the last is marked as the current page.
 
 ```tsx
-import { Breadcrumbs } from "@uiid/navigation";
+import { Breadcrumbs } from "@uiid/design-system";
 
 <Breadcrumbs
   items={[
@@ -20,40 +11,76 @@ import { Breadcrumbs } from "@uiid/navigation";
     { label: "Components", value: "/components" },
     { label: "Breadcrumbs", value: "/components/breadcrumbs" },
   ]}
-/>
-
-// Router links
-<Breadcrumbs items={items} linkAs={Link} />
+/>;
 ```
+
+`Breadcrumbs` is also exported from `@uiid/navigation`. Use it to show where the current page sits in a hierarchy.
+
+## Examples
+
+### Basic
+
+Pass `items`, root first. Each item has a `label` and a `value`, which is the crumb's `href`. The last item is the current page and renders as plain text.
+
+<!-- example: Basic -->
+
+### With an icon
+
+An item's `icon` is drawn before its label.
+
+<!-- example: WithIcon -->
+
+### Router links
+
+`linkAs` is the component each link renders as, such as Next.js `Link`. It receives `href` and `children`.
+
+```tsx
+import Link from "next/link";
+
+<Breadcrumbs items={items} linkAs={Link} />;
+```
+
+### Composed from parts
+
+Build the trail by hand from the parts when you need something the `items` array can't express, such as a custom separator. See [Composition](#composition).
+
+<!-- example: Composed -->
 
 ## Props
 
-| Prop     | Type                    | Default | Description                                                         |
-| -------- | ----------------------- | ------- | ------------------------------------------------------------------- |
-| `items`  | `BreadcrumbsItemData[]` | —       | The trail, root first (required). The last item is the current page |
-| `linkAs` | `ComponentType \| "a"`  | `"a"`   | Component each link renders as. It receives `href` and `children`   |
+| Prop     | Type                    | Default  | Description                                                            |
+| -------- | ----------------------- | -------- | ---------------------------------------------------------------------- |
+| `items`  | `BreadcrumbsItemData[]` | required | The trail, root first. The last item is the current page.              |
+| `linkAs` | `ComponentType \| "a"`  | `"a"`    | The component each link renders as. It receives `href` and `children`. |
 
-Remaining props, including `Box` layout props and `aria-label`, are spread onto the `<nav>`.
+Every other prop, including `Box` layout props and `aria-label`, goes to the root `<nav>`.
 
-Each `BreadcrumbsItemData` is `{ label: string; value: string; icon?: Icon }`. `value` is the crumb's `href` and its React key, so keep values unique.
+### BreadcrumbsItemData
+
+| Prop    | Type     | Default  | Description                                                    |
+| ------- | -------- | -------- | -------------------------------------------------------------- |
+| `label` | `string` | required | The crumb's text.                                              |
+| `value` | `string` | required | The crumb's `href`. Also its React key, so keep values unique. |
+| `icon`  | `Icon`   | none     | An icon shown before the label.                                |
 
 ## Composition
 
-`BreadcrumbsContainer`, `BreadcrumbsList`, `BreadcrumbsItem` and `BreadcrumbsSeparator` build the same markup by hand. `BreadcrumbsList` is a wrapping `Group` rendered as an `<ol>`, so it takes Group's layout props. A hand-built trail must set `aria-current="page"` on its last item itself.
+The parts build the same markup by hand.
 
-`BreadcrumbsSeparator` renders `/` unless given children.
-
-## Data Slots
-
-| Slot                    | Element                       |
-| ----------------------- | ----------------------------- |
-| `breadcrumbs`           | Root `<nav>`                  |
-| `breadcrumbs-list`      | The `<ol>`                    |
-| `breadcrumbs-item`      | Each crumb's `<li>`           |
-| `breadcrumbs-separator` | The `<li>` between two crumbs |
+| Part                   | Data slot               | What it is for                                                                                                                     |
+| ---------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `BreadcrumbsContainer` | `breadcrumbs`           | The root `<nav>`. Takes `Box` layout props.                                                                                        |
+| `BreadcrumbsList`      | `breadcrumbs-list`      | The `<ol>`. It is a wrapping `Group`, so it takes Group's layout props, plus the `<ol>` attributes `start`, `reversed` and `type`. |
+| `BreadcrumbsItem`      | `breadcrumbs-item`      | A crumb's `<li>`. Put a link or plain text inside it.                                                                              |
+| `BreadcrumbsSeparator` | `breadcrumbs-separator` | The `<li>` between two crumbs. Renders `/` unless given children.                                                                  |
 
 ## Accessibility
 
-- The root is a `<nav>` landmark labelled "breadcrumbs"; pass `aria-label` to rename it.
-- The last crumb is plain text, not a link, and its `<li>` has `aria-current="page"`.
-- Separators are `aria-hidden` and `role="presentation"`, so screen readers read only the crumbs.
+- **The root is a `<nav>` landmark labelled "breadcrumbs".** Pass `aria-label` to rename it.
+- **The last crumb is the current page.** It is plain text, not a link, and its `<li>` has `aria-current="page"`.
+- **Separators are hidden from screen readers.** They are `aria-hidden` and `role="presentation"`, so only the crumbs are read.
+
+## Gotchas
+
+- A hand-built trail must set `aria-current="page"` on its last `BreadcrumbsItem` itself.
+- `value` is used as the React key. Two items with the same `value` collide.

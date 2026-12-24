@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@uiid/buttons";
 import { Group, Stack } from "@uiid/layout";
 import { useState } from "react";

@@ -1,11 +1,51 @@
 # SwitchRender
 
-> Picks one of two wrapper elements based on a boolean and renders the children inside it. The two-branch sibling of [`ConditionalRender`](../conditional-render/README.md), which is wrap-or-pass-through.
+> Picks one of two wrapper elements from a boolean and renders its children inside the one it picks.
 
-Used internally by [`Separator`](../separator/README.md) to swap between a `Group` (horizontal) and a `Stack` (vertical) without duplicating its children.
+```tsx
+import { Group, Stack, SwitchRender } from "@uiid/design-system";
 
-Use SwitchRender when you want to:
+<SwitchRender
+  condition={isHorizontal}
+  render={{ true: <Group gap={2} />, false: <Stack gap={2} /> }}
+>
+  {items}
+</SwitchRender>;
+```
 
-- Render children inside one of two semantic wrappers based on a prop (e.g. `Stack` vs. `Group`, `<button>` vs. `<a>`, mobile vs. desktop layout)
-- Switch the rendered container at runtime without restructuring the JSX
-- Avoid writing the same `children` twice in a ternary
+`SwitchRender` is also exported from `@uiid/layout`. Use it to switch the container at runtime without writing the same children twice in a ternary, for example `Stack` or `Group`, `<button>` or `<a>`, or a mobile or desktop layout. To wrap or not wrap in a single element, use [`ConditionalRender`](../conditional-render/README.md).
+
+## Examples
+
+### Condition is true
+
+When `condition` is true, the children render inside the `render.true` element.
+
+<!-- example: TrueBranch -->
+
+### Condition is false
+
+When `condition` is false, the children render inside the `render.false` element.
+
+<!-- example: FalseBranch -->
+
+### Switching orientation
+
+The same children laid out in a `Group` or a `Stack`. [`Separator`](../separator/README.md) uses this internally to switch between a horizontal and a vertical layout without duplicating its children.
+
+<!-- example: Orientation -->
+
+## Props
+
+| Prop        | Type                                          | Default  | Description                                           |
+| ----------- | --------------------------------------------- | -------- | ----------------------------------------------------- |
+| `condition` | `boolean`                                     | required | Selects which wrapper element is used.                |
+| `render`    | `{ true: ReactElement; false: ReactElement }` | required | The wrapper elements for the true and false branches. |
+| `children`  | `ReactNode`                                   | none     | The content rendered inside the chosen wrapper.       |
+
+Every other prop goes to the chosen wrapper element.
+
+## Gotchas
+
+- Props you pass to SwitchRender merge with the chosen wrapper's own. `className` is joined, `style` is merged, and an event handler on both runs both, SwitchRender's first. Any other prop on SwitchRender replaces the wrapper's.
+- If you pass no children, the chosen wrapper keeps its own children.

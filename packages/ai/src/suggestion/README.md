@@ -1,19 +1,47 @@
 # Suggestion
 
-> A canned prompt the reader can send with one press. It is a [`Button`](../../../buttons/src/button/README.md) with subtle, pill and small defaults and a `data-slot`, and nothing else.
-
-Use Suggestion when you want to:
-
-- Offer a few starting prompts under an empty conversation
-- Offer follow-ups under the last reply
-
-Reach for `Button` when the thing pressed is not a prompt to send.
-
-## Usage
+> A canned prompt the reader can send with one press. Use a few as starting prompts under an empty conversation, or as follow-ups under the last reply.
 
 ```tsx
-import { Suggestion } from "@uiid/ai";
-import { Group } from "@uiid/layout";
+import { Suggestion } from "@uiid/design-system";
+
+<Suggestion onClick={() => send("Summarize this page")}>
+  Summarize this page
+</Suggestion>;
+```
+
+`Suggestion` is also exported from `@uiid/ai`. It is a [`Button`](../../../buttons/src/button/README.md) with subtle, pill and small defaults and a `data-slot`, and nothing else. When the thing pressed is not a prompt to send, use `Button`.
+
+## Examples
+
+### Basic
+
+The text is `children` and `onClick` is the native handler, so close over the text in the `map`. A `Group` with `wrap` lays the pills out.
+
+<!-- example: Basic -->
+
+### Under an empty state
+
+Put the pills after a [`ConversationEmptyState`](../conversation/README.md), at the foot of the empty region where the first message will land. `ax="center"` on the `Group` centers them.
+
+<!-- example: WithEmptyState -->
+
+## Props
+
+Suggestion has no props of its own. It changes three of `Button`'s defaults:
+
+| Prop      | Type                                         | Default    | Description                |
+| --------- | -------------------------------------------- | ---------- | -------------------------- |
+| `variant` | `"subtle" \| "ghost"`                        | `"subtle"` | How strong the surface is. |
+| `shape`   | `"pill" \| "square" \| "circle"`             | `"pill"`   | The shape of the button.   |
+| `size`    | `"xsmall" \| "small" \| "medium" \| "large"` | `"small"`  | The control size.          |
+
+Every other prop goes to the underlying [`Button`](../../../buttons/src/button/README.md). Pass `color` for a palette tint.
+
+## With a chat SDK
+
+```tsx
+import { Group, Suggestion } from "@uiid/design-system";
 
 const { sendMessage } = useChat();
 
@@ -26,13 +54,8 @@ const { sendMessage } = useChat();
 </Group>;
 ```
 
-The text is `children` and `onClick` is the native handler; close over the text in the `map`. Renders `data-slot="suggestion"` and `type="button"`, so a pill inside a form never submits it.
-
-## Props
-
-All `Button` props. The defaults are `variant="subtle"`, `shape="pill"` and `size="small"`; pass any of them to change the look, or `color` for a palette tint.
-
-## Notes
+## Gotchas
 
 - There is no `Suggestions` container. A `Group` with `wrap` lays the pills out, and `ax="center"` centers them under an empty state.
+- It renders `data-slot="suggestion"` and `type="button"`, so a pill inside a form never submits it.
 - Suggestion has no state and renders on the server.

@@ -13,3 +13,17 @@
   outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
   outline-offset: calc(var(--globals-outline-width) * -1);
 }
+
+/* Beside the page in the scroll track: it stays in view while the page scrolls, and scrolls on its own when it is taller. */
+.main-aside {
+  position: sticky;
+  inset-block-start: 0;
+  overflow-y: auto;
+}
+
+/* Under this width the sidebar, the details panel and this aside leave the page too narrow to read, so the page gets the room, and the docs show the list in the details panel. The width is repeated in `on-this-page.module.css`. */
+@media (width < 90rem) {
+  .main-aside {
+    display: none;
+  }
+}

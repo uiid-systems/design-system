@@ -6,14 +6,15 @@ import { ArrowRightIcon } from "@uiid/icons/arrow-right";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { PageFooter } from "@/components/page-footer";
+import { PageBanner } from "@/components/page-banner";
 import { APP_PANELS } from "@/nav";
 
 import { pagerLinks } from "./pager.utils";
 
 /**
- * Previous/next component links in nav order, in the shell's sticky footer.
- * A page outside the groups, such as Home, renders no footer at all.
+ * Previous/next component links in nav order, at the two ends of the shell's
+ * page banner, under the header. A page outside the groups, such as Home,
+ * renders no banner at all.
  */
 export const Pager = () => {
   const links = pagerLinks(APP_PANELS, usePathname() ?? "");
@@ -22,11 +23,12 @@ export const Pager = () => {
   const { prev, next } = links;
 
   return (
-    <PageFooter
+    <PageBanner
       render={<nav />}
       aria-label="Previous and next pages"
       ax="space-between"
-      py={2}
+      ay="center"
+      py={1}
     >
       {prev ? (
         <Button
@@ -54,7 +56,7 @@ export const Pager = () => {
       ) : (
         <Box aria-hidden />
       )}
-    </PageFooter>
+    </PageBanner>
   );
 };
 Pager.displayName = "Pager";

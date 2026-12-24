@@ -1,29 +1,70 @@
 # ContextMenu
 
-> A menu that opens at the pointer when an area is right-clicked or long-pressed. Pass the same `items` Menu takes and wrap the area, or compose it from three parts of its own and Menu's popup, items and submenus.
-
-Use ContextMenu when you want to:
-
-- Put actions on a thing itself rather than behind a button: a card, a file, a table row, a canvas
-- Open the same rows a `Menu` draws, at the pointer instead of under a trigger
+> A menu that opens at the pointer when an area is right-clicked or long-pressed. It takes the same entries as Menu.
 
 ```tsx
+import { Card, ContextMenu } from "@uiid/design-system";
+
 <ContextMenu items={items} PopupProps={{ "aria-label": "Report actions" }}>
   <Card tabIndex={0} title="Quarterly report" />
-</ContextMenu>
+</ContextMenu>;
 ```
 
-`items` is the same `MenuItemType[]` array `Menu` takes, and the rows render through the same function, so everything Menu's README says about entries holds here: an entry with `items` opens a submenu beside it, to any depth; an entry with `href` is a real link; `{ type: "separator" }` draws a line; `description` is a second line under the label; an action entry's `onClick` runs after `ItemProps.onClick` and the menu closes; a link entry's `onClick` runs after `LinkItemProps.onClick`, the link navigates, and the menu closes through `closeOnClick`, which `LinkItemProps={{ closeOnClick: false }}` turns off.
+`ContextMenu` is also exported from `@uiid/navigation`. Use it to put actions on a thing itself rather than behind a button: a card, a file, a table row, a canvas. For a menu that opens from a trigger button, use [`Menu`](../menu/README.md).
 
-`children` is the area that opens the menu. It is wrapped in `ContextMenuTrigger`, whose `<div>` is `display: contents`, so the area keeps the size and place it has in its parent's layout. Where a `<div>` cannot go, such as around a table row, make the area the trigger itself with `TriggerProps={{ render: <TableRow tabIndex={0} /> }}`; `children` then render inside that element.
+`items` is the same `MenuItemType[]` array `Menu` takes, and the rows render through the same function. Everything [Menu's README](../menu/README.md) says about entries holds here.
 
-There is no `trigger`, `side` or `align`: the popup opens at the pointer. A context menu has no trigger button to name its popup, so pass an accessible name through `PopupProps`, as above.
+## Examples
 
-The page dims behind the open menu; pass `backdrop={false}` to leave it undimmed. Only the root menu draws one, never a submenu. A context menu is always modal: Base UI's `ContextMenu.Root` takes no `modal`, so outside pointers are blocked and page scroll is locked whether or not the page is dimmed, and `backdrop` is the only switch. `RootProps={{ modal: false }}` is a type error.
+### Over a card
 
-## Slots
+`children` is the area that opens the menu. The card takes `tabIndex={0}` so a keyboard can focus it, and the popup is named through `PopupProps`, since a context menu has no trigger button to name it. The same `items` sit behind a `Menu` button beside the card, outside the ContextMenu, so the actions are not reachable only by right-click.
 
-Anything not set on ContextMenu itself is forwarded to Base UI through a slot prop. A slot for an element ContextMenu fills omits the keys it fills, so passing one there is a type error: the trigger's content is `children`, every row's content comes from `items`, and ContextMenu fills every portal, positioner and popup itself. `RootProps` stays wide, and `BackdropProps` omits nothing, since the backdrop has no content.
+<!-- example: OverCard -->
+
+### Submenus, links and separators
+
+An entry with `items` opens a submenu beside it, to any depth. An entry with `href` is a real link, `{ type: "separator" }` draws a line, and `description` is a second line under the label. They render exactly as they do in Menu.
+
+<!-- example: WithSubmenus -->
+
+### Without a backdrop
+
+The page dims behind the open menu. `backdrop={false}` leaves it undimmed. The menu is still modal, so outside pointers stay blocked and page scroll stays locked while it is open.
+
+<!-- example: WithoutBackdrop -->
+
+### Composed from parts
+
+Only the root, trigger and positioner are ContextMenu's own. The portal, popup, items and submenu are Menu's parts. See [Composition](#composition).
+
+<!-- example: Composed -->
+
+### Rendered trigger
+
+With `render`, an element is the trigger itself rather than a child of the trigger's `<div>`, so `tabIndex` goes on the rendered element. In real use, pair the area with a visible control for the same actions.
+
+<!-- example: RenderedTrigger -->
+
+### Disabled
+
+`disabled` on the root stops the menu opening and leaves the browser's own context menu in place. On `ContextMenu`, pass it as `RootProps={{ disabled: true }}`.
+
+<!-- example: Disabled -->
+
+## Props
+
+| Prop       | Type             | Default  | Description                                                                    |
+| ---------- | ---------------- | -------- | ------------------------------------------------------------------------------ |
+| `items`    | `MenuItemType[]` | required | The entries, the same array [`Menu`](../menu/README.md) takes.                 |
+| `children` | `ReactNode`      | required | The area that opens the menu on right-click or long-press.                     |
+| `backdrop` | `boolean`        | `true`   | Dims the page behind the open menu. Visual only: the menu is modal either way. |
+
+`ContextMenu` takes no other props directly. There is no `trigger`, `side` or `align`: the popup opens at the pointer. Everything else goes to Base UI through the slot props below.
+
+### Slot props
+
+A slot for an element ContextMenu fills omits the keys it fills, so passing one there is a type error: the trigger's content is `children`, every row's content comes from `items`, and ContextMenu fills every portal, positioner and popup itself. `RootProps` stays wide, and `BackdropProps` omits nothing, since the backdrop has no content.
 
 | Slot                     | Reaches                                                          | Takes no                                           |
 | ------------------------ | ---------------------------------------------------------------- | -------------------------------------------------- |
@@ -41,11 +82,15 @@ Anything not set on ContextMenu itself is forwarded to Base UI through a slot pr
 | `SubmenuPositionerProps` | Every submenu's positioner, at every depth, and never the root's | `children`                                         |
 | `SubmenuPopupProps`      | Every submenu's popup, at every depth, and never the root's      | `children`                                         |
 
-`RootProps` takes Base UI's root props (`open`, `defaultOpen`, `onOpenChange`, `disabled`, `loopFocus` and the rest). `RootProps.disabled` stops the menu opening and leaves the browser's own context menu in place. `PortalProps={{ container }}` renders the whole menu inside that container. `PopupProps` and `SubmenuPopupProps` take the layout props the popup's `Card` accepts (`p`, `gap`, `w`) and a palette `color`.
+- `RootProps` takes Base UI's root props (`open`, `defaultOpen`, `onOpenChange`, `disabled`, `loopFocus` and the rest).
+- `PortalProps={{ container }}` renders the whole menu inside that container.
+- `PopupProps` and `SubmenuPopupProps` take the layout props the popup's `Card` accepts (`p`, `gap`, `w`) and a palette `color`.
 
-## Composing parts
+## Composition
 
-Base UI's [Context Menu](https://base-ui.com/react/components/context-menu) adds only a root, a trigger and a positioner to Menu; its popup, items, groups, separators and submenus are Menu's own. So there are three `ContextMenu*` parts, and everything else is a Menu part: `MenuPortal`, `MenuBackdrop`, `MenuPopup`, `MenuItem`, `MenuLinkItem`, `MenuSeparator`, `MenuGroup`, `MenuGroupLabel`, `MenuCheckboxItem`, `MenuCheckboxItemIndicator`, `MenuRadioGroup`, `MenuRadioItem`, `MenuRadioItemIndicator`, `SubmenuRoot` and `SubmenuTrigger`. Compose them for a menu `items` cannot express, such as one with checkbox or radio rows or groups. A submenu inside a context menu keeps Menu's `MenuPositioner`, which places it beside its trigger row.
+Base UI's [Context Menu](https://base-ui.com/react/components/context-menu) adds only a root, a trigger and a positioner to Menu. Its popup, items, groups, separators and submenus are Menu's own. So there are three `ContextMenu*` parts, and everything else is a Menu part: `MenuPortal`, `MenuBackdrop`, `MenuPopup`, `MenuItem`, `MenuLinkItem`, `MenuSeparator`, `MenuGroup`, `MenuGroupLabel`, `MenuCheckboxItem`, `MenuCheckboxItemIndicator`, `MenuRadioGroup`, `MenuRadioItem`, `MenuRadioItemIndicator`, `SubmenuRoot` and `SubmenuTrigger`.
+
+Compose them for a menu `items` cannot express, such as one with checkbox or radio rows or groups. A submenu inside a context menu keeps Menu's `MenuPositioner`, which places it beside its trigger row.
 
 ```tsx
 <ContextMenuRoot>
@@ -73,20 +118,57 @@ Base UI's [Context Menu](https://base-ui.com/react/components/context-menu) adds
 </ContextMenuRoot>
 ```
 
-`ContextMenuRoot` wraps Base UI's `ContextMenu.Root` and takes its props unchanged (`open`, `defaultOpen`, `onOpenChange`, `disabled`, `loopFocus` and the rest). It renders no element. `disabled` stops the menu opening and leaves the browser's own context menu in place.
+| Part                    | Data slot                 | What it is for                                               |
+| ----------------------- | ------------------------- | ------------------------------------------------------------ |
+| `ContextMenuRoot`       | none                      | State and context. Renders no element.                       |
+| `ContextMenuTrigger`    | `context-menu-trigger`    | The area that opens the menu on right-click or a long press. |
+| `ContextMenuPositioner` | `context-menu-positioner` | Places the popup at the pointer.                             |
 
-`ContextMenuTrigger` wraps Base UI's `ContextMenu.Trigger`, the area that opens the menu on right-click or a long press. Base UI renders it as a `<div>` around its children; that `<div>` is `display: contents`, so it draws no box and the area keeps exactly the size and place it has in its parent's layout, a stretched flex item included. Pass `render` to make an element the trigger itself instead: `<ContextMenuTrigger render={<Card tabIndex={0} title="Shared folder" />} />`. The rendered element keeps its own box and does not take the `display: contents` class. Because the default trigger has no box, a `tabIndex` or `role` passed to it lands on an element nothing can see or click: put `tabIndex` on the child, or pass `render` so the focusable element is the trigger. While the menu is open the trigger carries `data-popup-open`. A background or outline keyed on that attribute paints nothing on the default trigger, so to style the open area, target its child or use `render`.
+### ContextMenuRoot
 
-`ContextMenuPositioner` wraps Base UI's `ContextMenu.Positioner` and takes its props unchanged. The popup opens at the pointer, with Base UI's own offsets for a context menu, and keeps 16px clear of the viewport edges (`collisionPadding`), as `MenuPositioner` does, so near an edge it shifts or flips to stay on screen.
+`ContextMenuRoot` wraps Base UI's `ContextMenu.Root` and takes its props unchanged (`open`, `defaultOpen`, `onOpenChange`, `disabled`, `loopFocus` and the rest). `disabled` stops the menu opening and leaves the browser's own context menu in place.
 
-The trigger and positioner merge a `className` with their own class, so each takes `className` as a string; style their state through the `data-*` attributes Base UI sets.
+### ContextMenuTrigger
 
-A context menu has no trigger button to name its popup, so `MenuPopup` renders `role="menu"` with no accessible name of its own. Pass one: `<MenuPopup aria-label="Report actions">`, or `PopupProps={{ "aria-label": "Report actions" }}` on `ContextMenu`.
+`ContextMenuTrigger` wraps Base UI's `ContextMenu.Trigger`. Base UI renders it as a `<div>` around its children. That `<div>` is `display: contents`, so it draws no box and the area keeps exactly the size and place it has in its parent's layout, a stretched flex item included.
 
-## Keyboard access
+Pass `render` to make an element the trigger itself instead:
 
-The menu opens on a `contextmenu` event, which fires on the focused element, so a keyboard opens it only when focus is inside the area. Make the area focusable, or put a focusable element inside it: a `Card` with no link takes `tabIndex={0}`, and so does a `TableRow` rendered as the trigger. Focus returns to that element when the menu closes. On Windows and Linux, Shift+F10 or the Menu key sends the event. macOS browsers have no such key; there, only VoiceOver's VO+Shift+M opens the menu from the keyboard.
+```tsx
+<ContextMenuTrigger render={<Card tabIndex={0} title="Shared folder" />} />
+```
 
-That is why a context menu should not be the only way to reach an action: put the same actions behind a visible control beside the area, such as a `Menu` button given the same `items`. Keep that control outside `ContextMenu` (or `ContextMenuTrigger` and `ContextMenuRoot`): React events bubble through portals, so a right-click in a dropdown opened from inside the area would also open the context menu over it. For table rows, one button beside the table with a submenu per row keeps the control outside every row.
+The rendered element keeps its own box and does not take the `display: contents` class. On `ContextMenu`, do the same with `TriggerProps={{ render: <TableRow tabIndex={0} /> }}`, and `children` then render inside that element. Use this where a `<div>` cannot go, such as around a table row.
 
-Focusable table rows have two costs. Each row is a tab stop, so a long table puts many stops between the user and what follows it; there, rely on the control beside the table and leave the rows unfocusable. And Table has no row focus style, so a focused row shows only the browser's default outline, which some browsers clip or do not draw on a table row.
+While the menu is open the trigger carries `data-popup-open`.
+
+### ContextMenuPositioner
+
+`ContextMenuPositioner` wraps Base UI's `ContextMenu.Positioner` and takes its props unchanged. The popup opens at the pointer, with Base UI's own offsets for a context menu. It keeps 16px clear of the viewport edges (`collisionPadding`), as `MenuPositioner` does, so near an edge it shifts or flips to stay on screen.
+
+## Accessibility
+
+- **The popup needs a name.** A context menu has no trigger button to name its popup, so `MenuPopup` renders `role="menu"` with no accessible name of its own. Pass one: `PopupProps={{ "aria-label": "Report actions" }}` on `ContextMenu`, or `<MenuPopup aria-label="Report actions">` when composing.
+- **The area must be focusable for a keyboard to open the menu.** The menu opens on a `contextmenu` event, which fires on the focused element, so a keyboard opens it only when focus is inside the area. Make the area focusable, or put a focusable element inside it. A `Card` with no link takes `tabIndex={0}`, and so does a `TableRow` rendered as the trigger. Focus returns to that element when the menu closes.
+- **Not every platform has a key for it.** On Windows and Linux, Shift+F10 or the Menu key sends the event. macOS browsers have no such key. There, only VoiceOver's VO+Shift+M opens the menu from the keyboard.
+- **A context menu should not be the only way to reach an action.** Put the same actions behind a visible control beside the area, such as a `Menu` button given the same `items`.
+- **Focusable table rows have two costs.** Each row is a tab stop, so a long table puts many stops between the user and what follows it. There, rely on the control beside the table and leave the rows unfocusable. And Table has no row focus style, so a focused row shows only the browser's default outline, which some browsers clip or do not draw on a table row.
+
+## Gotchas
+
+### Entries
+
+- An action entry's `onClick` runs after `ItemProps.onClick`, and the menu closes.
+- A link entry's `onClick` runs after `LinkItemProps.onClick`, the link navigates, and the menu closes through `closeOnClick`. `LinkItemProps={{ closeOnClick: false }}` turns that off.
+
+### The trigger area
+
+- The default trigger has no box, so a `tabIndex` or `role` passed to it lands on an element nothing can see or click. Put `tabIndex` on the child, or pass `render` so the focusable element is the trigger.
+- A background or outline keyed on `data-popup-open` paints nothing on the default trigger. To style the open area, target its child or use `render`.
+- Keep the visible control for the same actions outside `ContextMenu`, or outside `ContextMenuTrigger` and `ContextMenuRoot` when composing. React events bubble through portals, so a right-click in a dropdown opened from inside the area would also open the context menu over it. For table rows, one button beside the table with a submenu per row keeps the control outside every row.
+- The trigger and positioner merge a `className` with their own class, so each takes `className` as a string. Style their state through the `data-*` attributes Base UI sets.
+
+### Backdrop and modal
+
+- A context menu is always modal. Base UI's `ContextMenu.Root` takes no `modal`, so outside pointers are blocked and page scroll is locked whether or not the page is dimmed. `backdrop` is the only switch, and `RootProps={{ modal: false }}` is a type error.
+- Only the root menu draws a backdrop, never a submenu.

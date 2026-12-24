@@ -1,35 +1,194 @@
 # Card
 
-> Container card. Title, description, action, footer, and thumbnail are slot props; the children prop fills the body.
+> A surface that groups related content. It has slots for a title, description, action, thumbnail and footer, and its children fill the body.
 
-Use Card when you want to:
+```tsx
+import { Card } from "@uiid/design-system";
 
-- Group related content behind a single surface with consistent padding and border
-- Lift content off the page: every card has a subtle shadow by default. Pass `shadow={false}` for a flat card
-- Compose a header from any combination of `title`, `description`, and `action` — pass only the props you need
-- Add a flush `thumbnail` above the header (image, illustration, chart). It fills the card's width by default (`w="full"`); `ThumbnailProps={{ w: null }}` releases it
-- Place a `footer` below the body — typically a row of actions. No divider by default; opt in with `FooterProps={{ separator: true }}`. Dialog, Drawer and Popover turn it on for their footers
-- Strip the chrome for inline placements — remove the padding with `p={0}` the border with `b={0}` and the shadow with `shadow={false}` (style the background directly if you need it transparent)
-- Fill the height left in its parent with `grow`: the card takes the parent's leftover space and the body takes what's left under the header, so a full-height page body (a split view, a document viewer) needs no `calc(100dvh - …)`. The parent has to bound its height. `InnerContainerProps={{ grow: false }}` keeps the body at its content height
-- Fill a page's main content area with `variant="shell"`: the header is the page header (title, description, actions) and `children` is the page body. It's `w="full"` (pass another `w` to size it yourself), pads at `p={6}`, has no border, radius or shadow, and stays transparent until you pass `color`. A plain-text title renders as an `<h2>` at `size={4}` `weight="medium"`, the description stays at `size={0}` and sits 3 units below it (half the shell's gap), and the two cap at 720px. It spaces the header from the body, and the body's children from each other, at `gap={6}`; `p` and `gap` override the container, `InnerContainerProps={{ gap }}` the body. Breadcrumbs and the sidebar sit outside the shell. See the `Shell` example
-- Render as a different element (`<a>`, `<article>`, `<button>`) via the `render` prop. An element with an `href` (a link) gains a scale-on-hover affordance automatically; a `<button>` does not
+<Card title="Billing" description="Your plan and payment method.">
+  You are on the Pro plan.
+</Card>;
+```
 
-Slot overrides (`HeaderProps`, `TitleProps`, `DescriptionProps`, `ActionProps`, `FooterProps`, `ThumbnailProps`, `InnerContainerProps`) forward props through to the subcomponent when the slot prop isn't expressive enough. `FooterProps`, `ThumbnailProps` and `InnerContainerProps` take no `children`, since Card fills them from `footer`, `thumbnail` and its own `children`. The card element itself has no slot: its props are passed on Card. Because `title` is the heading, the card element takes no native `title` attribute.
+`Card` is also exported from `@uiid/cards`. For a card whose body folds away, use [`CollapsibleCard`](../collapsible-card/README.md).
 
-A plain-text `title` renders as an `<h3>`. A title with elements in it, such as an icon or badge beside the text, renders as a `div` row at `gap={2}`, centred vertically. Pass the pieces as a fragment rather than wrapping them in your own `Group`. That row is not a heading, so when a composed title should be one, wrap its text in `<Text render={<h3 />} size={0} weight="bold">`. `TitleProps.render` overrides the element in either case. An icon placed directly beside the title text (not one inside a badge) with no `size` takes `--card-icon-size`; one with a `size`, a class or a style keeps it. The exception is `size={24}`: it is lucide's default, so it can't be told apart from no `size` and takes the card's size too. Size a 24px icon with a class or style.
+## Examples
 
-The `description` renders muted at `size={-1}`, one step below the title and 1 unit under it; `DescriptionProps={{ size, weight }}` changes the type. The two share a column, and the `action` sits beside it at the top right, at least 6 units away (`HeaderProps={{ gap }}` changes it). The action keeps its full width up to the width of the header, so on a narrow card with a wide action the text wraps into a short, tall column rather than running under it. Without a description, the title and action center on each other.
+### Basic
 
-A shell's plain-text title is an `<h2>` because the page's `<h1>` belongs to the page chrome outside it. Override with `TitleProps={{ render: <h1 /> }}` (or `<h3 />` for a nested sub-page shell); a `size` or `weight` in `TitleProps` overrides the page-heading ramp the same way.
+Pass `title` and `description` for the header and put the body in `children`. Every card has consistent padding, a border and a subtle shadow.
 
-## Padding
+<!-- example: Default -->
 
-`p`, `px`, `py`, `pl`, `pr`, `pt` and `pb` work as on any layout primitive. Each side takes the first source that sets it: the root's props, then the shell's `p={6}`. An `undefined` value falls through to the next source rather than clearing the side. Card writes the resolved sides as `pt`, `pb`, `pl` and `pr`, so `p` paints through `--spacing-block` and `--spacing-inline` per side rather than `--spacing-unit`. All three are equal by default.
+### Header
 
-The card publishes its inline padding as `--card-padding-inline-start` and `--card-padding-inline-end`, so a child can reach the card's edge without re-deriving the padding. A full-bleed rule, for example, sets `margin-inline: calc(-1 * var(--card-padding-inline-start)) calc(-1 * var(--card-padding-inline-end))`. Padding set through a `className` instead of the props isn't reflected in them.
+The header is built from any combination of `title`, `description` and `action`. Pass only the ones you need. The action sits at the top right, beside the title and description. Without a description, the title and action center on each other.
+
+<!-- example: HeaderVariants -->
+
+### Thumbnail
+
+`thumbnail` renders flush above the header, for an image, illustration or chart. It fills the card's width by default. `ThumbnailProps={{ w: null }}` releases it.
+
+<!-- example: Thumbnail -->
+
+### Footer
+
+`footer` sits below the body, typically a row of actions. It has no divider by default. Pass `FooterProps={{ separator: true }}` to draw one.
+
+<!-- example: Footer -->
+
+### Colors
+
+`color` takes a palette hue. That one hue sets the background, text and border together. The default is `neutral`.
+
+<!-- example: ColorSurfaces -->
+
+### Without padding
+
+Padding props work as on any layout primitive. `p={0}` removes the padding, so a thumbnail can sit edge to edge. To strip the rest of the chrome for an inline placement, remove the border with `b={0}` and the shadow with `shadow={false}`.
+
+<!-- example: Trimmed -->
+
+### As a link
+
+Pass an element to `render` to change what the card renders as, such as `<a>`, `<article>` or `<button>`. An element with an `href` scales up slightly on hover. A `<button>` does not.
+
+<!-- example: Polymorphic -->
+
+### Filling the remaining height
+
+`grow` makes the card take the space left in its parent, and the body takes what is left under the header. A full-height page body, such as a split view or a document viewer, then needs no `calc(100dvh - …)`. The parent has to bound its height.
+
+<!-- example: Grow -->
+
+### Page shell
+
+`variant="shell"` is a page's main content area. The header is the page header (title, description, actions) and `children` is the page body. It has no border, radius or shadow, and stays transparent until you pass `color`. Breadcrumbs and the sidebar sit outside the shell.
+
+<!-- example: Shell -->
+
+## Props
+
+| Prop                  | Type                            | Default     | Description                                                                          |
+| --------------------- | ------------------------------- | ----------- | ------------------------------------------------------------------------------------ |
+| `title`               | `ReactNode`                     | none        | The card's heading.                                                                  |
+| `description`         | `ReactNode`                     | none        | Muted text under the title.                                                          |
+| `action`              | `ReactNode`                     | none        | Content at the top right of the header.                                              |
+| `thumbnail`           | `ReactNode`                     | none        | Content flush above the header.                                                      |
+| `footer`              | `ReactNode`                     | none        | Content below the body.                                                              |
+| `children`            | `ReactNode`                     | none        | The body.                                                                            |
+| `variant`             | `"ghost" \| "shell"`            | none        | `ghost` removes the background, border and shadow. `shell` is a page's content area. |
+| `color`               | `PaletteColor`, such as `"red"` | `"neutral"` | The palette hue for the whole surface. A shell has none until you set it.            |
+| `shadow`              | `boolean`                       | `true`      | A subtle shadow. Ignored by the `ghost` and `shell` variants.                        |
+| `HeaderProps`         | `GroupProps` without `children` | none        | Props for the header row.                                                            |
+| `TitleProps`          | `TextProps`                     | none        | Props for the title.                                                                 |
+| `DescriptionProps`    | `TextProps`                     | none        | Props for the description.                                                           |
+| `ActionProps`         | `GroupProps`                    | none        | Props for the action slot.                                                           |
+| `FooterProps`         | `GroupProps` plus `separator`   | none        | Props for the footer. `separator` draws a divider above it. Takes no `children`.     |
+| `ThumbnailProps`      | `StackProps` without `children` | none        | Props for the thumbnail.                                                             |
+| `InnerContainerProps` | `StackProps` without `children` | none        | Props for the body.                                                                  |
+
+Every other prop goes to the card element, which is a [`Stack`](../../../layout/src/stack/README.md), so layout props such as `p`, `gap`, `w`, `maxw`, `grow` and `render` are passed on Card itself.
+
+## Composition
+
+### Slots
+
+Every slot is optional. Use the slot props (`HeaderProps`, `TitleProps`, `DescriptionProps`, `ActionProps`, `FooterProps`, `ThumbnailProps`, `InnerContainerProps`) when the slot's own prop isn't expressive enough. They forward to the subcomponent for that slot. The card element has no slot prop: its props are passed on Card.
+
+`FooterProps`, `ThumbnailProps` and `InnerContainerProps` take no `children`, since Card fills them from `footer`, `thumbnail` and its own `children`.
+
+The subcomponents `CardContainer`, `CardTitle`, `CardDescription`, `CardAction`, `CardFooter` and `CardThumbnail` are exported too, for building a card by hand.
+
+### Title
+
+A plain-text `title` renders as an `<h3>`. A title with elements in it, such as an icon or badge beside the text, renders as a `div` row at `gap={2}`, centered vertically. Pass the pieces as a fragment and don't wrap them in your own `Group`.
+
+That row is not a heading. When a composed title should be one, wrap its text yourself:
+
+```tsx
+<Card
+  title={
+    <>
+      <SettingsIcon />
+      <Text render={<h3 />} size={0} weight="bold">
+        Settings
+      </Text>
+    </>
+  }
+/>
+```
+
+`TitleProps.render` overrides the element in either case.
+
+### Description and action
+
+The description renders muted at `size={-1}`, one step below the title and 1 unit under it. `DescriptionProps={{ size, weight }}` changes the type.
+
+The title and description share a column. The action sits beside it at the top right, at least 6 units away. `HeaderProps={{ gap }}` changes that distance. The action keeps its full width, up to the width of the header.
+
+### Shell
+
+A shell is `w="full"` and pads at `p={6}`. Pass another `w` to size it yourself.
+
+It spaces the header from the body, and the body's children from each other, at `gap={6}`. `p` and `gap` on Card override the container, and `InnerContainerProps={{ gap }}` overrides the body.
+
+A plain-text title renders as an `<h2>` at `size={4}` and `weight="medium"`. It is an `<h2>` because the page's `<h1>` belongs to the page chrome outside the shell. Override it with `TitleProps={{ render: <h1 /> }}`, or `<h3 />` for a nested sub-page shell. A `size` or `weight` in `TitleProps` overrides the page-heading type the same way.
+
+The description stays at `size={0}` and sits 3 units below the title, half the shell's gap. The title and description together cap at 720px wide.
+
+## Styling
+
+### Padding
+
+`p`, `px`, `py`, `pl`, `pr`, `pt` and `pb` work as on any layout primitive. Each side takes the first source that sets it: the card's own props, then the shell's `p={6}`. An `undefined` value falls through to the next source and does not clear the side.
+
+Card writes the resolved sides as `pt`, `pb`, `pl` and `pr`. So `p` paints through `--spacing-block` and `--spacing-inline` per side, not through `--spacing-unit`. All three are equal by default.
+
+### CSS variables
+
+| Variable                      | What it holds                                              |
+| ----------------------------- | ---------------------------------------------------------- |
+| `--card-padding-inline-start` | The card's resolved inline-start padding.                  |
+| `--card-padding-inline-end`   | The card's resolved inline-end padding.                    |
+| `--card-icon-size`            | The size of an unsized icon beside the title text. `1rem`. |
+
+A child can use the padding variables to reach the card's edge without re-deriving the padding. A full-bleed rule, for example:
+
+```css
+.full-bleed {
+  margin-inline: calc(-1 * var(--card-padding-inline-start))
+    calc(-1 * var(--card-padding-inline-end));
+}
+```
+
+## Accessibility
+
+- **The title is the card's heading.** A plain-text title is an `<h3>`, or an `<h2>` in a shell. A composed title is a plain row, so give its text a heading element yourself when it should be one.
+- **A link card shows a focus ring.** A card rendered with an `href` gets the standard focus outline, and scales on focus as it does on hover.
 
 ## Gotchas
 
-- Every slot is optional, and a slot mounts on what React paints, not on truthiness. `0` fills it; `false`, `""` and a list with nothing renderable in it leave no element behind, so `description={isDraft && "Draft"}` is safe.
-- `children` on `TitleProps`, `DescriptionProps` or `ActionProps` replaces that slot's content only when it renders something; `false`, `""` or an empty list falls back to the slot prop.
+### Slot content
+
+- A slot mounts on what React paints, not on truthiness. `0` fills it. `false`, `""` and a list with nothing renderable in it leave no element behind, so `description={isDraft && "Draft"}` is safe.
+- `children` on `TitleProps`, `DescriptionProps` or `ActionProps` replaces that slot's content only when it renders something. `false`, `""` or an empty list falls back to the slot prop.
+- Because `title` is the heading, the card element takes no native `title` attribute.
+- On a narrow card with a wide action, the title and description wrap into a short, tall column. They do not run under the action.
+
+### Surface and layout
+
 - `variant="ghost"` and `variant="shell"` are shadowless and ignore `shadow`, so neither needs `shadow={false}`.
+- Stripping the padding, border and shadow leaves the background. Style it directly if you need it transparent.
+- Padding set through a `className` is not reflected in `--card-padding-inline-start` and `--card-padding-inline-end`. Use the padding props.
+- `grow` only works when the parent bounds its height. `InnerContainerProps={{ grow: false }}` keeps the body at its content height.
+
+### Icons
+
+- An icon placed directly beside the title text, with no `size`, takes `--card-icon-size`. An icon with a `size`, a class or a style keeps it. An icon inside a badge is left alone.
+- `size={24}` is the exception. It is lucide's default, so it can't be told apart from no `size`, and the icon takes the card's size. Size a 24px icon with a class or style.
+
+### In overlays
+
+- Dialog, Drawer and Popover build their header and footer from these slots. They turn the footer `separator` on.

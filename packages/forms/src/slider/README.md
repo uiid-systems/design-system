@@ -1,27 +1,136 @@
 # Slider
 
-> A draggable control for a value in a range, with a formatted readout above the track.
+> A control for picking a value in a range by dragging a thumb along a track. The current value is shown beside the track.
 
-Use Slider when you want to:
+```tsx
+import { Slider } from "@uiid/design-system";
 
-- Pick a value by dragging rather than typing — an array `defaultValue` gives one thumb per value, so a two-value slider is a range
-- Bound and quantize with `min`, `max`, and `step`, with `largeStep` applying when shift is held
-- Format the readout with `format`, which takes `Intl.NumberFormat` options
-- Replace the readout entirely through `ValueProps.children`, a render function receiving the formatted strings and the raw numbers
-- Match a control row with `size` (`xsmall`, `small`, `medium`, `large`) — the row height, inline padding and readout match a sibling Input at the same tier, and the thumb and track scale with it
-- Run it top-to-bottom with `orientation="vertical"`
-- Label it inline with `label` and `description` instead of composing a [`Field`](../field/README.md) by hand
-- Soften the surface with `variant="ghost"`, fill the container with `w="full"`, or mark it `disabled`
-- Colour the filled track and thumb with a palette `color` (`red`, `blue`, …) — the unfilled track and the surrounding surface stay neutral
+<Slider label="Volume" defaultValue={40} />;
+```
 
-Leave `value` unset and the slider runs itself; pass `value` and `onValueChange` to drive it yourself.
+`Slider` is also exported from `@uiid/forms`. To type an exact number, use [`NumberField`](../number-field/README.md).
 
-Pick the change handler by what it costs. `onValueChange` fires on every step of a drag, so it suits cheap per-step work — mirroring the value into local state, moving a preview. `onValueCommitted` fires once, when the pointer releases, a key lifts, or the track is pressed; wire anything that writes, fetches, or navigates to that one. Getting it wrong fails quietly and blames the wrong thing: if `value` is derived from the expensive work, the thumb cannot move until that work resolves, so it lags the pointer and rubber-bands, and the slider reads as broken rather than the handler. Track the thumb on local state and report on commit.
+## Examples
 
-Slider's root is a control surface like any other form control, so it paints with [`Input`](../input/README.md)'s styles rather than duplicating them — a slider lines up with a sibling input at the same `size`.
+### With a label
 
-`SliderRoot`, `SliderLabel`, `SliderValue`, `SliderControl`, `SliderTrack`, `SliderIndicator`, and `SliderThumb` are exported for composition, and slot overrides (`RootProps`, `ValueProps`, `ControlProps`, `TrackProps`, `IndicatorProps`, `ThumbProps`, `FieldProps`) reach them from the monolithic component. When a top-level prop and `RootProps` set the same key, the top-level prop wins.
+`label` and `description` put a label above the slider and help text below it, so you don't compose a [`Field`](../field/README.md) yourself.
 
-The root and `SliderControl` each render a `Group`, so the slider's own props, `RootProps`, and `ControlProps` take its layout props (`gap`, `p`, `ax`, `ay`, ...) alongside Base UI's. The root defaults to `gap={2}` and `ay="center"`, the control to `ay="center"`, `px={3}`, and `w="full"`; pass any of them to change it, or `w={null}` to release the fill. A `render` of your own replaces the `Group`, so layout props passed beside it reach your element as plain attributes.
+<!-- example: WithLabel -->
 
-Additional props are forwarded to the underlying Base UI [Slider](https://base-ui.com/react/components/slider).
+### Sizes
+
+`size` is `xsmall`, `small`, `medium` (the default) or `large`. The row height, inline padding and readout match an Input of the same size, and the thumb and track scale with them.
+
+<!-- example: Sizes -->
+
+### Colors
+
+`color` takes a palette hue. It colors the filled part of the track and the thumb. The unfilled track and the surface around it stay neutral.
+
+<!-- example: Colors -->
+
+### Range
+
+An array value gives one thumb per entry, so a two-value slider is a range.
+
+<!-- example: Range -->
+
+### Min, max and step
+
+`min` and `max` bound the range and `step` sets the increment. `largeStep` applies while Shift is held.
+
+<!-- example: MinMaxStep -->
+
+### Formatting
+
+`format` takes `Intl.NumberFormat` options and applies them to the readout.
+
+<!-- example: Format -->
+
+### Custom readout
+
+`ValueProps.children` replaces the readout. It is a render function that receives the formatted strings and the raw numbers.
+
+<!-- example: CustomValue -->
+
+### Vertical
+
+`orientation="vertical"` runs the slider top to bottom.
+
+<!-- example: Vertical -->
+
+### Ghost
+
+`variant="ghost"` drops the resting surface around the track.
+
+<!-- example: Ghost -->
+
+### Disabled
+
+`disabled` blocks the thumb and dims the label and description with it.
+
+<!-- example: Disabled -->
+
+### Invalid
+
+Give the slider a `name` and a surrounding [`Form`](../form/README.md) puts the matching entry of its `errors` map on it.
+
+<!-- example: Invalid -->
+
+### Controlled
+
+Leave `value` unset and the slider keeps its own state, starting from `defaultValue`. Pass `value` and `onValueChange` to drive it yourself.
+
+<!-- example: Controlled -->
+
+### Change and commit
+
+`onValueChange` fires on every step of a drag. `onValueCommitted` fires once, when the pointer releases, a key lifts or the track is pressed. Drag a thumb to see the two counts diverge.
+
+<!-- example: Committed -->
+
+## Props
+
+| Prop               | Type                                         | Default    | Description                                                                                                               |
+| ------------------ | -------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `label`            | `ReactNode`                                  | none       | The label above the slider.                                                                                               |
+| `description`      | `ReactNode`                                  | none       | Help text below the slider.                                                                                               |
+| `action`           | `ReactNode`                                  | none       | Content for the field's action slot, passed to [`Field`](../field/README.md).                                             |
+| `size`             | `"xsmall" \| "small" \| "medium" \| "large"` | `"medium"` | The control size.                                                                                                         |
+| `variant`          | `"ghost"`                                    | filled     | `ghost` drops the resting surface.                                                                                        |
+| `color`            | `PaletteColor`, such as `"red"` or `"blue"`  | none       | The palette hue for the filled track and the thumb.                                                                       |
+| `onValueChange`    | `(value, eventDetails) => void`              | none       | Fires on every step of a drag.                                                                                            |
+| `onValueCommitted` | `(value, eventDetails) => void`              | none       | Fires once the interaction settles. Use it for work that writes or fetches.                                               |
+| `RootProps`        | `SliderRootProps`                            | none       | Reaches the root. A top-level prop wins over the same key here.                                                           |
+| `ControlProps`     | `SliderControlProps`                         | none       | Reaches the control, the area that takes the drag.                                                                        |
+| `TrackProps`       | `SliderTrackProps`                           | none       | Reaches the track.                                                                                                        |
+| `IndicatorProps`   | `SliderIndicatorProps`                       | none       | Reaches the filled part of the track.                                                                                     |
+| `ThumbProps`       | `SliderThumbProps`                           | none       | Reaches every thumb.                                                                                                      |
+| `ValueProps`       | `SliderValueProps`                           | none       | Reaches the readout. Its `children` render function replaces the readout.                                                 |
+| `FieldProps`       | `FieldProps`                                 | none       | Reaches the Field around the slider. Takes no `name`, `disabled`, `size`, `label`, `description`, `action` or `children`. |
+
+Every other prop, including `value`, `defaultValue`, `min`, `max`, `step`, `largeStep`, `format`, `orientation`, `name` and `disabled`, goes to the underlying [Base UI Slider](https://base-ui.com/react/components/slider) root. The root also takes layout props, described below.
+
+## Composition
+
+`SliderRoot`, `SliderLabel`, `SliderValue`, `SliderControl`, `SliderTrack`, `SliderIndicator` and `SliderThumb` are exported, so you can build a slider from its parts.
+
+## Layout
+
+The root and `SliderControl` each render a `Group`. The slider's own props, `RootProps` and `ControlProps` take its layout props (`gap`, `p`, `ax`, `ay`, `w` and the rest) alongside Base UI's.
+
+| Part    | Defaults                            |
+| ------- | ----------------------------------- |
+| Root    | `gap={2}`, `ay="center"`            |
+| Control | `ay="center"`, `px={3}`, `w="full"` |
+
+Pass any of them to change it. `w="full"` on the slider fills its container. `w={null}` on `ControlProps` releases the control's fill.
+
+## Gotchas
+
+- **Pick the change handler by what it costs.** `onValueChange` suits cheap per-step work, such as mirroring the value into local state or moving a preview. Put anything that writes, fetches or navigates on `onValueCommitted`.
+- **Don't derive `value` from expensive work.** If `value` only updates when that work resolves, the thumb can't move until then. It lags the pointer and snaps back, and the slider looks broken when the handler is at fault. Keep the thumb on local state and report on commit.
+- **The number of thumbs comes from the value.** Slider renders one thumb per entry of `value`, or of `defaultValue` when `value` is unset.
+- **A slider lines up with an input of the same `size`.** The root is a control surface and uses [`Input`](../input/README.md)'s styles for it.
+- **A `render` of your own on the root or the control replaces the `Group`.** Layout props passed beside it then reach your element as plain attributes.

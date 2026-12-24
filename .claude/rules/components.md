@@ -20,6 +20,19 @@ A top-level prop wins over the same key in `RootProps`. Spread `RootProps` first
 
 Mirror the Base UI API — never rename a primitive or recast a prop it already ships. Additions must be additive. `className` is a deliberate exception, narrowed to a string as described above.
 
+## The README is the docs page
+
+A component's `README.md` is rendered as its page on the docs site, and is what Storybook and coding agents read, so it has one shape. `packages/buttons/src/button/README.md` is the exemplar. In order:
+
+1. `# Name`, then a `>` summary of one or two plain sentences.
+2. A `tsx` block with the import from `@uiid/design-system` and the smallest real usage.
+3. `## Examples`: a `###` heading per example, a sentence or two on what the prop does, then a line that is only `<!-- example: ExportName -->`. The docs site puts the live example of that name from `{component}.examples.tsx` there, with its source. Add `resettable` after the name for an example that animates when it mounts.
+4. `## Props`: a table of the component's own props, checked against its `.types.ts`, not the props it inherits.
+5. Any section the component needs, such as `## Composition` or `## Styling`.
+6. `## Accessibility` and `## Gotchas`, when there is something to say.
+
+Say what a prop does in the example's caption and the props table, not in a list of prose bullets. Link to another component by its README's relative path; the docs site turns that into a link to its page. `apps/docs/component-readme.test.ts` fails on a marker that names no export, a missing Examples or Props section, and a repeated heading.
+
 ## What a package exports
 
 Every component exports its composition parts and their prop types, consistently. Constants, variant functions, internal hooks, mocks and `@uiid/utils` plumbing are not exported. A hook stays public only when a public part cannot be used without it, as `useTableSelection` is for a composed Table. A package's barrel test (`src/index.test.ts`) lists its exact public names, so a change to the surface is a change to that test.

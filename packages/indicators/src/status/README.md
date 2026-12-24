@@ -1,19 +1,75 @@
 # Status
 
-> A small dot that signals a state, with an optional label as children. Small enough to sit inside a sentence or a button.
+> A small dot that signals a state, with an optional label beside it. It is small enough to sit inside a sentence or a button.
 
-Use Status when you want to:
+```tsx
+import { Status } from "@uiid/design-system";
 
-- Show that something is online, busy, failing or idle, with a palette `color` (`green`, `red`, …) on the dot
-- Label the dot by passing children, which render as `Text` on step `0` beside it
-- Set the dot's `size` (`small`, `medium`); `medium` is the default, and `small` suits a dot on the corner of a 16px icon. The label keeps its size
-- Draw attention to a live state with `pulse` — the dot fades and shrinks in a loop, and holds still when the user prefers reduced motion
-- Swap an uncoloured dot to the background shade with `inverted`, for a dot on a filled surface
+<Status color="green">Online</Status>;
+```
 
-The root is a `<span>` rendered by `Group`, so it is valid inside a paragraph or a button, and it takes layout props (`gap`, `p`, `ay`, …). It defaults to `gap={2}` and `ay="center"`. `className`, `ref` and remaining props reach the root; `size`, `color`, `pulse` and `inverted` style the dot only.
+`Status` is also exported from `@uiid/indicators`. Use it to show that something is online, busy, failing or idle. For a labelled pill instead of a dot, use [`Badge`](../badge/README.md).
 
-Without children the dot is colour alone, which a screen reader cannot see. Give it a name, and a role so the name is announced: `<Status role="img" aria-label="Online" color="green" />`.
+## Examples
 
-The dot reads the `--status-size-sm` (0.375rem) and `--status-size-md` (0.5rem) tokens.
+### With a label
 
-For a labelled pill rather than a dot, use [Badge](../badge/README.md).
+Children are the label. They render as `Text` on step `0` beside the dot.
+
+<!-- example: Default -->
+
+### Dot only
+
+Without children the dot is color alone, which a screen reader cannot see. Give it a name with `aria-label`, and a `role` so the name is announced.
+
+<!-- example: DotOnly -->
+
+### Colors
+
+`color` takes a palette hue and colors the dot.
+
+<!-- example: Colors -->
+
+### Sizes
+
+`size` is `small` or `medium` (the default). Only the dot changes size, and the label keeps its size. `small` suits a dot on the corner of a 16px icon.
+
+<!-- example: Sizes -->
+
+### Pulse
+
+`pulse` draws attention to a live state. The dot fades and shrinks in a loop, and holds still when the user prefers reduced motion.
+
+<!-- example: Pulse -->
+
+### Inverted
+
+An uncolored dot uses the foreground shade. `inverted` swaps it to the background shade, for a dot on a filled surface.
+
+<!-- example: Inverted -->
+
+### Inside a sentence
+
+The root is a `<span>`, so a Status is valid inside a paragraph or a button.
+
+<!-- example: InText -->
+
+## Props
+
+| Prop       | Type                                        | Default    | Description                                     |
+| ---------- | ------------------------------------------- | ---------- | ----------------------------------------------- |
+| `color`    | `PaletteColor`, such as `"red"` or `"blue"` | none       | The palette hue for the dot.                    |
+| `size`     | `"small" \| "medium"`                       | `"medium"` | The size of the dot.                            |
+| `pulse`    | `boolean`                                   | `false`    | Fades and shrinks the dot in a loop.            |
+| `inverted` | `boolean`                                   | `false`    | Swaps an uncolored dot to the background shade. |
+
+`color`, `size`, `pulse` and `inverted` style the dot only. Every other prop, including `className` and `ref`, goes to the root. The root is a `<span>` rendered by [`Group`](../../../layout/src/group/README.md), so it takes layout props such as `gap`, `p` and `ay`. It defaults to `gap={2}` and `ay="center"`.
+
+## Styling
+
+- The dot's size comes from the `--status-size-sm` (0.375rem) and `--status-size-md` (0.5rem) tokens.
+
+## Accessibility
+
+- **A dot with no label needs a name.** Color alone says nothing to a screen reader. Pass `aria-label`, and a `role` so the label is announced: `<Status role="img" aria-label="Online" color="green" />`.
+- **`pulse` respects `prefers-reduced-motion`.** With reduced motion the dot holds still at full opacity.
