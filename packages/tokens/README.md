@@ -89,6 +89,16 @@ Four `--globals-z-index-*` tokens set the page-level layers, lowest first:
 | `--globals-z-index-popup`    | `51`  | Dialogs, drawers, popovers, tooltips, menus and the select and combobox popups                                |
 | `--globals-z-index-toast`    | `60`  | Toasts, which show over an open dialog                                                                        |
 
+### Backdrop
+
+Every overlay that dims the page draws the same scrim, `composes-backdrop`: the backdrop colour at one of two covers.
+
+| Token                               | Value                 | What it is for                                                                 |
+| ----------------------------------- | --------------------- | ------------------------------------------------------------------------------ |
+| `--globals-backdrop-color`          | `--color-neutral-950` | The scrim's colour, in both themes                                             |
+| `--globals-backdrop-opacity`        | `0.5`                 | How much of it covers the page behind a Dialog or Drawer                       |
+| `--globals-backdrop-subtle-opacity` | `0.2`                 | The lighter cover behind a Select, Combobox, Autocomplete, Menu or ContextMenu |
+
 A z-index only takes effect on a positioned element or a flex or grid item, so set the sticky token next to `position: sticky` or `position: fixed`:
 
 ```css

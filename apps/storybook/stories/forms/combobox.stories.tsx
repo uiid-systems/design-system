@@ -184,6 +184,7 @@ export const CustomRows: Story = {
   },
 };
 export const Grouped: Story = { render: () => <Examples.Grouped /> };
+export const Backdrop: Story = { render: () => <Examples.Backdrop /> };
 
 /** The portalled part with `slot`, which is mounted whenever the popup is open. */
 const getPart = (slot: string) => {

@@ -51,6 +51,8 @@ export type ComboboxInputProps = Omit<
     InputGroupProps?: ComboboxInputGroupSlotProps;
   };
 export type ComboboxPortalProps = BaseCombobox.Portal.Props;
+export type ComboboxBackdropProps =
+  WithStringClassName<BaseCombobox.Backdrop.Props>;
 export type ComboboxPositionerProps =
   WithStringClassName<BaseCombobox.Positioner.Props>;
 /* Card's container layout props only, as on `SelectPopupProps`. */
@@ -171,7 +173,17 @@ export type ComboboxProps<
   >;
   /** Reaches the input group. `size` and `w` are set on Combobox itself. */
   InputGroupProps?: ComboboxInputGroupSlotProps;
+  /**
+   * Dims the page behind the open list, the way Select and Menu do, so the
+   * list is never lost against the content around it.
+   *
+   * Visual only: the list stays non-modal, so the page still scrolls and a
+   * press outside still lands on what it hits. The input stays above the dim.
+   * @default true
+   */
+  backdrop?: boolean;
   PortalProps?: ComboboxPortalProps;
+  BackdropProps?: ComboboxBackdropProps;
   PositionerProps?: ComboboxPositionerProps;
   /** Reaches the popup. `color` and the list inside are set by Combobox itself. */
   PopupProps?: Omit<ComboboxPopupProps, "color" | "children">;

@@ -28,6 +28,7 @@ import {
 
 import inputStyles from "../input/input.module.css";
 import inputGroupStyles from "../shared/input-group/input-group.module.css";
+import popupLayerStyles from "../shared/popup-layer/popup-layer.module.css";
 
 describe("Autocomplete", () => {
   const defaultItems = ["apple", "banana", "cherry", "date", "elderberry"];
@@ -1204,5 +1205,44 @@ describe("Autocomplete rows", () => {
     const option = screen.getByRole("option", { name: "Granny Smith" });
     expect(option.children).toHaveLength(1);
     expect(option.firstElementChild).toBe(screen.getByTestId("custom"));
+  });
+});
+
+describe("Autocomplete backdrop", () => {
+  const items = ["apple", "banana"];
+  const backdrop = () =>
+    document.querySelector('[data-slot="autocomplete-backdrop"]');
+
+  it("renders no backdrop while closed", () => {
+    render(<Autocomplete items={items} />);
+    expect(backdrop()).not.toBeInTheDocument();
+  });
+
+  it("dims the page by default when open", () => {
+    render(<Autocomplete items={items} open />);
+    expect(backdrop()).toHaveClass(popupLayerStyles["popup-layer-backdrop"]);
+    expect(backdrop()).toHaveAttribute("data-open");
+  });
+
+  it("omits the backdrop when opted out", () => {
+    render(<Autocomplete items={items} open backdrop={false} />);
+
+    // The list still opens — only the dimming is gone.
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    expect(backdrop()).not.toBeInTheDocument();
+  });
+
+  it("merges a caller's className from BackdropProps with its own class", () => {
+    render(
+      <Autocomplete
+        items={items}
+        open
+        BackdropProps={{ className: "caller" }}
+      />,
+    );
+    expect(backdrop()).toHaveClass(
+      "caller",
+      popupLayerStyles["popup-layer-backdrop"],
+    );
   });
 });

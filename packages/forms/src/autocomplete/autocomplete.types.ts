@@ -45,6 +45,8 @@ export type AutocompleteInputProps = Omit<
     InputGroupProps?: AutocompleteInputGroupSlotProps;
   };
 export type AutocompletePortalProps = BaseAutocomplete.Portal.Props;
+export type AutocompleteBackdropProps =
+  WithStringClassName<BaseAutocomplete.Backdrop.Props>;
 export type AutocompletePositionerProps =
   WithStringClassName<BaseAutocomplete.Positioner.Props>;
 /* Card's container layout props only, as on `SelectPopupProps`. */
@@ -131,7 +133,17 @@ export type AutocompleteProps<Value = string> = {
   >;
   /** Reaches the input group. `size` and `w` are set on Autocomplete itself. */
   InputGroupProps?: AutocompleteInputGroupSlotProps;
+  /**
+   * Dims the page behind the open list, the way Select and Menu do, so the
+   * list is never lost against the content around it.
+   *
+   * Visual only: the list stays non-modal, so the page still scrolls and a
+   * press outside still lands on what it hits. The input stays above the dim.
+   * @default true
+   */
+  backdrop?: boolean;
   PortalProps?: AutocompletePortalProps;
+  BackdropProps?: AutocompleteBackdropProps;
   PositionerProps?: AutocompletePositionerProps;
   /** Reaches the popup. `color` and the list inside are set by Autocomplete itself. */
   PopupProps?: Omit<AutocompletePopupProps, "color" | "children">;

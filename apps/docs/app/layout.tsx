@@ -52,9 +52,9 @@ export default function RootLayout({
                 </HeaderGroup>
                 <HeaderGroup>
                   <HeaderLinks />
-                  {/* CSS hides the toggle, and the separator before it, on a page with no contents list. */}
+                  {/* CSS hides the toggle, and the separator before it, on a page with no details panel. */}
                   <HeaderSeparator />
-                  <PageDetailsToggle tooltip="On this page" />
+                  <PageDetailsToggle tooltip="Page details" />
                 </HeaderGroup>
               </Header>
               {children}

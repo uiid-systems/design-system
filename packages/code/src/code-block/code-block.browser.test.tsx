@@ -565,7 +565,7 @@ describe.skipIf(server.browser !== "chromium")(
       });
     };
 
-    it("does not scale a button on press, as it does otherwise", async () => {
+    it("does not drop a button on press, as it does otherwise", async () => {
       render(<CodeBlock code="x" html={toHtml("x")} wrappable />);
       const button = page
         .getByRole("button", { name: "Toggle line wrap" })
@@ -575,7 +575,7 @@ describe.skipIf(server.browser !== "chromium")(
         await setReducedMotion("no-preference");
         await mouse(button, "mousePressed");
         await expect
-          .poll(() => getComputedStyle(button).scale)
+          .poll(() => getComputedStyle(button).translate)
           .not.toBe("none");
         await mouse(button, "mouseReleased");
 
@@ -585,7 +585,7 @@ describe.skipIf(server.browser !== "chromium")(
         );
         await mouse(button, "mousePressed");
         expect(button.matches(":active")).toBe(true);
-        expect(getComputedStyle(button).scale).toBe("none");
+        expect(getComputedStyle(button).translate).toBe("none");
         await mouse(button, "mouseReleased");
       } finally {
         await setReducedMotion("no-preference");
