@@ -82,6 +82,12 @@ Wrap several autocompletes in a [`Field`](../field/README.md) to share one label
 
 <!-- example: Grouped -->
 
+### Backdrop
+
+An open autocomplete dims the page behind it, with the same light scrim as [`Select`](../select/README.md). Pass `backdrop={false}` to leave the page as it is.
+
+<!-- example: Backdrop -->
+
 ## Props
 
 | Prop              | Type                                         | Default    | Description                                                               |
@@ -97,12 +103,14 @@ Wrap several autocompletes in a [`Field`](../field/README.md) to share one label
 | `variant`         | `"ghost"`                                    | filled     | `ghost` softens the surface.                                              |
 | `w`               | `number \| "full" \| "screen" \| null`       | `"full"`   | A width in px, or the row's width. `null` sizes the input to its content. |
 | `color`           | `PaletteColor`, such as `"red"` or `"blue"`  | none       | The palette hue for the input and the popup.                              |
+| `backdrop`        | `boolean`                                    | `true`     | Dims the page behind the open list. Visual only.                          |
 | `onFocus`         | `FocusEventHandler`                          | none       | Called when the input takes focus.                                        |
 | `onBlur`          | `FocusEventHandler`                          | none       | Called when the input loses focus.                                        |
 | `RootProps`       | `AutocompleteRootProps`                      | none       | Props for the root. A top-level prop wins over the same key here.         |
 | `InputProps`      | `object`                                     | none       | Props for the input part.                                                 |
 | `InputGroupProps` | `object`                                     | none       | Props for the group around the control row.                               |
 | `PortalProps`     | `AutocompletePortalProps`                    | none       | Props for the portal.                                                     |
+| `BackdropProps`   | `AutocompleteBackdropProps`                  | none       | Props for the backdrop.                                                   |
 | `PositionerProps` | `AutocompletePositionerProps`                | none       | Props for the positioner.                                                 |
 | `PopupProps`      | `object`                                     | none       | Props for the popup, including the layout props described under Styling.  |
 | `ListProps`       | `object`                                     | none       | Props for the list.                                                       |
@@ -119,11 +127,12 @@ An object with neither a `label` nor a primitive `value` field renders an empty 
 
 ## Composition
 
-`Autocomplete` renders flat `items` only. For grouped items, or any other layout, compose the parts. `AutocompleteRoot`, `AutocompleteInputGroup`, `AutocompleteInput`, `AutocompletePortal`, `AutocompletePositioner`, `AutocompletePopup`, `AutocompleteList`, `AutocompleteItem` and `AutocompleteEmpty` are all exported.
+`Autocomplete` renders flat `items` only. For grouped items, or any other layout, compose the parts. `AutocompleteRoot`, `AutocompleteInputGroup`, `AutocompleteInput`, `AutocompletePortal`, `AutocompleteBackdrop`, `AutocompletePositioner`, `AutocompletePopup`, `AutocompleteList`, `AutocompleteItem` and `AutocompleteEmpty` are all exported.
 
 - `AutocompleteItem` takes a `label` for the row's text when you compose the list yourself.
 - `AutocompleteInput` renders the input group around its control row only. The label, description and error stay outside it, so the popup opens against the control, as in Combobox.
 - For suggestions that load, `AutocompleteStatus` takes `loading` and `AutocompleteEmpty` takes `null` children, as their Combobox counterparts do. See [Combobox](../combobox/README.md).
+- `AutocompleteBackdrop` goes first inside `AutocompletePortal`.
 - Autocomplete and Combobox share their popup, list, item and empty layer.
 
 ## Styling
@@ -144,5 +153,7 @@ The popup defaults to `p={2}`, `gap={0}` and `w="full"`. Pass any of them to cha
 - `Autocomplete` merges its `InputGroupProps` with any `InputGroupProps` inside `InputProps`. The top-level value wins a conflict.
 - A top-level `aria-*` or `data-*` attribute wins over the same key in `InputProps`. The two values are not joined, so an `aria-describedby` set in both keeps only the top-level one.
 - When a top-level prop and `RootProps` set the same key, the top-level prop wins.
+- The backdrop is paint only. Autocomplete stays non-modal, so the page still scrolls, a press outside the list lands on what it hits, and the input stays above the dim.
+- Inside an element that makes its own stacking context below the backdrop's layer, such as a sticky header, the input is dimmed with the rest of the page. Pass `backdrop={false}` there.
 - The rows sit inside the Card's inner container, so `gap`, `ax` and `ay` on the popup don't move them.
 - A `render` of your own on the popup replaces the `Card`, so layout props passed beside it reach your element as plain attributes.

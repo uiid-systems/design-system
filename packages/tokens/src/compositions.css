@@ -227,16 +227,22 @@
   }
 
   /*
-   * Full-viewport scrim behind a blocking overlay, faded in and out on Base UI's
-   * [data-starting-style] / [data-ending-style]. Stacking is left out: each
-   * overlay sets its own z-index from its component tokens.
+   * Full-viewport scrim behind an open overlay: the backdrop colour, see-through.
+   * Faded in and out on Base UI's [data-starting-style] / [data-ending-style].
+   * Stacking is left out: each overlay sets its own z-index from its component
+   * tokens.
+   *
+   * --backdrop-opacity sets the cover for one overlay. Dialog and Drawer leave
+   * it unset and take --globals-backdrop-opacity; the form and menu popups set
+   * the lighter --globals-backdrop-subtle-opacity, since a dialog owns the
+   * screen where an open list is still a field in a form being read.
    */
   .composes-backdrop {
     position: fixed;
     min-height: 100dvh;
     inset: 0;
     background-color: var(--globals-backdrop-color);
-    opacity: var(--globals-backdrop-opacity);
+    opacity: var(--backdrop-opacity, var(--globals-backdrop-opacity));
     transition: opacity var(--globals-transition-duration) cubic-bezier(0.45, 1.005, 0, 1.005);
 
     /* iOS 26+: Ensure the backdrop covers the entire visible viewport. */

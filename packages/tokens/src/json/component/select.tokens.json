@@ -6,7 +6,10 @@
       "gap": { "$value": "0.5rem" }
     },
     "backdrop": {
-      "opacity": { "$value": 0.6, "$type": "number" },
+      "opacity": {
+        "$value": "{globals.backdrop.subtle.opacity}",
+        "$type": "number"
+      },
       "z-index": { "$value": "{globals.z-index.backdrop}", "$type": "number" }
     }
   }

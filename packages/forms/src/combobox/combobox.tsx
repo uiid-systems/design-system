@@ -12,6 +12,7 @@ import {
   ComboboxClear,
   ComboboxTrigger,
   ComboboxPortal,
+  ComboboxBackdrop,
   ComboboxPositioner,
   ComboboxPopup,
   ComboboxList,
@@ -39,10 +40,12 @@ export function Combobox<
   required,
   onFocus,
   onBlur,
+  backdrop = true,
   RootProps,
   InputProps,
   InputGroupProps,
   PortalProps,
+  BackdropProps,
   PositionerProps,
   PopupProps,
   ListProps,
@@ -139,6 +142,7 @@ export function Combobox<
       />
 
       <ComboboxPortal {...PortalProps}>
+        {backdrop && <ComboboxBackdrop {...BackdropProps} />}
         <ComboboxPositioner {...PositionerProps}>
           <ComboboxPopup {...PopupProps} {...definedProps({ color })}>
             <ComboboxList {...ListProps}>

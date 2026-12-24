@@ -53,7 +53,18 @@
     },
     "backdrop": {
       "color": { "$value": "{color.neutral.950}", "$type": "color" },
-      "opacity": { "$value": 0.5, "$type": "number" }
+      "opacity": {
+        "$value": 0.5,
+        "$type": "number",
+        "$description": "How much of the backdrop colour covers the page behind a Dialog or Drawer"
+      },
+      "subtle": {
+        "opacity": {
+          "$value": 0.2,
+          "$type": "number",
+          "$description": "The lighter cover behind a Select, Combobox, Autocomplete, Menu or ContextMenu popup"
+        }
+      }
     },
     "icon": {
       "size": { "$value": "0.875rem", "$type": "dimension" }

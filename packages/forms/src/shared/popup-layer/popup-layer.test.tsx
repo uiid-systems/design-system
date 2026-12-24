@@ -14,6 +14,7 @@ import popupLayerTokensCss from "@uiid/tokens/component/popup-layer.tokens.css?r
 describe("popup layer upstream identity", () => {
   const shared = [
     "Portal",
+    "Backdrop",
     "Positioner",
     "Popup",
     "List",
@@ -54,6 +55,14 @@ describe("popup layer tokens", () => {
       expect(value).toMatch(CAP);
       expect(value?.replace(CAP, "")).toContain("var(--available-width)");
     }
+  });
+
+  /* Combobox and Autocomplete are not modal, so their dim must not take the
+     presses meant for the page or for the input it covers. */
+  it("keeps the backdrop out of the way of pointers", () => {
+    const backdrop =
+      /\.popup-layer-backdrop \{[^}]*\}/.exec(popupLayerCss)?.[0] ?? "";
+    expect(backdrop).toMatch(/pointer-events:\s*none;/);
   });
 
   it("keeps an uncapped popup at least as wide as its trigger", () => {
