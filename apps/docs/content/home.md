@@ -139,7 +139,11 @@ Most interactive components wrap a [Base UI](https://base-ui.com/react/overview/
 
 `@uiid/design-system` re-exports every package and tree-shakes, so it is the right choice for most apps. Each group is also published on its own, as `@uiid/buttons`, `@uiid/forms`, `@uiid/layout` and so on, with its stylesheet at `@uiid/{name}/globals.css`. Each component's page names the package it comes from.
 
-A package's stylesheet holds only its own components' styles. The design tokens they read are in `@uiid/tokens/globals.css`, so import that first. A package that renders another package's components needs that sheet too: `@uiid/buttons` uses `@uiid/layout` and `@uiid/typography`, which are in its dependencies.
+A package's stylesheet holds only its own components' styles. The design tokens they read are in `@uiid/tokens/globals.css`, so import that first. A package that renders another package's components needs that sheet too: `@uiid/buttons` uses `@uiid/layout` and `@uiid/typography`. Install every package whose sheet you import. An app cannot import from a package that is only a dependency of one it installed.
+
+```bash
+pnpm add @uiid/buttons @uiid/layout @uiid/typography @uiid/tokens
+```
 
 ```tsx
 import "@uiid/tokens/globals.css";
