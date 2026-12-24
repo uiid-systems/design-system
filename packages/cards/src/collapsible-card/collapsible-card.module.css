@@ -16,8 +16,8 @@
   /* Adds to the title row's gap, so the halo keeps clear of the title. */
   margin-inline-end: var(--spacing-unit);
   position: relative;
-  /* Button shrinks while pressed, so a press on the edge would be released outside it and never click. */
-  scale: none;
+  /* Button drops while pressed, so a press on the top edge would be released outside it and never click. */
+  translate: none;
   transition-property: background-color, border-color, box-shadow, color, opacity;
 
   /* Button's hover only steps the fill one shade, too little to see at this size, so a halo joins it. */
