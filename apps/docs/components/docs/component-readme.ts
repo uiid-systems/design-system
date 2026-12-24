@@ -101,3 +101,60 @@ export function readmeLinkToRoute(href: string, of?: string) {
     return `/${parts.at(-3)}/${parts.at(-1)}${hash}`;
   return href;
 }
+
+/** A named export's source, cut from the text of a component's examples file. */
+export function exampleSource(examples: string, name: string) {
+  const start = examples.search(new RegExp(`^export const ${name}\\b`, "m"));
+  if (start === -1) return undefined;
+
+  const next = examples.slice(start + 1).search(/^export const /m);
+  const end = next === -1 ? examples.length : start + 1 + next;
+
+  // A comment at the end of the slice introduces the next export, not this one.
+  return examples
+    .slice(start, end)
+    .replace(/(\s*(\/\*[\s\S]*?\*\/|\/\/[^\n]*))+\s*$/, "")
+    .trimEnd();
+}
+
+/**
+ * A README as plain markdown for a reader that cannot run the examples: each
+ * example marker becomes the example's source in a code block, and a link to
+ * another component's README points at that component's markdown page.
+ */
+export function readmeAsMarkdown(
+  readme: string,
+  examples: string,
+  of?: string,
+) {
+  const blocks = parseReadme(readme).chunks.map((chunk) => {
+    if (chunk.type === "markdown") {
+      return chunk.text.replace(
+        /\]\(([^)\s]*README\.md[^)\s]*)\)/g,
+        (link, href: string) => {
+          const [route, hash] = readmeLinkToRoute(href, of).split("#");
+          return route.startsWith("/")
+            ? `](${route}.md${hash ? `#${hash}` : ""})`
+            : link;
+        },
+      );
+    }
+
+    const source = exampleSource(examples, chunk.name);
+    if (!source) {
+      throw new Error(`No example named "${chunk.name}" for ${of ?? "page"}.`);
+    }
+    return `\`\`\`tsx\n${source}\n\`\`\``;
+  });
+
+  return `${blocks.join("\n\n")}\n`;
+}
+
+/** The `>` summary under a README's title, as one line of plain text. */
+export function readmeSummary(readme: string) {
+  const line = readme.split("\n").find((text) => text.startsWith("> "));
+  return (line ?? "")
+    .slice(2)
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .trim();
+}

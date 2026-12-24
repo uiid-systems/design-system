@@ -7,8 +7,11 @@ import { describe, expect, it } from "vitest";
 
 import { Markdown } from "../../packages/markdown/src/markdown/markdown";
 import {
+  exampleSource,
   parseReadme,
+  readmeAsMarkdown,
   readmeLinkToRoute,
+  readmeSummary,
 } from "./components/docs/component-readme";
 
 const README = [
@@ -95,6 +98,50 @@ describe("readmeLinkToRoute", () => {
     expect(readmeLinkToRoute("https://base-ui.com", "layout/stack")).toBe(
       "https://base-ui.com",
     );
+  });
+});
+
+describe("readmeAsMarkdown", () => {
+  const examples = [
+    "export const WithIcon = () => <Button />;",
+    "",
+    "/* About the next one. */",
+    "export const Other = () => null;",
+  ].join("\n");
+
+  it("puts an example's source where its marker was, without the next export's comment", () => {
+    expect(exampleSource(examples, "WithIcon")).toBe(
+      "export const WithIcon = () => <Button />;",
+    );
+    const markdown = readmeAsMarkdown(README, examples, "buttons/button");
+    expect(markdown).toContain(
+      "```tsx\nexport const WithIcon = () => <Button />;\n```",
+    );
+    expect(markdown).not.toContain("<!-- example: WithIcon -->");
+    // A marker inside a code fence is text, and stays.
+    expect(markdown).toContain("<!-- example: NotAnExample -->");
+  });
+
+  it("points a link to another README at that component's markdown page", () => {
+    expect(
+      readmeAsMarkdown(
+        "See [Group](../group/README.md#props).",
+        "",
+        "layout/stack",
+      ),
+    ).toBe("See [Group](/layout/group.md#props).\n");
+  });
+
+  it("fails on a marker that names no example", () => {
+    expect(() => readmeAsMarkdown(README, "", "buttons/button")).toThrow(
+      /WithIcon/,
+    );
+  });
+
+  it("reads the summary as plain text", () => {
+    expect(
+      readmeSummary("# A\n\n> Built on [Base UI](https://base-ui.com/)."),
+    ).toBe("Built on Base UI.");
   });
 });
 

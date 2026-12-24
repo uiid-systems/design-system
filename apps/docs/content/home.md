@@ -138,3 +138,12 @@ Interactive components wrap a [Base UI](https://base-ui.com/react/overview/quick
 ## Install one package
 
 `@uiid/design-system` re-exports every package and tree-shakes, so it is the right choice for most apps. Each group is also published on its own, as `@uiid/buttons`, `@uiid/forms`, `@uiid/layout` and so on, with its stylesheet at `@uiid/{name}/globals.css`. Each component's page names the package it comes from.
+
+## Docs for AI agents
+
+Every page of these docs is also served as plain markdown. Add `.md` to a page's URL, such as `/buttons/button.md`, to get its text with each example's source in place of the live example.
+
+- [`/llms.txt`](/llms.txt) lists every page with a one-line summary.
+- [`/llms-full.txt`](/llms-full.txt) is every page in one file.
+
+Point a coding agent at `/llms.txt` and it can find the page for the component it is about to use.

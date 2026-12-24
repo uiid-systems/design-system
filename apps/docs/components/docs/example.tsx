@@ -3,13 +3,13 @@ import path from "node:path";
 
 import { CodePreview, highlight, Stack } from "@uiid/design-system";
 
+import { exampleSource } from "./component-readme";
+
 const PACKAGES_DIR = path.resolve(process.cwd(), "../../packages");
 
 const LANGUAGE = "tsx";
 
-const EXPORT_PATTERN = /^export const /m;
-
-/** Extracts a named export's source from a component's examples file. */
+/** Reads a named export's source from a component's examples file. */
 async function getExampleSource(of: string, name: string) {
   const [pkg, component] = of.split("/");
   const file = path.join(
@@ -19,16 +19,8 @@ async function getExampleSource(of: string, name: string) {
     component,
     `${component}.examples.tsx`,
   );
-  const source = await fs.readFile(file, "utf-8");
 
-  const start = source.search(new RegExp(`^export const ${name}\\b`, "m"));
-  if (start === -1) return undefined;
-
-  const rest = source.slice(start + 1);
-  const nextExport = rest.search(EXPORT_PATTERN);
-  const end = nextExport === -1 ? source.length : start + 1 + nextExport;
-
-  return source.slice(start, end).trimEnd();
+  return exampleSource(await fs.readFile(file, "utf-8"), name);
 }
 
 type ExampleProps = React.PropsWithChildren<{
