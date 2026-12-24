@@ -71,7 +71,7 @@ Each `SortableItem` sits inside `SortableContent` and takes its id as `value`. `
 
 ## Props
 
-### Sortable
+### Sortable props
 
 | Prop            | Type                                    | Default            | Description                                                                          |
 | --------------- | --------------------------------------- | ------------------ | ------------------------------------------------------------------------------------ |

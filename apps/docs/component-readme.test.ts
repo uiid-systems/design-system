@@ -1,8 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { Markdown } from "../../packages/markdown/src/markdown/markdown";
 import {
   parseReadme,
   readmeLinkToRoute,
@@ -76,6 +79,12 @@ describe("readmeLinkToRoute", () => {
     ).toBe("/cards/card");
   });
 
+  it("keeps a link's anchor", () => {
+    expect(readmeLinkToRoute("../box/README.md#props", "layout/stack")).toBe(
+      "/layout/box#props",
+    );
+  });
+
   it("leaves any other link alone", () => {
     expect(readmeLinkToRoute("https://base-ui.com", "layout/stack")).toBe(
       "https://base-ui.com",
@@ -94,9 +103,14 @@ const components = fs
 
 describe.each(components)("the %s README", (of, dir) => {
   const component = path.basename(dir);
-  const { chunks, sections } = parseReadme(
-    fs.readFileSync(path.join(dir, "README.md"), "utf8"),
+  const readme = fs.readFileSync(path.join(dir, "README.md"), "utf8");
+  const { chunks, sections } = parseReadme(readme);
+  const markdown = chunks.flatMap((chunk) =>
+    chunk.type === "markdown" ? [chunk.text] : [],
   );
+  const html = markdown
+    .map((text) => renderToStaticMarkup(createElement(Markdown, null, text)))
+    .join("");
   const examples = fs.readFileSync(
     path.join(dir, `${component}.examples.tsx`),
     "utf8",
@@ -118,11 +132,47 @@ describe.each(components)("the %s README", (of, dir) => {
     expect(ids.indexOf("examples")).toBeLessThan(ids.indexOf("props"));
   });
 
-  it("has no two headings with the same anchor", () => {
-    const ids = sections.flatMap((section) => [
+  it("places at least one example, and has no comment that is not a marker", () => {
+    expect(chunks.some((chunk) => chunk.type === "example")).toBe(true);
+    // A mistyped marker stays in the markdown, where it would show nothing.
+    const outsideFences = markdown
+      .join("\n")
+      .replace(/^\s*(```|~~~)[\s\S]*?^\s*\1.*$/gm, "");
+    expect(outsideFences).not.toMatch(/^\s*<!--/m);
+  });
+
+  it("lists its headings under the ids the page renders, with none repeated", () => {
+    const rendered = [...html.matchAll(/<h([1-3])[^>]*\sid="([^"]+)"/g)];
+    const listed = sections.flatMap((section) => [
       section.id,
       ...section.children.map((child) => child.id),
     ]);
+    expect(listed).toEqual(
+      rendered.filter(([, level]) => level !== "1").map(([, , id]) => id),
+    );
+    // The title's id counts too: a part named after the component would share it.
+    const ids = rendered.map(([, , id]) => id);
     expect(ids).toEqual([...new Set(ids)]);
+  });
+
+  it("links only to READMEs of components that have a page", () => {
+    const routes = new Set(components.map(([name]) => `/${name}`));
+    for (const [, href] of readme.matchAll(
+      /\]\(([^)\s]*README\.md[^)\s]*)\)/g,
+    )) {
+      const route = readmeLinkToRoute(href, of).split("#")[0];
+      expect(routes, `${href} in ${of}`).toContain(route);
+    }
+  });
+
+  it("has a page that renders this component and its examples", () => {
+    const page = fs.readFileSync(
+      path.join(import.meta.dirname, "app/(components)", of, "page.tsx"),
+      "utf8",
+    );
+    expect(page).toContain(`of="${of}"`);
+    expect(page).toContain(
+      `packages/${of.replace("/", "/src/")}/${component}.examples"`,
+    );
   });
 });

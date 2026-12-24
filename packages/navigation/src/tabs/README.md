@@ -164,7 +164,7 @@ The indicator slides between tabs by animating its `left` and `width`. The tab h
 
 - **Arrow keys, Home and End move between tabs.** Base UI handles the keyboard navigation.
 - **ARIA attributes are applied for you.** Base UI sets the tab, tab list and panel roles and wires each tab to its panel, so a screen reader announces them.
-- **Focus moves between tabs and panels.** Base UI manages it. Each panel has `tabIndex={-1}`.
+- **A panel is not a tab stop.** Each panel has `tabIndex={-1}`, where Base UI's default is `0`. Tab moves from the active tab to the first focusable element inside the panel, and skips a panel that has none.
 
 ## Gotchas
 

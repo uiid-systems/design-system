@@ -34,7 +34,7 @@ Put a `ResizableHandle` between each pair of `ResizablePanel`s. `defaultSize` is
 
 ### Size limits
 
-`minSize` and `maxSize` bound how far a panel can be dragged. A number is pixels, and a string is a percentage of the group (`"25%"`, or `"25"`). A panel without a `defaultSize` takes an even share of what is left.
+`minSize` and `maxSize` bound how far a panel can be dragged. A number is pixels, and a string without a unit is a percentage of the group (`"25%"`, or `"25"`). A panel without a `defaultSize` takes an even share of what is left.
 
 <!-- example: Constraints -->
 
@@ -58,13 +58,13 @@ A handle renders a grip by default. `withHandle={false}` drops the grip and leav
 
 ### Reading the sizes
 
-`onLayoutChanged` reports each panel's share, keyed by its `id`, when a drag ends.
+`onLayoutChanged` reports each panel's share, keyed by its `id`, after the layout changes. During a drag it waits until the pointer is released.
 
 <!-- example: Layout -->
 
 ## Props
 
-### Resizable
+### Resizable props
 
 | Prop          | Type                         | Default        | Description                                        |
 | ------------- | ---------------------------- | -------------- | -------------------------------------------------- |
@@ -97,6 +97,7 @@ A handle renders a grip by default. `withHandle={false}` drops the grip and leav
 ## Accessibility
 
 - **Handles are focusable separators.** The arrow keys move a focused handle.
+- **A handle has no name of its own.** Give each `ResizableHandle` an `aria-label`, such as "Resize sidebar", so a screen reader says what it resizes.
 - **A disabled handle leaves the tab order.** It can't be focused or dragged.
 
 ## Gotchas
@@ -104,4 +105,4 @@ A handle renders a grip by default. `withHandle={false}` drops the grip and leav
 - The group's `width` and `height` are `100%`. In a parent with no size, the group has no size either.
 - Each panel scrolls its own overflow.
 - Sizes follow react-resizable-panels. A string with no unit is a percentage, so `"25"` is 25 percent and `25` is 25 pixels.
-- `onLayoutChanged` fires when a drag ends, not while the handle is moving.
+- `onLayoutChanged` fires once a drag ends, not while the handle is moving. It also fires for changes that are not drags, such as the first mount. Its second argument has `isUserInteraction`, which is `false` for those, so check it before you save a layout.

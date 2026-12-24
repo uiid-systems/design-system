@@ -7,4 +7,3 @@ export * from "./header-separator";
 export * from "./on-this-page";
 export * from "./pager";
 export * from "./readme";
-export * from "./slugify";

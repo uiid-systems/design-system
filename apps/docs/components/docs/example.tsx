@@ -1,9 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { CodePreview, highlight, Stack, Text } from "@uiid/design-system";
-
-import { slugify } from "./slugify";
+import { CodePreview, highlight, Stack } from "@uiid/design-system";
 
 const PACKAGES_DIR = path.resolve(process.cwd(), "../../packages");
 
@@ -34,7 +32,6 @@ async function getExampleSource(of: string, name: string) {
 }
 
 type ExampleProps = React.PropsWithChildren<{
-  title?: string;
   /** Path to a component within packages, e.g. "buttons/button" */
   of?: string;
   /** Named export in the component's examples file, e.g. "Variants" */
@@ -45,7 +42,6 @@ type ExampleProps = React.PropsWithChildren<{
 
 /** Frames a live component example with its source, parallel to a Storybook story. */
 export async function Example({
-  title,
   of,
   name,
   resettable,
@@ -56,17 +52,7 @@ export async function Example({
   const html = code ? await highlight(code, LANGUAGE) : undefined;
 
   return (
-    <Stack
-      data-slot="example"
-      id={title ? slugify(title) : undefined}
-      data-title={title}
-      gap={2}
-    >
-      {title ? (
-        <Text render={<h3 />} size={2} weight="semibold">
-          {title}
-        </Text>
-      ) : null}
+    <Stack data-slot="example">
       <CodePreview
         code={code}
         html={html}

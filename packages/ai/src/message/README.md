@@ -56,7 +56,7 @@ A transcript of turns inside a `Conversation`, each assistant turn with its acti
 | `MessageContent`  | The body. On a user turn it is the bubble.  |
 | `MessageResponse` | A markdown reply, which can stream.         |
 
-### Message
+### Message props
 
 | Prop   | Type                                | Default  | Description                                            |
 | ------ | ----------------------------------- | -------- | ------------------------------------------------------ |

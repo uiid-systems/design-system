@@ -76,25 +76,13 @@ describe.skipIf(!built)("docs client bundle", () => {
     },
   );
 
-  it("keeps the example ids on buttons/button", () => {
+  it("gives each example on buttons/button a heading to link to", () => {
     const ids = [
-      ...readPage("buttons/button").matchAll(
-        /<div[^>]*data-slot="example"[^>]*\sid="([^"]+)"/g,
-      ),
+      ...readPage("buttons/button").matchAll(/<h3[^>]*\sid="([^"]+)"/g),
     ].map((match) => match[1]);
-    expect(ids).toEqual([
-      "variants",
-      "colors",
-      "sizes",
-      "shapes",
-      "with-icon",
-      "disabled",
-      "disabled-with-a-reason",
-      "loading",
-      "fullwidth",
-      "with-tooltip",
-      "polymorphic",
-    ]);
+    expect(ids).toEqual(
+      expect.arrayContaining(["variants", "colors", "sizes", "as-a-link"]),
+    );
   });
 });
 

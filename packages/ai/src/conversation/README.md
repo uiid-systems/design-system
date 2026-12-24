@@ -60,7 +60,7 @@ While pinned, the region keeps the newest text in view as it arrives. Scroll up 
 | `ConversationEmptyState`   | A centered heading and line of text for a chat with no messages yet. |
 | `ConversationScrollButton` | The button back to the bottom. It renders only while scrolled up.    |
 
-### Conversation
+### Conversation props
 
 `Conversation` has no props of its own. Every prop goes to the underlying [`Box`](../../../layout/src/box/README.md). It does not size itself, so give it a height with `h` (a number or `"full"`), or `grow` inside a `Stack`.
 
