@@ -1223,3 +1223,389 @@ describe("Popover backdrop", () => {
     );
   });
 });
+
+describe("Popover spotlight", () => {
+  const CUTOUT = "--backdrop-cutout";
+  const backdrop = () =>
+    document.querySelector<HTMLElement>('[data-slot="popover-backdrop"]');
+  const cutout = () => backdrop()?.style.getPropertyValue(CUTOUT) ?? "";
+
+  /** Long enough for several animation frames to have run. */
+  const frames = () => new Promise((resolve) => setTimeout(resolve, 60));
+
+  /* happy-dom lays nothing out, so each target is handed its box. */
+  const place = (
+    element: Element,
+    box: { x: number; y: number; width: number; height: number },
+  ) => {
+    element.getBoundingClientRect = () =>
+      new DOMRect(box.x, box.y, box.width, box.height);
+  };
+  const Target = ({
+    ref,
+    ...box
+  }: {
+    ref?: React.Ref<HTMLDivElement>;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }) => (
+    <div
+      data-tour=""
+      ref={(element) => {
+        if (element) place(element, box);
+        if (typeof ref === "function") ref(element);
+        else if (ref) ref.current = element;
+      }}
+    />
+  );
+
+  it("cuts no hole without a spotlight", () => {
+    render(
+      <Popover trigger={<button>Open</button>} defaultOpen>
+        Content
+      </Popover>,
+    );
+    expect(cutout()).toBe("");
+  });
+
+  it("cuts a hole over a ref's element", async () => {
+    const Tour = () => {
+      const target = useRef<HTMLDivElement>(null);
+      return (
+        <>
+          <Target ref={target} x={10} y={20} width={100} height={50} />
+          <Popover
+            trigger={<button>Open</button>}
+            defaultOpen
+            spotlight={target}
+          >
+            Content
+          </Popover>
+        </>
+      );
+    };
+    render(<Tour />);
+
+    await waitFor(() => {
+      expect(cutout()).toContain("M10 20H110");
+    });
+    expect(cutout()).toMatch(/^path\(evenodd, "/);
+  });
+
+  it("cuts a hole over every match of a selector", async () => {
+    render(
+      <>
+        <Target x={0} y={0} width={10} height={10} />
+        <Target x={50} y={50} width={10} height={10} />
+        <Popover
+          trigger={<button>Open</button>}
+          defaultOpen
+          spotlight="[data-tour]"
+        >
+          Content
+        </Popover>
+      </>,
+    );
+
+    await waitFor(() => {
+      expect(cutout()).toContain("M0 0H10");
+    });
+    expect(cutout()).toContain("M50 50H60");
+  });
+
+  it("follows a target that moves", async () => {
+    const box = { x: 0, y: 0, width: 10, height: 10 };
+    const target = document.createElement("div");
+    target.getBoundingClientRect = () =>
+      new DOMRect(box.x, box.y, box.width, box.height);
+    document.body.append(target);
+
+    render(
+      <Popover trigger={<button>Open</button>} defaultOpen spotlight={target}>
+        Content
+      </Popover>,
+    );
+    await waitFor(() => {
+      expect(cutout()).toContain("M0 0H10");
+    });
+
+    box.y = 200;
+    await waitFor(() => {
+      expect(cutout()).toContain("M0 200H10");
+    });
+    target.remove();
+  });
+
+  it("picks up a target that mounts after the popover opens", async () => {
+    render(
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        spotlight="[data-late]"
+      >
+        Content
+      </Popover>,
+    );
+    await waitFor(() => {
+      expect(backdrop()).toBeInTheDocument();
+    });
+    expect(cutout()).toBe("");
+
+    const late = document.createElement("div");
+    late.setAttribute("data-late", "");
+    place(late, { x: 5, y: 5, width: 10, height: 10 });
+    document.body.append(late);
+
+    await waitFor(() => {
+      expect(cutout()).toContain("M5 5H15");
+    });
+    late.remove();
+  });
+
+  /* A tour moves one open popover's spotlight from step to step. */
+  it("moves the hole when the spotlight changes target", async () => {
+    const first = document.createElement("div");
+    const second = document.createElement("div");
+    place(first, { x: 0, y: 0, width: 10, height: 10 });
+    place(second, { x: 300, y: 0, width: 10, height: 10 });
+    document.body.append(first, second);
+    const popover = (spotlight: Element) => (
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        spotlight={spotlight}
+      >
+        Content
+      </Popover>
+    );
+
+    const { rerender } = render(popover(first));
+    await waitFor(() => {
+      expect(cutout()).toContain("M0 0H10");
+    });
+
+    rerender(popover(second));
+    await waitFor(() => {
+      expect(cutout()).toContain("M300 0H310");
+    });
+    expect(cutout()).not.toContain("M0 0H10");
+    first.remove();
+    second.remove();
+  });
+
+  /* The path is in the backdrop's own coordinates, which are the screen's
+     only while the backdrop starts at the screen's corner. */
+  it("places the hole relative to the backdrop's own box", async () => {
+    const target = document.createElement("div");
+    place(target, { x: 100, y: 100, width: 10, height: 10 });
+    document.body.append(target);
+
+    render(
+      <Popover trigger={<button>Open</button>} defaultOpen spotlight={target}>
+        Content
+      </Popover>,
+    );
+    await waitFor(() => {
+      expect(cutout()).toContain("M100 100H110");
+    });
+
+    place(backdrop()!, { x: 40, y: 30, width: 800, height: 600 });
+    await waitFor(() => {
+      expect(cutout()).toContain("M60 70H70");
+    });
+    target.remove();
+  });
+
+  it("writes the path only when it changes", async () => {
+    const target = document.createElement("div");
+    place(target, { x: 0, y: 0, width: 10, height: 10 });
+    document.body.append(target);
+
+    render(
+      <Popover trigger={<button>Open</button>} defaultOpen spotlight={target}>
+        Content
+      </Popover>,
+    );
+    await waitFor(() => {
+      expect(cutout()).not.toBe("");
+    });
+
+    const write = vi.spyOn(backdrop()!.style, "setProperty");
+    await frames();
+    expect(write).not.toHaveBeenCalled();
+    target.remove();
+  });
+
+  /* Without a spotlight an open popover must not measure every frame. */
+  it.each([
+    ["no spotlight", undefined],
+    ["an empty list", []],
+  ])("runs no measuring loop with %s", async (_name, spotlight) => {
+    render(
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        spotlight={spotlight}
+      >
+        Content
+      </Popover>,
+    );
+    await waitFor(() => {
+      expect(backdrop()).toBeInTheDocument();
+    });
+
+    const measured = vi.spyOn(backdrop()!, "getBoundingClientRect");
+    await frames();
+    expect(measured).not.toHaveBeenCalled();
+  });
+
+  /* A kept-mounted portal leaves the backdrop in the page, `hidden`, while the
+     popover is closed. */
+  it("measures a kept-mounted popover only while it is open", async () => {
+    const target = document.createElement("div");
+    const measured = vi.fn(() => new DOMRect(0, 0, 10, 10));
+    target.getBoundingClientRect = measured;
+    document.body.append(target);
+    const popover = (open: boolean) => (
+      <Popover
+        trigger={<button>Open</button>}
+        open={open}
+        spotlight={target}
+        PortalProps={{ keepMounted: true }}
+      >
+        Content
+      </Popover>
+    );
+
+    const { rerender } = render(popover(false));
+    await waitFor(() => {
+      expect(backdrop()).toHaveAttribute("hidden");
+    });
+    await frames();
+    expect(measured).not.toHaveBeenCalled();
+
+    rerender(popover(true));
+    await waitFor(() => {
+      expect(cutout()).toContain("M0 0H10");
+    });
+
+    rerender(popover(false));
+    await waitFor(() => {
+      expect(backdrop()).toHaveAttribute("hidden");
+    });
+    await frames();
+    const calls = measured.mock.calls.length;
+    await frames();
+    expect(measured.mock.calls.length).toBe(calls);
+    target.remove();
+  });
+
+  it("drops the hole when the spotlight is taken away", async () => {
+    const target = document.createElement("div");
+    place(target, { x: 0, y: 0, width: 10, height: 10 });
+    document.body.append(target);
+    const popover = (spotlight?: Element) => (
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        spotlight={spotlight}
+      >
+        Content
+      </Popover>
+    );
+
+    const { rerender } = render(popover(target));
+    await waitFor(() => {
+      expect(cutout()).not.toBe("");
+    });
+
+    rerender(popover());
+    await waitFor(() => {
+      expect(cutout()).toBe("");
+    });
+    target.remove();
+  });
+
+  it("stops measuring once the popover closes", async () => {
+    const target = document.createElement("div");
+    const measured = vi.fn(() => new DOMRect(0, 0, 10, 10));
+    target.getBoundingClientRect = measured;
+    document.body.append(target);
+    const popover = (open: boolean) => (
+      <Popover trigger={<button>Open</button>} open={open} spotlight={target}>
+        Content
+      </Popover>
+    );
+
+    const { rerender } = render(popover(true));
+    await waitFor(() => {
+      expect(cutout()).not.toBe("");
+    });
+
+    rerender(popover(false));
+    await waitFor(() => {
+      expect(backdrop()).not.toBeInTheDocument();
+    });
+    const calls = measured.mock.calls.length;
+    await frames();
+    expect(measured.mock.calls.length).toBe(calls);
+    target.remove();
+  });
+
+  it("still hands the backdrop to a caller's ref", async () => {
+    const target = document.createElement("div");
+    place(target, { x: 0, y: 0, width: 10, height: 10 });
+    document.body.append(target);
+    const ref = { current: null as HTMLDivElement | null };
+
+    render(
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        spotlight={target}
+        BackdropProps={{ ref }}
+      >
+        Content
+      </Popover>,
+    );
+
+    await waitFor(() => {
+      expect(cutout()).not.toBe("");
+    });
+    expect(ref.current).toBe(backdrop());
+    target.remove();
+  });
+
+  it("does nothing without a backdrop", () => {
+    render(
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        backdrop={false}
+        spotlight="[data-tour]"
+      >
+        Content
+      </Popover>,
+    );
+    expect(screen.getByText("Content")).toBeInTheDocument();
+    expect(backdrop()).not.toBeInTheDocument();
+  });
+
+  it("rejects spotlight through BackdropProps", () => {
+    render(
+      <Popover
+        trigger={<button>Open</button>}
+        // @ts-expect-error -- `spotlight` is set on Popover itself
+        BackdropProps={{ spotlight: "[data-tour]" }}
+      >
+        Content
+      </Popover>,
+    );
+  });
+
+  it("applies the cutout as the backdrop's clip-path", () => {
+    expect(css).toContain("clip-path: var(--backdrop-cutout, none);");
+  });
+});

@@ -23,6 +23,8 @@
   position: fixed;
   z-index: var(--popover-backdrop-z-index);
   pointer-events: none;
+  /* The holes `spotlight` cuts, written by `useBackdropCutout`. */
+  clip-path: var(--backdrop-cutout, none);
 }
 
 .popover-backdrop[data-modal] {

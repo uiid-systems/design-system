@@ -82,6 +82,7 @@ const types = [
   "PopoverPositionerProps",
   "PopoverProps",
   "PopoverRootProps",
+  "PopoverSpotlightTarget",
   "PopoverTriggerProps",
   "ToastActionProps",
   "ToastCloseProps",

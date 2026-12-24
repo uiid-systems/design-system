@@ -4,7 +4,7 @@
 import { Button } from "@uiid/buttons";
 import { Group, Stack } from "@uiid/layout";
 import { Text } from "@uiid/typography";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Popover } from "./popover";
 
@@ -45,6 +45,31 @@ export const Backdrop = () => (
     </Popover>
   </Group>
 );
+
+/*
+ * A step in a tour: the popover is anchored to the control it explains, and
+ * `spotlight` keeps that control out of the dim.
+ */
+export const Spotlight = () => {
+  const publish = useRef<HTMLButtonElement>(null);
+
+  return (
+    <Group gap={2}>
+      <Button variant="subtle">Save draft</Button>
+      <Button variant="subtle">Preview</Button>
+      <Button ref={publish}>Publish</Button>
+      <Popover
+        trigger={<Button variant="subtle">Start tour</Button>}
+        title="Publish"
+        description="Step 3 of 3"
+        spotlight={publish}
+        PositionerProps={{ anchor: publish }}
+      >
+        Publishing makes the page public. You can unpublish it at any time.
+      </Popover>
+    </Group>
+  );
+};
 
 /** Positioning is forwarded to the Base UI positioner via `PositionerProps`. */
 export const Positioning = () => (
