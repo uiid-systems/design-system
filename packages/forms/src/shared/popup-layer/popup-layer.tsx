@@ -68,6 +68,21 @@ export const PopupLayerPortal = ({
 };
 PopupLayerPortal.displayName = "PopupLayerPortal";
 
+export const PopupLayerBackdrop = ({
+  slot,
+  className,
+  ...props
+}: WithSlot<WithStringClassName<BasePopupLayerTypes.Backdrop.Props>>) => {
+  return (
+    <BasePopupLayer.Backdrop
+      data-slot={slot}
+      className={cx(styles["popup-layer-backdrop"], className)}
+      {...props}
+    />
+  );
+};
+PopupLayerBackdrop.displayName = "PopupLayerBackdrop";
+
 export const PopupLayerPositioner = ({
   slot,
   className,

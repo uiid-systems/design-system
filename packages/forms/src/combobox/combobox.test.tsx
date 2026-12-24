@@ -2172,3 +2172,38 @@ describe("Combobox popup part sizes", () => {
     }
   });
 });
+
+describe("Combobox backdrop", () => {
+  const items = ["apple", "banana"];
+  const backdrop = () =>
+    document.querySelector('[data-slot="combobox-backdrop"]');
+
+  it("renders no backdrop while closed", () => {
+    render(<Combobox items={items} />);
+    expect(backdrop()).not.toBeInTheDocument();
+  });
+
+  it("dims the page by default when open", () => {
+    render(<Combobox items={items} open />);
+    expect(backdrop()).toHaveClass(popupLayerStyles["popup-layer-backdrop"]);
+    expect(backdrop()).toHaveAttribute("data-open");
+  });
+
+  it("omits the backdrop when opted out", () => {
+    render(<Combobox items={items} open backdrop={false} />);
+
+    // The list still opens — only the dimming is gone.
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    expect(backdrop()).not.toBeInTheDocument();
+  });
+
+  it("merges a caller's className from BackdropProps with its own class", () => {
+    render(
+      <Combobox items={items} open BackdropProps={{ className: "caller" }} />,
+    );
+    expect(backdrop()).toHaveClass(
+      "caller",
+      popupLayerStyles["popup-layer-backdrop"],
+    );
+  });
+});
