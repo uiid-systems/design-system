@@ -1,3 +1,4 @@
+import { render } from "@testing-library/react";
 import { createElement, Fragment } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -61,5 +62,27 @@ describe("toSections", () => {
 
   it("gives a page with no headings no sections", () => {
     expect(toSections(createElement("p", null, "Text"))).toEqual([]);
+  });
+
+  it("gives each heading the id the heading itself renders, so the links land", () => {
+    const [section] = toSections(
+      createElement(
+        Fragment,
+        null,
+        createElement(H2, null, "Before and after"),
+        createElement(H3, null, "Some notes"),
+      ),
+    );
+    const { container } = render(
+      createElement(
+        Fragment,
+        null,
+        createElement(H2, null, "Before and after"),
+        createElement(H3, null, "Some notes"),
+      ),
+    );
+
+    expect(container.querySelector("h2")?.id).toBe(section.id);
+    expect(container.querySelector("h3")?.id).toBe(section.children[0].id);
   });
 });

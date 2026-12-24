@@ -3,11 +3,16 @@
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { Stack } from "@uiid/design-system";
 import { cx } from "@uiid/design-system/utils";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 import { ResizeHandle } from "@/components/resize-handle";
 
 import { PAGE_DETAILS_ID, PAGE_DETAILS_WIDTH } from "../page-details.constants";
-import { usePageDetails } from "../page-details.hooks";
+import {
+  closePageDetailsOverPage,
+  usePageDetails,
+} from "../page-details.hooks";
 import type { PageDetailsRootProps } from "../page-details.types";
 
 import styles from "../page-details.module.css";
@@ -30,6 +35,12 @@ export const PageDetailsRoot = ({
   ...props
 }: PageDetailsRootProps) => {
   const { open, chosen, toggle } = usePageDetails();
+
+  // The choice outlives a navigation. Where details covers the page, the new page would arrive hidden behind it.
+  const pathname = usePathname();
+  useEffect(() => {
+    closePageDetailsOverPage();
+  }, [pathname]);
 
   // The shortcut can hide what has focus: the panel as it closes, or the page when details takes its place.
   const onHotkey = () => {

@@ -36,5 +36,7 @@ The table of contents is built on the server, so the panel is in the page's HTML
 
 ## Known gaps
 
+- Some of the copied shell is unused here: the global banner and its announcer in `components/shell/`, page panels in the sidebar, and the account menu and workspace switcher's types and styles in `navigation/`. They are left in so the copy stays easy to compare with the shell.
+- Resizing a panel needs a drag or the keyboard. A pointer that can't drag can only reset the width, with a double-click.
 - The sidebar's collapsed state and its open groups are not saved, so a reload brings back the expanded sidebar with every group open. Only widths are saved.
 - The sidebar has no small-screen mode. On a phone the expanded sidebar leaves the page very little room until it is collapsed.

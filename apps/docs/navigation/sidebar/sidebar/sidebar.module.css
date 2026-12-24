@@ -259,6 +259,15 @@
   box-shadow: inset 0 0 0 var(--globals-border-width) var(--globals-border-color);
 }
 
+/* Forced colours drop the fill and the ring, which would leave the current page unmarked. Thinner than the focus ring. */
+@media (forced-colors: active) {
+  [data-active]:not([data-slot="sidebar-group"]) > .sidebar-item-row,
+  [data-active][data-rail] > .sidebar-item-row {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
 [data-disabled] > .sidebar-item-row {
   opacity: var(--globals-disabled-opacity);
   background: none;

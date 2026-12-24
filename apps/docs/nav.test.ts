@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { breadcrumbItems } from "./components/breadcrumbs/breadcrumbs.utils";
 import { pagerLinks, pagerPages } from "./components/docs/pager.utils";
 import { APP_PANELS, BASE_PATH } from "./nav";
 import { findActive, toNavHref } from "./navigation/model";
@@ -133,5 +134,36 @@ describe("pagerLinks", () => {
       href: start.route,
     });
     expect(pagerLinks(APP_PANELS, start.route)?.prev?.href).toBe(end.route);
+  });
+});
+
+describe("breadcrumbItems", () => {
+  const trail = (pathname: string) =>
+    breadcrumbItems(APP_PANELS, pathname).map((crumb) => crumb.label);
+
+  it("gives the home page a trail of itself, once", () => {
+    expect(trail("/")).toEqual(["Home"]);
+  });
+
+  it("gives a top-level page a trail of Home and the page", () => {
+    expect(trail("/changelog")).toEqual(["Home", "Changelog"]);
+  });
+
+  it("gives a component page a trail of Home and the page, with no crumb for its group", () => {
+    expect(trail("/layout/box")).toEqual(["Home", "Box"]);
+    expect(trail("/layout/box/extra")).toEqual(["Home", "Box"]);
+  });
+
+  it("gives a path outside the nav no trail", () => {
+    expect(trail("/missing")).toEqual([]);
+  });
+
+  it("links every crumb to a page in the nav", () => {
+    const routes = new Set(pages.map((page) => page.route));
+    for (const pathname of ["/", "/changelog", "/layout/box"]) {
+      for (const crumb of breadcrumbItems(APP_PANELS, pathname)) {
+        expect(routes).toContain(crumb.value);
+      }
+    }
   });
 });

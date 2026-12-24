@@ -43,6 +43,17 @@ const TREE: ResolvedNavTree = [
           },
         ],
       },
+      { type: "page", id: "files-new", label: "New file", route: "/files/new" },
+      { type: "page", id: "files-any", label: "File", route: "/files/[id]" },
+      { type: "page", id: "twin-a", label: "Twin A", route: "/twin" },
+      { type: "page", id: "twin-b", label: "Twin B", route: "/twin" },
+      {
+        type: "page",
+        id: "account",
+        label: "Account",
+        route: "/account",
+        absolute: true,
+      },
       {
         type: "page",
         id: "locked",
@@ -106,5 +117,19 @@ describe("findActive", () => {
   it("matches under a base path, and not outside it", () => {
     expect(at("/app/guides/start", "/app")?.page.id).toBe("guides-start");
     expect(at("/guides/start", "/app")).toBeUndefined();
+  });
+
+  it("prefers a static segment to a param at the same length", () => {
+    expect(at("/files/new")?.page.id).toBe("files-new");
+    expect(at("/files/42")?.page.id).toBe("files-any");
+  });
+
+  it("gives a tie to the first page in tree order", () => {
+    expect(at("/twin")?.page.id).toBe("twin-a");
+  });
+
+  it("matches an absolute route outside the base path only", () => {
+    expect(at("/account", "/app")?.page.id).toBe("account");
+    expect(at("/app/account", "/app")).toBeUndefined();
   });
 });

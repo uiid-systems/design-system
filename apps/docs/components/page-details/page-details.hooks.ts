@@ -29,11 +29,14 @@ const notify = () => listeners.forEach((listener) => listener());
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
-  // The default follows the room there is, so a resized window can change it.
-  window.addEventListener("resize", listener);
+  // The default follows the room there is. The sidebar changes that as well as the window, so the page area itself is
+  // watched, not the window.
+  const page = document.querySelector('[data-slot="shell-page"]');
+  const observer = new ResizeObserver(listener);
+  if (page) observer.observe(page);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("resize", listener);
+    observer.disconnect();
   };
 };
 
@@ -41,6 +44,16 @@ const isOpen = () => chosen ?? hasRoom();
 
 const toggle = () => {
   chosen = !isOpen();
+  notify();
+};
+
+/**
+ * Closes details where it has taken the page's place, so what the reader asked for shows: a link inside it has been
+ * followed, or another page has arrived. Beside the page it stays as it is.
+ */
+export const closePageDetailsOverPage = () => {
+  if (chosen !== true || hasRoom()) return;
+  chosen = null;
   notify();
 };
 

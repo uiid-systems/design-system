@@ -3,6 +3,8 @@ import type { ListItemOrGroup } from "@uiid/design-system";
 
 import { PageDetails } from "@/components/page-details";
 
+import { TocLink } from "./toc-link";
+
 /** A section of a page, and the anchored parts inside it. */
 export type TocSection = {
   id: string;
@@ -14,12 +16,6 @@ type OnThisPageProps = {
   /** The page's sections, worked out on the server. With none, nothing renders. */
   sections?: TocSection[];
 };
-
-const TocLink = ({ id, label }: { id: string; label: string }) => (
-  <Text render={<a href={`#${id}`} />} size={0} emphasis="muted">
-    {label}
-  </Text>
-);
 
 /**
  * The page's table of contents, in the shell's details panel, which the
@@ -46,7 +42,8 @@ export const OnThisPage = ({ sections = [] }: OnThisPageProps) => {
     // The panel is the landmark, so the list inside it is not a second one with the same name.
     <PageDetails aria-label="On this page">
       <Stack data-slot="on-this-page" gap={2}>
-        <Text render={<h2 />} weight="bold" size={0}>
+        {/* Not a heading: the panel comes before the page in the markup, and so before the page's h1. */}
+        <Text weight="bold" size={0}>
           On this page
         </Text>
         <List items={items} gap={1} />
