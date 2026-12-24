@@ -21,7 +21,7 @@
   overflow-y: auto;
 }
 
-/* Under this width the page needs the room. */
+/* Under this width the page needs the room, and the docs show the list in the details panel. The width is repeated in `on-this-page.module.css`. */
 @media (width < 72rem) {
   .main-aside {
     display: none;

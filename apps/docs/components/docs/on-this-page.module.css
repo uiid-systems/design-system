@@ -8,3 +8,10 @@
 .toc-list .toc-list {
   padding-inline-start: 0.75rem;
 }
+
+/* The copy in the details panel shows only where the aside beside the page is hidden. The width is repeated in `main.module.css`. */
+@media (width >= 72rem) {
+  .toc-narrow {
+    display: none;
+  }
+}

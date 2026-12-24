@@ -192,6 +192,15 @@ describe("readmeAsMarkdown", () => {
   });
 });
 
+/** Every component directory that has a README, as `[of, directory]`. */
+const components = fs
+  .globSync("*/src/*/README.md", { cwd: PACKAGES })
+  .sort()
+  .map((file) => {
+    const [pkg, , component] = file.split(path.sep);
+    return [`${pkg}/${component}`, path.join(PACKAGES, pkg, "src", component)];
+  });
+
 describe("the home page", () => {
   const home = fs.readFileSync(
     path.join(import.meta.dirname, "content/home.md"),
@@ -201,27 +210,12 @@ describe("the home page", () => {
   it("links only to components that have a page", () => {
     const links = [...home.matchAll(/\]\(([^)\s]*README\.md[^)\s]*)\)/g)];
     expect(links.length).toBeGreaterThan(0);
+    const routes = new Set(components.map(([name]) => `/${name}`));
     for (const [, href] of links) {
-      // A component has a page when its directory has a README.
-      const [, pkg, component] = readmeLinkToRoute(href)
-        .split("#")[0]
-        .split("/");
-      expect(
-        fs.existsSync(path.join(PACKAGES, pkg, "src", component, "README.md")),
-        href,
-      ).toBe(true);
+      expect(routes, href).toContain(readmeLinkToRoute(href).split("#")[0]);
     }
   });
 });
-
-/** Every component directory that has a README, as `[of, directory]`. */
-const components = fs
-  .globSync("*/src/*/README.md", { cwd: PACKAGES })
-  .sort()
-  .map((file) => {
-    const [pkg, , component] = file.split(path.sep);
-    return [`${pkg}/${component}`, path.join(PACKAGES, pkg, "src", component)];
-  });
 
 describe.each(components)("the %s README", (of, dir) => {
   const component = path.basename(dir);
