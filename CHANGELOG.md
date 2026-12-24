@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.3](https://github.com/uiid-systems/design-system/compare/v0.11.2...v0.11.3) (2026-12-24)
+
+
+### Features
+
+* **ui:** add a spotlight to Popover that keeps elements undimmed ([#871](https://github.com/uiid-systems/design-system/issues/871)) ([6f4ad0e](https://github.com/uiid-systems/design-system/commit/6f4ad0eaccf0d7a99d7b27b8b52af02ebe2ec120))
+
+
+### Bug Fixes
+
+* **ui:** dim the page behind an open Popover by default ([#870](https://github.com/uiid-systems/design-system/issues/870)) ([786a289](https://github.com/uiid-systems/design-system/commit/786a289ad770f80a6128a90b05d64f6146e4780e))
+
 ## [0.11.2](https://github.com/uiid-systems/design-system/compare/v0.11.1...v0.11.2) (2026-12-24)
 
 
