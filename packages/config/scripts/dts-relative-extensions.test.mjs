@@ -1,13 +1,22 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { rewriteDeclarationsIn } from "./dts-relative-extensions.mjs";
 
+const dirs = [];
+
 // Writes `files` under a fresh directory, rewrites it, and returns the result.
 function rewritten(files) {
   const dir = mkdtempSync(join(tmpdir(), "dts-rewrite-"));
+  dirs.push(dir);
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });
     writeFileSync(join(dir, name), content);
@@ -22,6 +31,10 @@ const neighbours = {
   "colors.tokens.json.d.ts": "export {};\n",
   "nested/item.d.ts": "export {};\n",
 };
+
+afterAll(() => {
+  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+});
 
 describe("rewriteDeclarationsIn", () => {
   it("adds .js to a relative file and /index.js to a directory", () => {

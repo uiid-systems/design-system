@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -207,8 +207,10 @@ describe("size-compare", () => {
 
 describe("size-compare CLI", () => {
   const script = fileURLToPath(new URL("./size-compare.mjs", import.meta.url));
+  const dirs = [];
   const run = (base, head) => {
     const dir = mkdtempSync(join(tmpdir(), "size-compare-"));
+    dirs.push(dir);
     const paths = {
       base: join(dir, "base.json"),
       head: join(dir, "head.json"),
@@ -225,6 +227,10 @@ describe("size-compare CLI", () => {
     ]);
     return { status: result.status, out: paths.out };
   };
+
+  afterAll(() => {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  });
 
   it("exits 0 and writes the report when nothing grew past the thresholds", () => {
     const { status, out } = run(
