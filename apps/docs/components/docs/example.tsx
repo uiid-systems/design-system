@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { CodePreview, highlight, Stack } from "@uiid/design-system";
 
-import { exampleSource } from "./component-readme";
+import { exampleSource } from "../../../../packages/config/scripts/component-readme";
 
 const PACKAGES_DIR = path.resolve(process.cwd(), "../../packages");
 

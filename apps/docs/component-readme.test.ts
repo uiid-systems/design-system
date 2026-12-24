@@ -5,14 +5,14 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { Markdown } from "../../packages/markdown/src/markdown/markdown";
 import {
   exampleSource,
   parseReadme,
   readmeAsMarkdown,
   readmeLinkToRoute,
   readmeSummary,
-} from "./components/docs/component-readme";
+} from "../../packages/config/scripts/component-readme";
+import { Markdown } from "../../packages/markdown/src/markdown/markdown";
 
 const README = [
   "# Button",
@@ -113,7 +113,10 @@ describe("readmeAsMarkdown", () => {
     expect(exampleSource(examples, "WithIcon")).toBe(
       "export const WithIcon = () => <Button />;",
     );
-    const markdown = readmeAsMarkdown(README, examples, "buttons/button");
+    const markdown = readmeAsMarkdown(README, examples, {
+      of: "buttons/button",
+      link: (route) => `${route}.md`,
+    });
     expect(markdown).toContain(
       "```tsx\nexport const WithIcon = () => <Button />;\n```",
     );
@@ -124,12 +127,11 @@ describe("readmeAsMarkdown", () => {
 
   it("points a link to another README at that component's markdown page", () => {
     expect(
-      readmeAsMarkdown(
-        "See [Group](../group/README.md#props).",
-        "",
-        "layout/stack",
-      ),
-    ).toBe("See [Group](/layout/group.md#props).\n");
+      readmeAsMarkdown("See [Group](../group/README.md#props).", "", {
+        of: "layout/stack",
+        link: (route) => `..${route}.md`,
+      }),
+    ).toBe("See [Group](../layout/group.md#props).\n");
   });
 
   it("keeps an example whole when it holds a comment or a URL", () => {
@@ -196,9 +198,9 @@ describe("readmeAsMarkdown", () => {
   });
 
   it("fails on a marker that names no example", () => {
-    expect(() => readmeAsMarkdown(README, "", "buttons/button")).toThrow(
-      /WithIcon/,
-    );
+    expect(() =>
+      readmeAsMarkdown(README, "", { link: (route) => route }),
+    ).toThrow(/WithIcon/);
   });
 
   it("reads the summary as plain text", () => {

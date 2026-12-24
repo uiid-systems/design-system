@@ -35,11 +35,11 @@ A component's page is its `README.md`, and nothing else. `ComponentPage`, in `co
 
 `DocsPage` wraps every page except the not-found page, which uses the shell's `Main`. It renders three siblings the shell lays out: the details panel, the pager in the page banner, and the page. The table of contents sits beside the page, in the same scroll track, as the main area's aside. Under 90rem the aside hides and the list shows in the details panel, which is empty on a wider window for now. It passes no title: a page's `<h1>` is the first heading of the markdown it renders. `MarkdownPage` renders it around one markdown file: `ComponentPage` hands it a component's README, and the home page hands it `content/home.md`, the getting-started page. The changelog renders `DocsPage` itself.
 
-The table of contents is built on the server, so the list is in the page's HTML from the first paint. `parseReadme`, in `components/docs/component-readme.ts`, lists the README's `##` and `###` headings with the ids `Markdown` gives them, and `component-readme.test.ts` covers it. A page with no sections, such as the changelog, gets no panel and no toggle in the header.
+The table of contents is built on the server, so the list is in the page's HTML from the first paint. `parseReadme`, in `packages/config/scripts/component-readme.ts`, lists the README's `##` and `###` headings with the ids `Markdown` gives them, and `component-readme.test.ts` covers it. A page with no sections, such as the changelog, gets no panel and no toggle in the header.
 
 ## The docs as markdown
 
-`scripts/emit-llm-docs.mts` runs before `next dev` and `next build`, and writes the docs into `public/` for language models and coding agents: a `.md` file beside each page (`/buttons/button.md`), with each example marker replaced by that example's source, plus `/llms.txt`, an index with one line a page, and `/llms-full.txt`, every page in one file. The files are generated, so git ignores them. `readmeAsMarkdown`, in `components/docs/component-readme.ts`, does the work and is covered by `component-readme.test.ts`.
+`packages/config/scripts/emit-component-docs.ts` runs before `next dev` and `next build`, and writes the docs into `public/` for language models and coding agents: a `.md` file beside each page (`/buttons/button.md`), with each example marker replaced by that example's source, plus `/llms.txt`, an index with one line a page, and `/llms-full.txt`, every page in one file. The files are generated, so git ignores them. The same script writes the `docs/` folder that `@uiid/design-system` publishes. `readmeAsMarkdown`, in `packages/config/scripts/component-readme.ts`, does the work and is covered by `component-readme.test.ts`.
 
 ## Known gaps
 

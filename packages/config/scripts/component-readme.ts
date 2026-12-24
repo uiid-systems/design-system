@@ -1,4 +1,15 @@
-import type { TocSection } from "./on-this-page";
+/**
+ * The format of a component's README, which is also its docs page, and the
+ * pure helpers that read it. The docs app renders a README with these, and
+ * `emit-component-docs.ts` turns one into plain markdown.
+ */
+
+/** A `##` section of a README, and the `###` headings inside it. */
+export type ReadmeSection = {
+  id: string;
+  label: string;
+  children: { id: string; label: string }[];
+};
 
 /** A stretch of a README: markdown to render, or the place a live example goes. */
 export type ReadmeChunk =
@@ -39,10 +50,10 @@ export const headingId = (label: string) =>
  */
 export function parseReadme(markdown: string): {
   chunks: ReadmeChunk[];
-  sections: TocSection[];
+  sections: ReadmeSection[];
 } {
   const chunks: ReadmeChunk[] = [];
-  const sections: TocSection[] = [];
+  const sections: ReadmeSection[] = [];
   let lines: string[] = [];
   let fenced = false;
 
@@ -178,22 +189,23 @@ export function exampleSource(examples: string, name: string) {
 /**
  * A README as plain markdown for a reader that cannot run the examples: each
  * example marker becomes the example's source in a code block, and a link to
- * another component's README points at that component's markdown page.
+ * another component's README becomes `link(route)`, where the route is
+ * `/{package}/{component}`.
  */
 export function readmeAsMarkdown(
   readme: string,
   examples: string,
-  of?: string,
+  { of, link }: { of?: string; link: (route: string) => string },
 ) {
   const blocks = parseReadme(readme).chunks.map((chunk) => {
     if (chunk.type === "markdown") {
       return chunk.text.replace(
         /\]\(([^)\s]*README\.md[^)\s]*)\)/g,
-        (link, href: string) => {
+        (original, href: string) => {
           const [route, hash] = readmeLinkToRoute(href, of).split("#");
           return route.startsWith("/")
-            ? `](${route}.md${hash ? `#${hash}` : ""})`
-            : link;
+            ? `](${link(route)}${hash ? `#${hash}` : ""})`
+            : original;
         },
       );
     }
