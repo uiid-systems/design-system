@@ -34,7 +34,7 @@ A component's page is its `README.md`, and nothing else. `ComponentPage`, in `co
 
 `DocsPage` wraps every page except the not-found page, which uses the shell's `Main`. It renders three siblings the shell lays out: the table of contents in the details panel, the page, and the pager in the sticky footer. It passes no title: a page's `<h1>` is the first heading of the markdown it renders. `MarkdownPage` renders it around one markdown file: `ComponentPage` hands it a component's README, and the home page hands it `content/home.md`, the getting-started page. The changelog renders `DocsPage` itself.
 
-The table of contents is built on the server, so the panel is in the page's HTML and open from the first paint. `parseReadme`, in `packages/config/scripts/component-readme.ts`, lists the README's `##` and `###` headings with the ids `Markdown` gives them, and `component-readme.test.ts` covers it. A page with no sections, such as Home, gets no panel and no toggle in the header.
+The table of contents is built on the server, so the panel is in the page's HTML and open from the first paint. `parseReadme`, in `packages/config/scripts/component-readme.ts`, lists the README's `##` and `###` headings with the ids `Markdown` gives them, and `component-readme.test.ts` covers it. A page with no sections, such as the changelog, gets no panel and no toggle in the header.
 
 ## The docs as markdown
 

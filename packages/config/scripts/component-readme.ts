@@ -113,19 +113,73 @@ export function readmeLinkToRoute(href: string, of?: string) {
   return href;
 }
 
-/** A named export's source, cut from the text of a component's examples file. */
+type Declaration = { name: string; exported: boolean; text: string };
+
+const DECLARATION =
+  /^(export\s+)?(?:async\s+)?(?:const|let|function\*?|class|type|interface)\s+([A-Za-z_$][\w$]*)/;
+
+/** A line of a comment that starts at the left edge: `/*`, ` *`, or `//`. */
+const COMMENT_LINE = /^(\/\*|\/\/| \*)/;
+
+/**
+ * A file's top-level declarations, each with its own text. A declaration runs
+ * to the next one, less the comment that sits directly above that next one. A
+ * line inside a template literal is never read as a declaration, so a code
+ * sample held in a string stays whole.
+ */
+function declarations(source: string): Declaration[] {
+  const lines = source.split("\n");
+  const starts: { line: number; name: string; exported: boolean }[] = [];
+  let inTemplate = false;
+
+  lines.forEach((text, line) => {
+    const match = inTemplate ? null : DECLARATION.exec(text);
+    if (match) {
+      starts.push({ line, name: match[2], exported: Boolean(match[1]) });
+    }
+    const ticks = text.match(/(?<!\\)`/g)?.length ?? 0;
+    if (ticks % 2 === 1) inTemplate = !inTemplate;
+  });
+
+  return starts.map(({ line, name, exported }, index) => {
+    let end = starts[index + 1]?.line ?? lines.length;
+    while (end > line + 1 && COMMENT_LINE.test(lines[end - 1])) end--;
+    return {
+      name,
+      exported,
+      text: lines.slice(line, end).join("\n").trimEnd(),
+    };
+  });
+}
+
+/**
+ * A named example's source, cut from the text of a component's examples file,
+ * with the file's own constants and helpers it uses above it. Imports are left
+ * out.
+ */
 export function exampleSource(examples: string, name: string) {
-  const start = examples.search(new RegExp(`^export const ${name}\\b`, "m"));
-  if (start === -1) return undefined;
+  const all = declarations(examples);
+  const example = all.find((entry) => entry.exported && entry.name === name);
+  if (!example) return undefined;
 
-  const next = examples.slice(start + 1).search(/^export const /m);
-  const end = next === -1 ? examples.length : start + 1 + next;
+  // Helpers can use helpers, so keep looking until nothing new turns up.
+  const used = new Set<Declaration>([example]);
+  for (let found = true; found;) {
+    found = false;
+    const text = [...used].map((entry) => entry.text).join("\n");
+    for (const entry of all) {
+      if (entry.exported || used.has(entry)) continue;
+      if (new RegExp(`\\b${entry.name.replace(/\$/g, "\\$")}\\b`).test(text)) {
+        used.add(entry);
+        found = true;
+      }
+    }
+  }
 
-  // A comment at the end of the slice introduces the next export, not this one.
-  return examples
-    .slice(start, end)
-    .replace(/(\s*(\/\*[\s\S]*?\*\/|\/\/[^\n]*))+\s*$/, "")
-    .trimEnd();
+  return all
+    .filter((entry) => used.has(entry))
+    .map((entry) => entry.text)
+    .join("\n\n");
 }
 
 /**

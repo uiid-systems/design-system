@@ -45,6 +45,14 @@ if (!values.out || !["root", "relative"].includes(values.links)) {
 }
 
 const OUT = path.resolve(values.out);
+
+// The folder is cleared of old pages below, so it must be one this script owns.
+if (fs.existsSync(path.join(OUT, "package.json"))) {
+  console.error(
+    `${values.out} is a package's root, not a folder for the docs.`,
+  );
+  process.exit(1);
+}
 const relative = values.links === "relative";
 
 /** The link from the page at `from` to the page at `route`, both as `/{package}/{component}`. */
@@ -106,10 +114,13 @@ const write = (file: string, text: string) => {
   fs.writeFileSync(target, text);
 };
 
-// Only this script writes markdown and text into the folder, so a page that no
-// longer exists does not linger there.
+// Only this script writes markdown into the folder, so a page that no longer
+// exists does not linger there. Other text files, such as a robots.txt, are
+// not its to remove.
 if (fs.existsSync(OUT)) {
-  for (const file of fs.globSync("**/*.{md,txt}", { cwd: OUT })) {
+  for (const file of fs.globSync(["**/*.md", "llms.txt", "llms-full.txt"], {
+    cwd: OUT,
+  })) {
     fs.rmSync(path.join(OUT, file));
   }
 }
@@ -127,7 +138,7 @@ write(
     "",
     `> ${intro}`,
     "",
-    `Each component has one markdown file here, with its import, examples with their source, a props table, and accessibility notes and gotchas.${values.full ? " `llms-full.txt`, beside this file, is all of them in one." : ""}`,
+    `Each component has one markdown file here, with its import, examples with their source, a props table, and accessibility notes and gotchas. An example shows the component and the constants it uses from its file, without the imports: every component comes from \`@uiid/design-system\`, and every icon from \`@uiid/design-system/icons/{name}\`.${values.full ? " `llms-full.txt`, beside this file, is all of them in one." : ""}`,
     ...(values.home ? ["", "## Docs", "", line(pages[0])] : []),
     ...[...groups].flatMap(([pkg, group]) => [
       "",

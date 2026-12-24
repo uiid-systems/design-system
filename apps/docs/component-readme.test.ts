@@ -134,6 +134,53 @@ describe("readmeAsMarkdown", () => {
     ).toBe("See [Group](../layout/group.md#props).\n");
   });
 
+  it("keeps an example whole when it holds a comment or a URL", () => {
+    const source = [
+      "export const A = () => (",
+      "  <Box>",
+      "    {/* inner */}",
+      '    <a href="https://example.com" />',
+      "  </Box>",
+      ");",
+      "",
+      "/* next */",
+      "export const B = 1;",
+    ].join("\n");
+    expect(exampleSource(source, "A")).toBe(
+      source.slice(0, source.indexOf("\n\n/* next */")),
+    );
+    expect(exampleSource(source, "B")).toBe("export const B = 1;");
+  });
+
+  it("puts the constants and helpers an example uses above it", () => {
+    const source = [
+      'const COLORS = ["red"] as const;',
+      "const Swatch = () => COLORS[0];",
+      "const Unused = 1;",
+      "",
+      "export const A = () => <Swatch />;",
+    ].join("\n");
+    expect(exampleSource(source, "A")).toBe(
+      [
+        'const COLORS = ["red"] as const;',
+        "const Swatch = () => COLORS[0];",
+        "export const A = () => <Swatch />;",
+      ].join("\n\n"),
+    );
+  });
+
+  it("does not read a line of a code sample in a string as a declaration", () => {
+    const source = [
+      "const SAMPLE = `",
+      "export const Inner = 1;",
+      "`;",
+      "",
+      "export const A = () => SAMPLE;",
+    ].join("\n");
+    expect(exampleSource(source, "Inner")).toBeUndefined();
+    expect(exampleSource(source, "A")).toBe(source.replace("`;\n\n", "`;\n\n"));
+  });
+
   it("fails on a marker that names no example", () => {
     expect(() =>
       readmeAsMarkdown(README, "", { link: (route) => route }),
@@ -157,11 +204,12 @@ describe("the home page", () => {
     const links = [...home.matchAll(/\]\(([^)\s]*README\.md[^)\s]*)\)/g)];
     expect(links.length).toBeGreaterThan(0);
     for (const [, href] of links) {
-      const route = readmeLinkToRoute(href);
+      // A component has a page when its directory has a README.
+      const [, pkg, component] = readmeLinkToRoute(href)
+        .split("#")[0]
+        .split("/");
       expect(
-        fs.existsSync(
-          path.join(PACKAGES, route.replace(/^\/([^/]+)\//, "$1/src/")),
-        ),
+        fs.existsSync(path.join(PACKAGES, pkg, "src", component, "README.md")),
         href,
       ).toBe(true);
     }
