@@ -1,3 +1,4 @@
+export * from "./docs-page";
 export * from "./example";
 export * from "./header-links";
 export * from "./on-this-page";

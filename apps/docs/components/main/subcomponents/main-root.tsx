@@ -5,7 +5,7 @@ import type { MainRootProps } from "../main.types";
 
 import styles from "../main.module.css";
 
-/** The scroll track: the page and its aside scroll together here. */
+/** The scroll track: the page scrolls here. */
 export const MainRoot = ({ className, children, ...props }: MainRootProps) => {
   return (
     <Group

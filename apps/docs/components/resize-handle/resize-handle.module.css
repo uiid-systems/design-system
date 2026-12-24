@@ -1,0 +1,42 @@
+/* A strip along the panel's edge, with a line that shows on hover, focus and while dragging. */
+.resize-handle {
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: 0.5rem;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.resize-handle::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background-color: var(--globals-outline-color);
+  opacity: 0;
+}
+
+.resize-handle[data-edge="start"],
+.resize-handle[data-edge="start"]::before {
+  inset-inline-start: 0;
+}
+
+.resize-handle[data-edge="end"],
+.resize-handle[data-edge="end"]::before {
+  inset-inline-end: 0;
+}
+
+.resize-handle:is(:hover, :active, :focus-visible)::before {
+  opacity: 1;
+}
+
+/* The line is the focus mark, wider than on hover. */
+.resize-handle:focus-visible {
+  outline: none;
+}
+
+.resize-handle:focus-visible::before {
+  width: 4px;
+}

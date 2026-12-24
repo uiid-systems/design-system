@@ -1,21 +1,37 @@
-import { Text } from "@uiid/design-system";
+"use client";
 
-import { ShellBar } from "@/components/shell";
+import { Group } from "@uiid/design-system";
+import { HexagonIcon } from "@uiid/icons";
+import Link from "next/link";
 
-import { SIDEBAR_SPACING } from "../sidebar.constants";
+import {
+  SidebarBrand,
+  SidebarHeader as BaseSidebarHeader,
+  SidebarToggle,
+  useSidebar,
+} from "@/navigation/sidebar";
+
 import type { SidebarHeaderProps } from "../sidebar.types";
 
-/**
- * The sidebar's title, pinned above its scroll track. It renders through
- * `ShellBar` so it lines up with the page header beside it.
+/*
+ * The toggle keeps its place in the tree in both states, so it keeps focus
+ * when it collapses or expands the sidebar. In the rail it's centred, where
+ * the rows' icons are.
  */
-export const SidebarHeader = ({ children, ...props }: SidebarHeaderProps) => {
+export const SidebarHeader = ({ title, children }: SidebarHeaderProps) => {
+  const { rail } = useSidebar();
+
   return (
-    <ShellBar data-slot="sidebar-header" px={SIDEBAR_SPACING} {...props}>
-      <Text weight="bold" size={3}>
-        {children}
-      </Text>
-    </ShellBar>
+    <BaseSidebarHeader>
+      <Group ax={rail ? "center" : "space-between"} ay="center" pt={1}>
+        <SidebarBrand label={`${title}, home`} render={<Link href="/" />}>
+          <HexagonIcon aria-hidden />
+          {title}
+        </SidebarBrand>
+        <SidebarToggle />
+      </Group>
+      {children}
+    </BaseSidebarHeader>
   );
 };
 SidebarHeader.displayName = "SidebarHeader";

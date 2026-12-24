@@ -1,42 +1,28 @@
-import type {
-  ButtonProps,
-  CollapsibleRootProps,
-  ListItemProps,
-  ListProps,
-  StackProps,
-} from "@uiid/design-system";
+import type { AppNavId, AppResolvedNav, AppResolvedNode } from "@/nav";
+import type { SidebarBadgeProps } from "@/navigation/sidebar";
 
-import type { ShellBarProps } from "@/components/shell";
-
-export type SidebarRootProps = StackProps;
-export type SidebarHeaderProps = ShellBarProps;
-export type SidebarNavProps = StackProps;
-export type SidebarItemsProps = ListProps;
-export type SidebarToggleProps = ButtonProps;
-/** The script's source is the part's own, so it takes no children or `src`. */
-export type SidebarScriptProps = Omit<
-  React.ComponentProps<"script">,
-  "children" | "dangerouslySetInnerHTML" | "src"
+export type SidebarGroupNode = Extract<AppResolvedNode, { type: "group" }>;
+export type SidebarPageNode = Extract<AppResolvedNode, { type: "page" }>;
+export type SidebarLinkNode = Extract<
+  AppResolvedNode,
+  { type: "page" | "external" }
 >;
 
-export type SidebarItemProps = Omit<ListItemProps, "label"> & {
-  href: string;
-  /** The link points at the current page. */
-  active?: boolean;
+/** A badge per node, keyed by its id. */
+export type SidebarBadges = Partial<Record<AppNavId, SidebarBadgeProps>>;
+
+export type SidebarProviderProps = React.PropsWithChildren<{
+  panels: AppResolvedNav;
+}>;
+
+export type SidebarProps = {
+  /** The resolved tree, from the server. */
+  panels: AppResolvedNav;
+  /** The site's name, beside the logo. */
+  title: string;
+  badges?: SidebarBadges;
 };
 
-export type SidebarGroupProps = CollapsibleRootProps & {
-  /** Names the group in saved state. Unique within the sidebar. */
-  id: string;
-  label: string;
-  /** The group holds the current page. */
-  active?: boolean;
-};
-
-export type SidebarProps = Omit<SidebarRootProps, "title"> & {
-  /** Shown in the bar at the top of the sidebar. */
-  title: React.ReactNode;
-};
-
-/** Which groups the reader has opened or closed, by group id. */
-export type SidebarGroups = Record<string, boolean>;
+export type SidebarHeaderProps = React.PropsWithChildren<
+  Pick<SidebarProps, "title">
+>;

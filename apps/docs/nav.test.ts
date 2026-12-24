@@ -1,46 +1,73 @@
 import { describe, expect, it } from "vitest";
 
-import { buildNavTrail, isNavGroup, listNavItems } from "./lib/nav";
-import { NAV } from "./nav";
+import { APP_PANELS, BASE_PATH } from "./nav";
+import { findActive, toNavHref } from "./navigation/model";
+
+type Node = (typeof APP_PANELS)[number]["children"][number];
+type Page = Extract<Node, { type: "page" }>;
+type Group = Extract<Node, { type: "group" }>;
+
+const isPage = (node: Node): node is Page => node.type === "page";
+
+const nodes: Node[] = APP_PANELS.flatMap((panel) => panel.children);
+const groups = nodes.filter((node): node is Group => node.type === "group");
+const pages = nodes.flatMap((node) =>
+  node.type === "group"
+    ? node.children.filter(isPage)
+    : isPage(node)
+      ? [node]
+      : [],
+);
+
+const activeAt = (pathname: string) =>
+  findActive(APP_PANELS, pathname, { basePath: BASE_PATH });
 
 /** Rules the docs app's own nav config must keep. */
-describe("NAV", () => {
-  it("has unique group labels, which are the groups' saved-state ids", () => {
-    const labels = NAV.filter(isNavGroup).map((group) => group.label);
-    expect(new Set(labels).size).toBe(labels.length);
+describe("APP_PANELS", () => {
+  it("has unique ids, which the sidebar keys its rows and open groups by", () => {
+    const ids = [...groups, ...pages].map((node) => node.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("has unique item hrefs", () => {
-    const hrefs = listNavItems(NAV).map((item) => item.href);
-    expect(new Set(hrefs).size).toBe(hrefs.length);
+  it("has unique routes", () => {
+    const routes = pages.map((page) => page.route);
+    expect(new Set(routes).size).toBe(routes.length);
   });
 
-  it("starts every href with a slash", () => {
-    const hrefs = [
-      ...listNavItems(NAV).map((item) => item.href),
-      ...NAV.filter(isNavGroup).flatMap((group) => group.href ?? []),
-    ];
-    for (const href of hrefs) expect(href).toMatch(/^\//);
+  it("starts every route with a slash", () => {
+    for (const page of pages) expect(page.route).toMatch(/^\//);
   });
 
-  it("gives a component page a trail of Home and the page", () => {
-    const labels = buildNavTrail(NAV, "/layout/box").map(
-      (crumb) => crumb.label,
-    );
-    expect(labels).toEqual(["Home", "Box"]);
-  });
-
-  it("links every crumb to an href in the config", () => {
-    const hrefs = new Set([
-      ...listNavItems(NAV).map((item) => item.href),
-      ...NAV.filter(isNavGroup).flatMap((group) => group.href ?? []),
-    ]);
-    const pathnames = [...hrefs, "/layout", "/layout/box/extra", "/missing"];
-
-    for (const pathname of pathnames) {
-      for (const crumb of buildNavTrail(NAV, pathname)) {
-        expect(hrefs).toContain(crumb.href);
+  it("puts a component page under its package's route", () => {
+    for (const group of groups) {
+      for (const page of group.children.filter(isPage)) {
+        expect(page.route).toMatch(new RegExp(`^/${group.id}/[a-z-]+$`));
       }
     }
+  });
+
+  it("holds only pages and one level of groups, which is all the pager and this test read", () => {
+    for (const node of nodes) expect(["page", "group"]).toContain(node.type);
+    for (const group of groups) {
+      for (const child of group.children) expect(child.type).toBe("page");
+    }
+  });
+
+  it("finds each page active at its own link", () => {
+    for (const page of pages) {
+      const href = toNavHref(page, { basePath: BASE_PATH });
+      expect(activeAt(href)?.page.id).toBe(page.id);
+    }
+  });
+
+  it("finds a component page's group, for the breadcrumbs and the open group", () => {
+    const active = activeAt("/layout/box");
+    expect(active?.group?.label).toBe("Layout");
+    expect(active?.page.label).toBe("Box");
+  });
+
+  it("finds no group for a top-level page, and no page for an unknown path", () => {
+    expect(activeAt("/changelog")?.group).toBeUndefined();
+    expect(activeAt("/missing")).toBeUndefined();
   });
 });

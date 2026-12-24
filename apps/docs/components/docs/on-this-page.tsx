@@ -76,7 +76,12 @@ export const OnThisPage = () => {
   );
 
   return (
-    <Stack data-slot="on-this-page" gap={2}>
+    <Stack
+      data-slot="on-this-page"
+      render={<nav />}
+      aria-label="On this page"
+      gap={2}
+    >
       <Text weight="bold" size={0}>
         On this page
       </Text>

@@ -4,22 +4,36 @@ import { Breadcrumbs as UiidBreadcrumbs } from "@uiid/design-system";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { buildNavTrail } from "@/lib/nav";
-import { NAV } from "@/nav";
+import { BASE_PATH } from "@/nav";
+import { findActive, toNavHref } from "@/navigation/model";
 
 import type { BreadcrumbsProps } from "./breadcrumbs.types";
 
 /**
- * The breadcrumb trail for the current route, built from the project's nav
- * config (`@/nav`). Each crumb's label and link come from its nav entry.
+ * A first pass at the trail for the current route, read from the nav model:
+ * the active page's group, then the page. A group has no page of its own, so
+ * its crumb links to the active page.
  */
-export const Breadcrumbs = (props: BreadcrumbsProps) => {
-  const pathname = usePathname();
-  const items = buildNavTrail(NAV, pathname).map(({ label, href }) => ({
-    label,
-    value: href,
-  }));
+export const Breadcrumbs = ({ panels, ...props }: BreadcrumbsProps) => {
+  const pathname = usePathname() ?? "";
+  const active = findActive(panels, pathname, { basePath: BASE_PATH });
+  if (!active) return null;
 
-  return <UiidBreadcrumbs items={items} linkAs={Link} {...props} />;
+  const href = toNavHref(active.page, { basePath: BASE_PATH });
+  const items = [
+    ...(active.group
+      ? [{ label: active.group.label, value: `${href}#${active.group.id}` }]
+      : []),
+    { label: active.page.label, value: href },
+  ];
+
+  return (
+    <UiidBreadcrumbs
+      aria-label="Breadcrumbs"
+      items={items}
+      linkAs={Link}
+      {...props}
+    />
+  );
 };
 Breadcrumbs.displayName = "Breadcrumbs";

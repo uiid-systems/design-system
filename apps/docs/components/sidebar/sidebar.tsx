@@ -1,101 +1,105 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
-
+import { WORKSPACE_PANEL_ID, type AppResolvedNode } from "@/nav";
 import {
-  findActiveGroup,
-  findActiveItem,
-  type NavItem,
-  toNavSections,
-} from "@/lib/nav";
-import { NAV } from "@/nav";
-
-import { useSidebarGroups } from "./sidebar.hooks";
-import type { SidebarProps } from "./sidebar.types";
-import { clearNoFlash } from "./sidebar.utils";
-import {
+  Sidebar as BaseSidebar,
+  SidebarContent,
   SidebarGroup,
-  SidebarHeader,
   SidebarItem,
-  SidebarItems,
-  SidebarNav,
-  SidebarRoot,
-} from "./subcomponents";
+  SidebarPageSection,
+  SidebarSection,
+  SidebarSubItem,
+} from "@/navigation/sidebar";
 
-/** Consecutive top-level items share one list; each group stands alone. */
-const SECTIONS = toNavSections(NAV);
+import { SIDEBAR_TOP_IDS } from "./sidebar.constants";
+import { useActiveNav, useExpectedPagePanels } from "./sidebar.hooks";
+import { sidebarIcon } from "./sidebar.icons";
+import { linkRender, rowLink } from "./sidebar.links";
+import type { SidebarProps } from "./sidebar.types";
+import { firstVisiblePage, groupLinks, linksIndicator } from "./sidebar.utils";
+import { SidebarHeader } from "./subcomponents";
+
+const NO_BADGES = {};
 
 /**
- * The sidebar, filled from the project's nav config (`@/nav`) in config order
- * and driven by the current route.
- * Compose the parts in `subcomponents/` for a sidebar with other contents.
+ * The app's sidebar, mapped from the resolved nav tree. The workspace panel
+ * is the main nav, with a few rows above its labelled section. Render it inside
+ * a `SidebarProvider`.
  */
-export const Sidebar = ({ title, ...props }: SidebarProps) => {
-  const pathname = usePathname();
-  const [groups, setGroups] = useSidebarGroups();
+export const Sidebar = ({
+  panels,
+  title,
+  badges = NO_BADGES,
+}: SidebarProps) => {
+  const active = useActiveNav(panels);
+  const expected = useExpectedPagePanels();
+  const workspaceActive =
+    active?.panel.id === WORKSPACE_PANEL_ID ? active : undefined;
+  const activePageId = workspaceActive?.page.id;
+  const activeGroupId = workspaceActive?.group?.id;
 
-  const activeItem = findActiveItem(NAV, pathname);
-  const activeGroup = findActiveGroup(NAV, pathname)?.label;
-
-  const renderItem = (item: NavItem) => (
-    <SidebarItem key={item.href} href={item.href} active={item === activeItem}>
-      {item.label}
-    </SidebarItem>
+  const workspacePanel = panels.find(
+    (panel) => panel.id === WORKSPACE_PANEL_ID,
   );
+  const nodes = workspacePanel?.children ?? [];
+  const top = nodes.filter((node) => SIDEBAR_TOP_IDS.has(node.id));
+  const rest = nodes.filter((node) => !SIDEBAR_TOP_IDS.has(node.id));
 
-  // The current page's group is open on load and on navigation, whatever was
-  // saved for it. That is derived rather than saved, so a group the reader
-  // closed goes back to closed once they leave it. Closing the group while on
-  // one of its pages holds until the next navigation.
-  const [closedAt, setClosedAt] = useState<string>();
-
-  // The no-flash style spares whichever group was active on load, so it goes
-  // stale as soon as the reader navigates. A layout effect, so it is gone
-  // before the new page paints. Navigating also ends a close made by hand,
-  // so coming back to this page later finds its group open again.
-  const loadedAt = useRef(pathname);
-  useLayoutEffect(() => {
-    if (pathname !== loadedAt.current) clearNoFlash();
-    setClosedAt(undefined);
-  }, [pathname]);
+  const renderNode = (node: AppResolvedNode) => {
+    if (node.type === "detail") return null;
+    if (node.type === "group") {
+      const railPage = firstVisiblePage(node);
+      return (
+        <SidebarGroup
+          key={node.id}
+          id={node.id}
+          label={node.label}
+          icon={sidebarIcon(node.id)}
+          active={node.id === activeGroupId}
+          indicator={linksIndicator(node.children, badges)}
+          railRender={railPage && linkRender(railPage)}
+        >
+          {groupLinks(node.children).map((child) => (
+            <SidebarSubItem
+              key={child.id}
+              id={child.id}
+              label={child.label}
+              active={child.id === activePageId}
+              badge={badges[child.id]}
+              {...rowLink(child)}
+            />
+          ))}
+        </SidebarGroup>
+      );
+    }
+    return (
+      <SidebarItem
+        key={node.id}
+        id={node.id}
+        label={node.label}
+        icon={sidebarIcon(node.id)}
+        active={node.id === activePageId}
+        badge={badges[node.id]}
+        {...rowLink(node)}
+      />
+    );
+  };
 
   return (
-    <SidebarRoot {...props}>
-      <SidebarHeader>{title}</SidebarHeader>
-      <SidebarNav>
-        {SECTIONS.map((section) => {
-          if (Array.isArray(section)) {
-            return (
-              <SidebarItems key={section[0].href}>
-                {section.map(renderItem)}
-              </SidebarItems>
-            );
-          }
-
-          // A group's saved open state is keyed by its label.
-          const id = section.label;
-          const active = id === activeGroup;
-
-          return (
-            <SidebarGroup
-              key={id}
-              id={id}
-              label={section.label}
-              active={active}
-              open={active ? closedAt !== pathname : groups[id] !== false}
-              onOpenChange={(next) => {
-                clearNoFlash();
-                if (active) setClosedAt(next ? undefined : pathname);
-                setGroups((saved) => ({ ...saved, [id]: next }));
-              }}
-            >
-              {section.items.map(renderItem)}
-            </SidebarGroup>
-          );
-        })}
-      </SidebarNav>
-    </SidebarRoot>
+    <BaseSidebar>
+      <SidebarHeader title={title} />
+      <SidebarContent>
+        {top.length > 0 && (
+          <SidebarSection>{top.map(renderNode)}</SidebarSection>
+        )}
+        {rest.length > 0 && (
+          <SidebarSection label={workspacePanel?.label}>
+            {rest.map(renderNode)}
+          </SidebarSection>
+        )}
+        <SidebarPageSection label="This page" expected={expected} />
+      </SidebarContent>
+    </BaseSidebar>
   );
 };
 Sidebar.displayName = "Sidebar";

@@ -1,16 +1,15 @@
-/* What the main row needs that a UIID prop doesn't cover: its scroll tracks. */
-
-.main,
-.main-aside {
-  overflow-y: auto;
-}
-
-/* Breathing room above a heading reached through an anchor link. */
+/* It fills what the header and any page banner and footer leave of the inset, and scrolls inside it. */
 .main {
+  min-height: 0;
+  overflow-y: auto;
+  /* A third of the way to the surface shade, so the page sits slightly apart from the plain sidebar, header and footer. */
+  background-color: color-mix(in oklab, var(--shade-surface) 35%, var(--shade-background));
+  /* Breathing room above a heading reached through an anchor link. */
   scroll-padding-block-start: calc(var(--spacing-unit) * 4);
 }
 
-.main-aside {
-  position: sticky;
-  inset-block-start: 0;
+/* Inset, so the column around it doesn't clip the ring when the track itself takes focus. */
+.main:focus-visible {
+  outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
+  outline-offset: calc(var(--globals-outline-width) * -1);
 }

@@ -1,0 +1,47 @@
+/*
+ * The variables the layout around the sidebar can use. They are the only link between the two, so treat a rename as a
+ * breaking change.
+ *
+ * To set, on any element above the provider. Unset, the sidebar behaves as it does on its own:
+ * - `--sidebar-height`: the height of the sidebar and `SidebarInset`. Default `100svh`. A percentage needs a provider
+ *   with a set height.
+ *
+ * To read, below the provider: `--sidebar-edge-duration` and `--sidebar-edge-transition`, to move in time with the
+ * sidebar's edge.
+ */
+
+/* Footers under <main> read these, so the wrapper must sit above <main>. */
+.root {
+  /*
+   * The width the user chose, which is on `<html>`. Past the default, it leaves the page the 24rem the page has beside
+   * details.
+   */
+  --sidebar-width: min(var(--sidebar-saved-width, 16rem), max(16rem, 100vw - 24rem));
+  --sidebar-width-icon: 4rem;
+  /* The open panel's, held back as the main nav's is, with the rail beside it. `SidebarPanel` puts both of its variables on `<html>`. */
+  --sidebar-width-panel-default: var(--sidebar-panel-default-width, 16rem);
+  --sidebar-width-panel: min(
+    var(--sidebar-panel-saved-width, var(--sidebar-width-panel-default)),
+    max(var(--sidebar-width-panel-default), 100vw - var(--sidebar-width-icon) - 24rem)
+  );
+  --sidebar-effective-width: var(--sidebar-width);
+  /* Resolved here, so it keeps the real width inside `SidebarInset`, which zeroes the effective width. */
+  --sidebar-edge: var(--sidebar-effective-width);
+
+  /* Here rather than on the sidebar, so `SidebarInset`, its sibling, moves with its edge. */
+  --sidebar-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --sidebar-edge-duration: 200ms;
+  --sidebar-edge-transition: var(--sidebar-edge-duration) var(--sidebar-ease-out);
+  --sidebar-enter-duration: 150ms;
+  --sidebar-exit-duration: 100ms;
+  --sidebar-panel-enter-duration: 180ms;
+}
+
+.root[data-collapsed] {
+  --sidebar-effective-width: var(--sidebar-width-icon);
+}
+
+/* Keep after the collapsed rule so an open panel wins. */
+.root[data-panel-open] {
+  --sidebar-effective-width: calc(var(--sidebar-width-icon) + var(--sidebar-width-panel));
+}

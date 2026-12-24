@@ -1,10 +1,8 @@
 import { Group } from "@uiid/design-system";
 
-import {
-  SHELL_BAR_HEIGHT,
-  SHELL_BORDER_WIDTH,
-  SHELL_SPACING,
-} from "../shell.constants";
+import { HEADER_SPACING, SHELL_BAR_HEIGHT } from "@/constants";
+
+import { SHELL_BORDER_WIDTH } from "../shell.constants";
 import type { ShellBarProps } from "../shell.types";
 
 /**
@@ -18,8 +16,8 @@ export const ShellBar = ({ children, ...props }: ShellBarProps) => {
       data-slot="shell-bar"
       flex="none"
       ay="center"
-      gap={SHELL_SPACING}
-      px={SHELL_SPACING}
+      gap={HEADER_SPACING}
+      px={HEADER_SPACING}
       h={SHELL_BAR_HEIGHT}
       bb={SHELL_BORDER_WIDTH}
       w="full"

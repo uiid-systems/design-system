@@ -2,12 +2,15 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { HeaderLinks, OnThisPage, Pager } from "@/components/docs";
-import { Header } from "@/components/header";
-import { Main } from "@/components/main";
-import { Shell, ShellBody } from "@/components/shell";
-import { Sidebar, SidebarScript } from "@/components/sidebar";
-import { SITE_TITLE, SITE_DESCRIPTION } from "@/constants";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { HeaderLinks } from "@/components/docs";
+import { Header, HeaderGroup } from "@/components/header";
+import { WidthScript } from "@/components/resize-handle";
+import { ShellBody, ShellPage } from "@/components/shell";
+import { Sidebar, SidebarProvider } from "@/components/sidebar";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/constants";
+import { APP_PANELS } from "@/nav";
+import { SIDEBAR_WIDTH, SidebarInset } from "@/navigation/sidebar";
 
 const geistSans = Geist({
   variable: "--font-sans",
@@ -20,32 +23,35 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: SITE_TITLE,
+  title: { default: SITE_TITLE, template: `%s · ${SITE_TITLE}` },
   description: SITE_DESCRIPTION,
 };
 
+/** Each page renders its own `Main` and the optional parts around it. */
 export default function RootLayout({
   children,
 }: Readonly<React.PropsWithChildren>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <SidebarScript />
+        <WidthScript widths={[SIDEBAR_WIDTH]} />
       </head>
       <ShellBody className={`${geistSans.variable} ${geistMono.variable}`}>
-        <Shell
-          sidebar={<Sidebar title="uiid docs" />}
-          header={
-            <Header>
-              <HeaderLinks />
-            </Header>
-          }
-        >
-          <Main aside={<OnThisPage />}>
-            {children}
-            <Pager />
-          </Main>
-        </Shell>
+        <SidebarProvider panels={APP_PANELS}>
+          <Sidebar panels={APP_PANELS} title={SITE_TITLE} />
+          <SidebarInset>
+            <ShellPage>
+              <Header>
+                {/* A page outside the nav has no trail. The group keeps the links at the far end. */}
+                <HeaderGroup>
+                  <Breadcrumbs panels={APP_PANELS} />
+                </HeaderGroup>
+                <HeaderLinks />
+              </Header>
+              {children}
+            </ShellPage>
+          </SidebarInset>
+        </SidebarProvider>
       </ShellBody>
     </html>
   );
