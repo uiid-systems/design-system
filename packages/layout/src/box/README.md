@@ -1,25 +1,94 @@
 # Box
 
-> Foundational layout primitive — a polymorphic div with prop-based layout, spacing, sizing, and border control.
+> The base layout element. It is a flex container that takes its layout, spacing, size and border from props, and can render as any element.
 
-Most teams should reach for [`Stack`](../stack/README.md) or [`Group`](../group/README.md) instead. Box is what they're built on.
+```tsx
+import { Box } from "@uiid/design-system";
 
-Use Box directly when:
+<Box p={4} b={1}>
+  Content
+</Box>;
+```
 
-- You need full flex control without an opinion about direction
-- You need to render as a non-div semantic element (`<section>`, `<form>`, etc.) via the `render` prop
-- You're composing a new layout primitive
+`Box` is also exported from `@uiid/layout`. Most layouts should use [`Stack`](../stack/README.md) for a column or [`Group`](../group/README.md) for a row, which are built on Box. Use Box directly when you need full flex control with no set direction, when you need a semantic element such as `<section>` or `<form>`, or when you are building a new layout primitive.
 
-## Style props
+## Examples
 
-Spacing (`gap`, `p*`, `m*`), sizing (`w`, `h`, `min*`, `max*`), border (`b*`), alignment (`ax`, `ay`, `direction`) and `flex` props render as `data-ui-*` attributes resolved by `@uiid/tokens` CSS, so load `@uiid/tokens/globals.css` (or `@uiid/design-system/globals.css`). Your own unlayered CSS overrides them from a class.
+### Alignment
 
-Toggles `evenly`, `wrap`, `grow` and `rounded` are booleans. To fill the container width, use `w="full"`.
+`ax` aligns children along the main axis and `ay` along the cross axis. A Box is a row unless you pass `direction="column"`.
 
-The sizing props take a number of pixels or a keyword, and `w` and `h` also take `null`, which writes no size at all: pass it to release a component's default `w` or `h` (`undefined` keeps the default). `"full"` fills the container: `100%`, then `-webkit-fill-available` (plus `-moz-available` on width) where the browser supports it. `"screen"` is the small viewport, `100svw` or `100svh`: the height with mobile browser chrome showing, so it never sits under a toolbar or resizes as the page scrolls. `100svw` counts the vertical scrollbar, so on a page that scrolls vertically `w="screen"` overflows sideways. For a border, use `b={1}`; for a fixed aspect ratio, use a class.
+<!-- example: Centered -->
 
-`grow` takes the leftover space in its flex parent (`flex: 1`) and zeroes its minimum size, so it can shrink below its content and a scrolling child scrolls inside it. It needs a parent with a bounded size along its axis; fill the space under a fixed header with it rather than `calc(100dvh - …)`. It overrides a `flex` prop on the same Box.
+### Spacing
 
-`rounded` rounds all four corners to the global border radius (`--globals-border-radius`). It does not clip, so a child that paints to the edge keeps its square corners. For another radius, use a class.
+`p` and `m` set padding and margin in spacing units. Each has per-side versions, such as `px`, `pt`, `mx` and `mb`, and `gap` sets the space between children.
 
-`flex` sizes the Box against its siblings: a number is a grow ratio from a zero basis, so `flex={2}` takes twice the space of a `flex={1}` sibling; `"auto"` sizes from content and flexes; `"none"` sizes from content and does not flex. A child that names its own `flex` keeps it inside an `evenly` parent.
+<!-- example: WithSpacing -->
+
+### As another element
+
+Pass an element to `render` and the Box renders as that element instead of a `<div>`.
+
+<!-- example: Polymorphic -->
+
+### Filling the leftover space
+
+`grow` takes the space its siblings leave in a flex parent. It also zeroes the minimum size, so the Box can shrink below its content and a scrolling child scrolls inside it.
+
+<!-- example: Grow -->
+
+### Rounded corners
+
+`rounded` rounds all four corners to the global border radius. Pair it with `b={1}` for a border.
+
+<!-- example: Rounded -->
+
+## Props
+
+| Prop                                    | Type                                                                                                           | Default | Description                                                                              |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------- |
+| `render`                                | `ReactElement`                                                                                                 | `<div>` | The element to render as, such as `render={<section />}`.                                |
+| `direction`                             | `"row" \| "column"`                                                                                            | row     | The flex direction.                                                                      |
+| `ax`                                    | `"start" \| "center" \| "end" \| "stretch" \| "normal" \| "space-between" \| "space-around" \| "space-evenly"` | none    | Alignment of children along the main axis (`justify-content`).                           |
+| `ay`                                    | `"start" \| "center" \| "end" \| "stretch" \| "baseline"`                                                      | none    | Alignment of children along the cross axis (`align-items`).                              |
+| `flex`                                  | `number \| "auto" \| "none"`                                                                                   | none    | How the Box sizes against its siblings. A number is a grow ratio.                        |
+| `gap`                                   | `number`                                                                                                       | none    | Space between children, in spacing units.                                                |
+| `p`, `px`, `py`, `pt`, `pb`, `pl`, `pr` | `number`                                                                                                       | none    | Padding on all sides, the inline edges, the block edges, or one edge, in spacing units.  |
+| `m`, `mx`, `my`, `mt`, `mb`, `ml`, `mr` | `number \| "auto"`                                                                                             | none    | Margin on all sides, the inline edges, the block edges, or one edge, in spacing units.   |
+| `w`, `h`                                | `number \| "full" \| "screen" \| null`                                                                         | none    | Width and height, in px or a keyword. `null` writes no size.                             |
+| `minw`, `maxw`, `minh`, `maxh`          | `number \| "full" \| "screen"`                                                                                 | none    | Minimum and maximum width and height, in px or a keyword.                                |
+| `b`, `bx`, `by`, `bt`, `bb`, `bl`, `br` | `number`                                                                                                       | none    | Border width on all sides, the inline edges, the block edges, or one edge, in px.        |
+| `evenly`                                | `boolean`                                                                                                      | `false` | Gives every child an equal share of the main axis. A child with its own `flex` keeps it. |
+| `wrap`                                  | `boolean`                                                                                                      | `false` | Lets children wrap onto new lines instead of shrinking.                                  |
+| `grow`                                  | `boolean`                                                                                                      | `false` | Takes the flex parent's leftover space, and can shrink below its content.                |
+| `rounded`                               | `boolean`                                                                                                      | `false` | Rounds the corners to the global border radius.                                          |
+
+Every other prop, including `className`, `style` and `ref`, goes to the rendered element.
+
+## Styling
+
+### Sizing keywords
+
+- `"full"` fills the container. It is `100%`, then `-webkit-fill-available` (plus `-moz-available` on width) where the browser supports it. To fill the container width, use `w="full"`.
+- `"screen"` is the small viewport, `100svw` or `100svh`. The height is the one with mobile browser chrome showing, so the Box never sits under a toolbar or resizes as the page scrolls.
+- `null` on `w` or `h` writes no size at all. Pass it to release a default `w` or `h` that a component sets. `undefined` keeps the default.
+
+### `flex`
+
+- A number is a grow ratio from a zero basis, so `flex={2}` takes twice the space of a `flex={1}` sibling.
+- `"auto"` sizes from content and flexes.
+- `"none"` sizes from content and does not flex.
+
+### How style props are applied
+
+The spacing, sizing, border, alignment and `flex` props render as `data-ui-*` attributes, and the CSS in `@uiid/tokens` resolves them. Load `@uiid/tokens/globals.css` or `@uiid/design-system/globals.css`, or the props do nothing. Your own unlayered CSS overrides them from a class.
+
+## Gotchas
+
+- `grow` needs a parent with a bounded size along its axis. To fill the space under a fixed header, use `grow` in a sized column instead of `calc(100dvh - …)`.
+- `grow` overrides a `flex` prop on the same Box.
+- `rounded` does not clip. A child that paints to the edge keeps its square corners.
+- `rounded` always uses `--globals-border-radius`. For another radius, use a class.
+- `100svw` counts the vertical scrollbar, so on a page that scrolls vertically `w="screen"` overflows sideways.
+- There is no prop for a fixed aspect ratio. Use a class.

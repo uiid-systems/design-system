@@ -1,24 +1,78 @@
 # Button
 
-> The standard action trigger. Filled by default; swap the surface with `variant`, the footprint with `shape`, and the element with `render`.
+> A button that triggers an action. It is filled by default, and has quieter variants, palette colors, icon-only shapes, a loading state and a built-in tooltip.
 
-Use Button when you want to:
+```tsx
+import { Button } from "@uiid/design-system";
 
-- Trigger an action — `onClick` is forwarded straight to the underlying `<button>`
-- Match a form-control row with `size` (`xsmall`, `small`, `medium`, `large`)
-- Soften the surface with `variant`: `subtle` (low-contrast fill), `ghost` (transparent)
-- Tint the button with a palette `color` (`red`, `blue`, …) — solid fill by default, or a soft surface when paired with `variant="subtle"`
-- Reshape the footprint with `shape`: `pill` (rounded), `square` (1:1, no padding), `circle` (round, 1:1) — an icon-only `square` or `circle` button takes its accessible name from a string `tooltip`, unless `aria-label` or `aria-labelledby` is already set on the Button or its `render` element
-- Show a spinner with `loading` without the button changing size
-- Wrap the trigger in a Tooltip via `tooltip` — no manual composition. The tooltip itself is visual only, so on a text button the visible text stays the accessible name, and a string `tooltip` becomes its `aria-description` so screen readers hear it without hover
-- Stretch to the container with `w="full"`, or set a width in px with `w`
-- Render as a different element via the `render` prop
+<Button onClick={save}>Save changes</Button>;
+```
 
-Additional props are forwarded to the underlying Base UI Button, or straight to the `render` element when it is a link.
+`Button` is also exported from `@uiid/buttons`. For a button that stays pressed, use [`ToggleButton`](../toggle-button/README.md).
 
-## Links keep link semantics
+## Examples
 
-A `render` that carries an `href` — a plain `<a>` or a router link such as Next's `<Link>` — is treated as a link, not a button. It keeps its `href`, `target`, and `rel`, is announced as a link by screen readers, appears in their list of links, and needs no `nativeButton={false}`.
+### Variants
+
+The default button is filled, for the main action. `subtle` is a low-contrast fill for secondary actions, and `ghost` has no fill until it is hovered.
+
+<!-- example: Variants -->
+
+### Colors
+
+`color` takes a palette hue. That one hue sets the background, text, border and hover color together, in all three variants.
+
+<!-- example: Colors -->
+
+### Sizes
+
+`size` is `xsmall`, `small`, `medium` (the default) or `large`. These are the same steps the form controls use, so a button lines up with an input of the same size. Icons scale with the button.
+
+<!-- example: Sizes -->
+
+### Shapes
+
+`square` and `circle` are 1:1 with no padding, for a button that holds only an icon. `pill` rounds the ends of a normal button.
+
+<!-- example: Shapes -->
+
+### With an icon
+
+Put an icon before or after the label as a child. An icon-only button needs an accessible name: pass `aria-label`, or a string `tooltip`.
+
+<!-- example: WithIcon -->
+
+### Tooltip
+
+`tooltip` wraps the button in a tooltip, so you don't compose one yourself. It opens after 300ms.
+
+<!-- example: WithTooltip -->
+
+### Loading
+
+`loading` shows a spinner in place of the label, and the button keeps its width. It does not disable the button: clicks still fire, so guard the handler or pass `disabled` as well.
+
+<!-- example: Loading -->
+
+### Disabled
+
+A disabled button stays in the tab order, so a keyboard user can still reach it and read its `tooltip`. Use the tooltip to say why the action is unavailable.
+
+<!-- example: DisabledWithReason -->
+
+### Full width
+
+`w="full"` stretches the button to its container. A number sets a width in px.
+
+<!-- example: Fullwidth -->
+
+### As a link
+
+Pass a link to `render` and the button's styles go on that element. Anything with an `href` stays a link: it keeps its `href`, `target` and `rel`, and screen readers announce it as a link.
+
+<!-- example: Polymorphic -->
+
+This works the same with a router link:
 
 ```tsx
 <Button variant="subtle" render={<Link href="/next" />}>
@@ -26,32 +80,63 @@ A `render` that carries an `href` — a plain `<a>` or a router link such as Nex
 </Button>
 ```
 
-Base UI gives a non-native `render` `role="button"`, which is right for a `<span>` or `<div>` standing in for a button and wrong for something that navigates, so Button routes links around it. `href` decides: `nativeButton` is ignored on a link, an `href={undefined}` is no link at all, and a function `render` never takes the link branch. Any other element except a plain `<button>` is emulated as a button without being told to.
+## Props
 
-```tsx
-<Button render={<span />}>Acts as a button</Button>
-```
+| Prop                    | Type                                         | Default    | Description                                                                |
+| ----------------------- | -------------------------------------------- | ---------- | -------------------------------------------------------------------------- |
+| `variant`               | `"subtle" \| "ghost"`                        | filled     | How strong the surface is.                                                 |
+| `color`                 | `PaletteColor`, such as `"red"` or `"blue"`  | none       | The palette hue for the whole button.                                      |
+| `size`                  | `"xsmall" \| "small" \| "medium" \| "large"` | `"medium"` | The control size.                                                          |
+| `shape`                 | `"pill" \| "square" \| "circle"`             | none       | `square` and `circle` are for icon-only buttons.                           |
+| `loading`               | `boolean`                                    | `false`    | Shows a spinner. Does not disable the button.                              |
+| `tooltip`               | `ReactNode`                                  | none       | Tooltip content. A string also names or describes the button.              |
+| `w`                     | `number \| "full"`                           | none       | A width in px, or the container's width.                                   |
+| `disabled`              | `boolean`                                    | `false`    | Blocks click, Enter, Space and form submit.                                |
+| `focusableWhenDisabled` | `boolean`                                    | `true`     | Keeps a disabled button in the tab order. `false` uses native `disabled`.  |
+| `render`                | `ReactElement`                               | `<button>` | The element to render as.                                                  |
+| `nativeButton`          | `boolean`                                    | inferred   | Only needed when `render` is a component that renders a `<button>` itself. |
 
-A handler set on the link element runs after the Button's own, so `<Link onClick={track} />` keeps tracking. On a disabled link neither runs.
+Every other prop goes to the underlying [Base UI Button](https://base-ui.com/react/components/button), or to the `render` element when it is a link.
 
-A `render={<button />}` stays a native button with its own `type`, and no `role="button"` laid over it. A component that renders a `<button>` can't be inspected before it renders, so pass `nativeButton` for one.
+## Accessibility
 
-A disabled Button stays in the tab order. It is `aria-disabled="true"` rather than natively `disabled`, so a keyboard user can still reach it and read its `tooltip`, and a focused button keeps focus when it becomes disabled. Clicks, Enter and Space do nothing and never reach ancestors or a form. Pass `focusableWhenDisabled={false}` for the native `disabled` attribute and no tab stop.
-
-A disabled link keeps its `href` — stripping it would break router links — and instead ignores activation and its context menu. It stays in the tab order like a disabled button; `focusableWhenDisabled={false}` gives it `tabIndex={-1}`.
-
-In tests, assert `toBeDisabledForUser()` (registered in `packages/config/vitest.setup.ts`), which accepts either native `disabled` or `aria-disabled="true"`. jest-dom's `toBeDisabled()` only sees the native attribute.
+- **An icon-only button needs a name.** On a `square` or `circle` button, a string `tooltip` becomes the `aria-label`, unless `aria-label` or `aria-labelledby` is already set on the Button or its `render` element. Any other icon-only button needs its own `aria-label`. A tooltip that is not a string never names the button.
+- **A string tooltip is read out.** The tooltip itself is visual only. On a button with text, the text stays the name and the tooltip becomes the `aria-description`, so a screen reader hears it without hover. That is how a disabled button says why. The description is left off when it would repeat the name, and when `aria-description` or `aria-describedby` is already set.
+- **Disabled is `aria-disabled="true"`,** not the native `disabled` attribute. The button can take focus and keeps it when it becomes disabled. Click, Enter and Space do nothing, and never reach a parent or a form. Pass `focusableWhenDisabled={false}` for native `disabled` and no tab stop.
+- **A disabled link keeps its `href`,** since removing it would break router links. It ignores activation and its context menu instead. `focusableWhenDisabled={false}` gives it `tabIndex={-1}`.
+- **A loading button is announced as "Loading".** Its label is hidden from assistive tech while it loads.
 
 ## Gotchas
 
-- A plain Button is `type="button"`, so inside a `<form>` it doesn't submit. Pass `type="submit"` for the one that should.
-- `loading` doesn't disable the button: clicks still fire, so guard the handler or pass `disabled` too. While loading, the label is hidden from assistive tech and the button is announced as "Loading".
-- A `tooltip` opens after 300ms. A Base UI `Tooltip.Provider`'s `delay` doesn't apply to Button tooltips, since the button sets 300ms on its own trigger; a Provider only gives the instant hand-off, so the next tooltip in the row opens at once after the first.
-- With a `tooltip`, the Button sits inside an inline-block wrapper, so `w` and flex-item props size it within that wrapper rather than the surrounding row.
-- Color comes from `color`, never a background or border class. One palette hue sets the background, foreground, border and hover together.
-- Geometry comes from `size` and `shape`. `square` and `circle` zero the inline padding and force a 1:1 ratio, and `h-*`, `px-*` or `min-w-*` classes fight the size step.
-- On a colored surface, give a ghost button that surface's `color`. A colored ghost hovers one shade deeper than its palette's tint; an uncolored one hovers the neutral `--shade-accent`, which reads as grey on a red card.
-- Icons size themselves from the button's `size`: height from `--forms-icon-size`, width auto, with `size="large"` stepping up to `--button-icon-size-large`. Don't size them with a class.
-- A string `tooltip` only names a `square` or `circle` button, and a non-string tooltip never names one. Any other icon-only button needs its own `aria-label`.
-- A string `tooltip` describes the button through `aria-description`, which is how a disabled button says why. It is left off when it would repeat the name (the tooltip already names the button, or matches its text or `aria-label`), when `aria-description` or `aria-describedby` is already set on the Button or its `render` element, and for a non-string tooltip.
-- An inferred `nativeButton` holds when a wrapper forwards `nativeButton={undefined}`; only `true` or `false` overrides it.
+### Forms
+
+- A Button is `type="button"`, so it does not submit a `<form>`. Pass `type="submit"` to the one that should.
+
+### Styling
+
+- Set color with `color`, never with a background or border class.
+- Set geometry with `size` and `shape`. Classes such as `h-*`, `px-*` or `min-w-*` fight the size step.
+- Don't size an icon with a class. Its height comes from `--forms-icon-size`, or `--button-icon-size-large` at `size="large"`, and its width is auto.
+- On a colored surface, give a ghost button that surface's `color`. Without one it hovers the neutral `--shade-accent`, which reads as grey on a red card.
+
+### Tooltips
+
+- With a `tooltip`, the Button sits inside an inline-block wrapper. `w` and flex-item props size it within that wrapper, not within the row around it.
+- A Base UI `Tooltip.Provider`'s `delay` doesn't change the 300ms, which the button sets on its own trigger. A Provider still gives the instant hand-off from one tooltip to the next.
+
+### `render`
+
+- `href` decides what is a link. `nativeButton` is ignored on a link, `href={undefined}` is not a link, and a function `render` is never treated as one.
+- Any other element is made to act as a button, with `role="button"`, without being told to:
+
+  ```tsx
+  <Button render={<span />}>Acts as a button</Button>
+  ```
+
+- `render={<button />}` stays a native button with its own `type`. A component that renders a `<button>` can't be inspected before it renders, so pass `nativeButton` for one.
+- An inferred `nativeButton` holds when a wrapper forwards `nativeButton={undefined}`. Only `true` or `false` overrides it.
+- A handler on the link element runs after the Button's own, so `<Link onClick={track} />` keeps tracking. On a disabled link neither runs.
+
+### Testing
+
+- jest-dom's `toBeDisabled()` only sees the native attribute, so it fails on a disabled Button. Assert `aria-disabled="true"`. Inside this repo, use `toBeDisabledForUser()` from `packages/config/vitest.setup.ts`, which accepts either.

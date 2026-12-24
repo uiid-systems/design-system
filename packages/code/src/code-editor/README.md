@@ -1,72 +1,107 @@
 # CodeEditor
 
-> Syntax-highlighted code editor using [Shiki](https://shiki.style/) for highlighting with a transparent textarea overlay for editing.
-
-## Quick Reference
+> An editable code field with syntax highlighting by [Shiki](https://shiki.style/). It looks like a CodeBlock, with the same frame and header, and you type straight into it.
 
 ```tsx
-import { CodeEditor } from "@uiid/code";
+import { CodeEditor } from "@uiid/design-system";
 
-// Basic usage
-<CodeEditor defaultValue="const x = 1;" language="typescript" />
-
-// With header
-<CodeEditor defaultValue={code} filename="app.tsx" copyable />
-
-// Controlled
-<CodeEditor value={code} onValueChange={setCode} />
-
-// Options
-<CodeEditor showLineNumbers readOnly disabled />
-
-// Label, name or ref the textarea
-<CodeEditor TextareaProps={{ "aria-label": "Request body", name: "body", ref }} />
+<CodeEditor defaultValue="const x = 1;" language="typescript" />;
 ```
+
+`CodeEditor` is also exported from `@uiid/code`. For code that is only read, use [`CodeBlock`](../code-block/README.md). For code inside a sentence, use [`CodeInline`](../code-inline/README.md).
+
+## Examples
+
+### Default
+
+`defaultValue` sets the starting code and the editor keeps the value itself. `language` picks the highlighting and defaults to `typescript`. With no filename there is no header bar, and the copy button floats in the top-right corner.
+
+<!-- example: Default -->
+
+### With a filename
+
+`filename` draws the header bar and labels the editor. The bar stays while the value is empty.
+
+<!-- example: WithFilename -->
+
+### Languages
+
+`language` takes a bundled language, an alias, or any other name, which renders as plain code. It only picks the highlighting. The header shows no language icon unless you ask for one with `HeaderProps={{ language: "python" }}`.
+
+<!-- example: Languages -->
+
+### Line numbers
+
+`showLineNumbers` numbers each line in a gutter.
+
+<!-- example: LineNumbers -->
+
+### Placeholder
+
+`placeholder` shows while the editor is empty. `copyable={false}` removes the copy button. With it on, the button is still left out while the value is empty, and appears once there is something to copy.
+
+<!-- example: Placeholder -->
+
+### Read-only
+
+`readOnly` keeps the code selectable but not editable, and dashes the frame's border. `disabled` dims the whole frame.
+
+<!-- example: ReadOnly -->
+
+### Controlled
+
+Pass `value` and `onValueChange` to hold the code in your own state.
+
+<!-- example: Controlled -->
 
 ## Props
 
-| Prop              | Type                                                  | Default        | Description                  |
-| ----------------- | ----------------------------------------------------- | -------------- | ---------------------------- |
-| `value`           | `string`                                              | —              | Controlled value             |
-| `defaultValue`    | `string`                                              | `""`           | Initial value (uncontrolled) |
-| `onValueChange`   | `(value: string) => void`                             | —              | Callback when value changes  |
-| `language`        | `CodeLanguage`                                        | `"typescript"` | Syntax highlighting language |
-| `showLineNumbers` | `boolean`                                             | `false`        | Show line numbers            |
-| `readOnly`        | `boolean`                                             | `false`        | Make editor read-only        |
-| `disabled`        | `boolean`                                             | `false`        | Disable the editor           |
-| `placeholder`     | `string`                                              | —              | Placeholder when empty       |
-| `rows`            | `number`                                              | —              | Maximum visible rows         |
-| `filename`        | `string`                                              | —              | Filename for header          |
-| `copyable`        | `boolean`                                             | `true`         | Show copy button             |
-| `HeaderProps`     | `CodeBlockHeaderProps`, less the keys CodeEditor sets | —              | Props for header             |
-| `CopyButtonProps` | `CodeBlockCopyButtonProps`, less `code`               | —              | Props for copy button        |
-| `TextareaProps`   | `CodeEditorTextareaProps`                             | —              | Props for the textarea       |
+| Prop              | Type                      | Default        | Description                                                                  |
+| ----------------- | ------------------------- | -------------- | ---------------------------------------------------------------------------- |
+| `value`           | `string`                  | none           | The code (controlled).                                                       |
+| `defaultValue`    | `string`                  | `""`           | The starting code (uncontrolled).                                            |
+| `onValueChange`   | `(value: string) => void` | none           | Fires when the code changes.                                                 |
+| `language`        | `CodeLanguage`            | `"typescript"` | The language to highlight as.                                                |
+| `showLineNumbers` | `boolean`                 | `false`        | Numbers each line.                                                           |
+| `readOnly`        | `boolean`                 | `false`        | Makes the editor read-only.                                                  |
+| `disabled`        | `boolean`                 | `false`        | Disables the editor.                                                         |
+| `placeholder`     | `string`                  | none           | Text shown while the editor is empty.                                        |
+| `rows`            | `number`                  | none           | The most rows to show before the editor scrolls. Unset, it grows.            |
+| `filename`        | `string`                  | none           | A filename for the header bar.                                               |
+| `copyable`        | `boolean`                 | `true`         | Shows the copy button.                                                       |
+| `HeaderProps`     | object                    | none           | Props for the header: `CodeBlockHeaderProps`, less the keys CodeEditor sets. |
+| `CopyButtonProps` | object                    | none           | Props for the copy button: `CodeBlockCopyButtonProps`, less `code`.          |
+| `TextareaProps`   | `CodeEditorTextareaProps` | none           | Props for the `<textarea>`, including `ref`, `name`, `id` and `aria-*`.      |
 
-The copy button is left out while the value is empty, rather than shown disabled, and appears once there is something to copy. The header follows CodeBlock's rule: a bar is drawn when there is a `filename` (or a `HeaderProps.language` icon or children), including while the value is empty. With none of them there is no bar, and the copy button floats in the top-right corner over the code, out of the flow, so the textarea never moves as it comes and goes; every line of the editor keeps the button's width clear, since a textarea cannot pad its first line alone, so beside a CodeBlock the editor's later lines wrap one button's width sooner.
+Every other prop goes to the root [`Stack`](../../../layout/src/stack/README.md).
 
-The editor wears CodeBlock's frame: the same border, radius and editor-theme surface, with the same header, padding, line-number gutter and typography, so a block and an editor stacked together line up. Focus on the textarea draws the focus ring around the frame. The code stays on the editor theme's surface in every state, since the token colours are tuned for it. Read-only dashes the frame's border and disabled dims the whole frame; the root carries `data-readonly` and `data-disabled` for each. The dashed border is a visual cue only: assistive technology reads the textarea's native `readonly`, so no `aria-readonly` is needed.
+`CodeLanguage` is `BundledLanguage | (string & {})`, where `BundledLanguage` is `"javascript" | "typescript" | "jsx" | "tsx" | "json" | "css" | "html" | "bash" | "markdown" | "python"`. Aliases (`js`, `ts`, `sh`, `shell`, `zsh`, `py`, `md`) resolve to a bundled language. Any other name renders as plain, uncolored code.
 
-`HeaderProps` takes the header's own layout and element props. `filename`, `copyable`, the copied code (the editor's value) and `CopyButtonProps` are set on CodeEditor, so passing one through `HeaderProps` is a type error. The wrap and fullscreen keys are left out too, since the editor has neither button. At runtime CodeEditor's value wins, for `filename` only when it is set. The header shows no language icon unless `HeaderProps.language` names one, such as `HeaderProps={{ language: "python" }}`; that icon is independent of the top-level `language`, which only picks the highlighting.
+## Header
 
-`TextareaProps` reaches the `<textarea>` itself, so it is where `name`, `id`, `ref`, `onBlur` and `aria-*` go; a top-level `ref` or `aria-label` still lands on the root container. The textarea is named "Code editor", or "{filename} code editor" when `filename` is set, unless `TextareaProps` carries an `aria-label` or `aria-labelledby`. `value`, `defaultValue`, `readOnly`, `disabled` and `placeholder` stay top-level props, and `onChange` and `onScroll` run after the editor's own handlers.
+The header follows CodeBlock's rule. A bar is drawn when there is a `filename`, a `HeaderProps.language` icon or `HeaderProps.children`, including while the value is empty. With none of them there is no bar, and the copy button floats in the top-right corner over the code. It is out of the flow, so the textarea never moves as the button comes and goes.
 
-The default name applies whenever the caller supplies neither `aria-label` nor `aria-labelledby`, including when a native `<label htmlFor>` or a `Field` label is present, because `aria-label` outranks both. A `Field` label also points at a generated id the textarea never receives, so wrapping the editor in `<Field label>` does not name it on its own. To hand naming to a visible label, point the textarea at the label's id:
+`HeaderProps` takes the header's own layout and element props. `filename`, `copyable`, the copied code (the editor's value) and `CopyButtonProps` are set on CodeEditor, so passing one through `HeaderProps` is a type error. The wrap and fullscreen keys are left out too, since the editor has neither button. At runtime CodeEditor's value wins, for `filename` only when it is set.
+
+`HeaderProps.language` shows a language icon in the header. It is independent of the top-level `language`, which only picks the highlighting.
+
+## The textarea
+
+`TextareaProps` reaches the `<textarea>` itself, so it is where `name`, `id`, `ref`, `onBlur` and `aria-*` go:
 
 ```tsx
-<label id="body-label">Request body</label>
-<CodeEditor TextareaProps={{ "aria-labelledby": "body-label" }} />
-
-// Inside a Field, give its label the id
-<Field label="Request body" LabelProps={{ id: "body-label" }}>
-  <CodeEditor TextareaProps={{ "aria-labelledby": "body-label" }} />
-</Field>
+<CodeEditor
+  TextareaProps={{ "aria-label": "Request body", name: "body", ref }}
+/>
 ```
 
-To name it with `<label htmlFor>` instead, pass the matching `id` and drop the default: `TextareaProps={{ id: "body", "aria-label": undefined }}`.
+`value`, `defaultValue`, `readOnly`, `disabled` and `placeholder` stay top-level props. An `onChange` or `onScroll` in `TextareaProps` runs after the editor's own handler.
 
-> `CodeLanguage` = `BundledLanguage | (string & {})`, where `BundledLanguage` = `"javascript" | "typescript" | "jsx" | "tsx" | "json" | "css" | "html" | "bash" | "markdown" | "python"`. Aliases (`js`, `ts`, `sh`, `shell`, `zsh`, `py`, `md`) resolve to a bundled language; any other name renders as plain, uncolored code.
+## Styling
 
-## Data Slots
+The editor has CodeBlock's frame: the same border, radius and editor-theme surface, with the same header, padding, line-number gutter and typography. A block and an editor stacked together line up.
+
+The code stays on the editor theme's surface in every state, since the token colours are tuned for it. Focus on the textarea draws the focus ring around the frame. Read-only dashes the frame's border and disabled dims the whole frame. The root carries `data-readonly` and `data-disabled` for each.
 
 | Slot                    | Element                   |
 | ----------------------- | ------------------------- |
@@ -74,9 +109,9 @@ To name it with `<label htmlFor>` instead, pass the matching `id` and drop the d
 | `code-editor-highlight` | Highlighted code backdrop |
 | `code-editor-textarea`  | Textarea overlay          |
 
-## Architecture
+## How it works
 
-The editor uses a transparent `<textarea>` overlaid on syntax-highlighted code via the `Layer` component:
+The editor is a transparent `<textarea>` laid over syntax-highlighted code with the `Layer` component:
 
 ```
 ┌─ CodeEditor (Stack) ─────────────────┐
@@ -94,9 +129,33 @@ The editor uses a transparent `<textarea>` overlaid on syntax-highlighted code v
 └──────────────────────────────────────┘
 ```
 
-The textarea's own text is transparent, so the backdrop must always hold exactly the textarea's text. A highlight lands one pass after the value changes. Until it does, every line whose text the last highlight already paints keeps that highlight, and only a changed or new line is painted as plain text (the backdrop carries `data-pending` meanwhile), so a typed or pasted character shows in the frame it is typed, the rest of the code keeps its colours and the caret never sits over different text. Line endings are worked in LF, as the textarea holds them, so a value with CRLF endings highlights too. Notation comments such as `// [!code ++]` stay in the code as typed, rather than being turned into diff or highlight lines as CodeBlock does. With `rows` the layer is capped at that many lines and scrolls as one, so the textarea never scrolls on its own; without it the editor grows with its content.
+The textarea's own text is transparent, so the backdrop must always hold exactly the textarea's text. A highlight lands one pass after the value changes. Until it does, every line whose text the last highlight already paints keeps that highlight, and only a changed or new line is painted as plain text. The backdrop carries `data-pending` meanwhile. So a typed or pasted character shows in the frame it is typed, the rest of the code keeps its colours, and the caret never sits over different text.
 
-## See Also
+Line endings are worked in LF, as the textarea holds them, so a value with CRLF endings highlights too.
 
-- [CodeBlock](../code-block/README.md) - Read-only code display
-- [CodeInline](../code-inline/README.md) - Inline code highlighting
+With `rows` the layer is capped at that many lines and scrolls as one, so the textarea never scrolls on its own. Without it the editor grows with its content.
+
+## Accessibility
+
+- **The textarea has a default name.** It is "Code editor", or "{filename} code editor" when `filename` is set, unless `TextareaProps` carries an `aria-label` or `aria-labelledby`.
+- **A top-level `aria-label` or `ref` lands on the root container,** not the textarea. Put them in `TextareaProps`.
+- **A visible label does not replace the default name on its own.** The default applies whenever you pass neither `aria-label` nor `aria-labelledby`, including when a native `<label htmlFor>` or a `Field` label is present, because `aria-label` outranks both. A `Field` label also points at a generated id the textarea never receives, so wrapping the editor in `<Field label>` does not name it. Point the textarea at the label's id instead:
+
+  ```tsx
+  <label id="body-label">Request body</label>
+  <CodeEditor TextareaProps={{ "aria-labelledby": "body-label" }} />
+
+  // Inside a Field, give its label the id
+  <Field label="Request body" LabelProps={{ id: "body-label" }}>
+    <CodeEditor TextareaProps={{ "aria-labelledby": "body-label" }} />
+  </Field>
+  ```
+
+- **To name it with `<label htmlFor>`,** pass the matching `id` and drop the default: `TextareaProps={{ id: "body", "aria-label": undefined }}`.
+- **Read-only is conveyed by the native attribute.** The dashed border is a visual cue only. Assistive technology reads the textarea's native `readonly`, so no `aria-readonly` is needed.
+
+## Gotchas
+
+- Notation comments such as `// [!code ++]` stay in the code as typed. They are not turned into diff or highlight lines as CodeBlock does.
+- With a floating copy button, every line of the editor keeps the button's width clear, since a textarea cannot pad its first line alone. Beside a CodeBlock, the editor's later lines wrap one button's width sooner.
+- A read-only editor skips `TextareaProps.onChange` as well as `onValueChange`.

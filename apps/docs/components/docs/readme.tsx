@@ -1,33 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { CodeInline, Prose } from "@uiid/design-system";
-import ReactMarkdown, { type Components } from "react-markdown";
+import { Markdown as MarkdownText } from "@uiid/design-system";
+import type { MarkdownOverrides } from "@uiid/design-system";
 
 import { HighlightedCodeBlock } from "./highlighted-code-block";
 
 const ROOT = path.resolve(process.cwd(), "../..");
 
-const markdownComponents: Components = {
-  pre: ({ children }) => <>{children}</>,
-  code: ({ className, children }) => {
-    const code = String(children).replace(/\n$/, "");
-    const language = /language-(\w+)/.exec(className ?? "")?.[1];
-
-    if (language || code.includes("\n")) {
-      return <HighlightedCodeBlock code={code} language={language} />;
-    }
-
-    return <CodeInline>{code}</CodeInline>;
-  },
-};
+const OVERRIDES: MarkdownOverrides = { codeBlock: HighlightedCodeBlock };
 
 type MarkdownProps = {
   /** Path to a markdown file, relative to the repo root */
   file: string;
 };
 
-/** Renders a repo markdown file inside Prose — the single-source pattern. */
+/** Renders a repo markdown file, such as the changelog, as a page's text. */
 export async function Markdown({ file }: MarkdownProps) {
   // Every page using this is statically prerendered, so the markdown is read at
   // build time and baked into the HTML. Opt out of Turbopack's dependency
@@ -38,26 +26,8 @@ export async function Markdown({ file }: MarkdownProps) {
   );
 
   return (
-    <Prose data-slot="readme">
-      <ReactMarkdown components={markdownComponents}>{markdown}</ReactMarkdown>
-    </Prose>
-  );
-}
-
-type ReadmeProps = {
-  /** Path to a component within packages, e.g. "buttons/button" */
-  of: string;
-};
-
-/**
- * Renders a component's package README.md — the same source Storybook
- * renders via its Markdown block.
- */
-export function Readme({ of }: ReadmeProps) {
-  const [pkg, component] = of.split("/");
-  return (
-    <Markdown
-      file={path.join("packages", pkg, "src", component, "README.md")}
-    />
+    <MarkdownText data-slot="readme" overrides={OVERRIDES}>
+      {markdown}
+    </MarkdownText>
   );
 }

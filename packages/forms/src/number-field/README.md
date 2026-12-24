@@ -1,26 +1,136 @@
 # Number Field
 
-> A numeric input with stepper buttons, keyboard stepping, and locale-aware formatting.
+> A numeric input with stepper buttons on either side. It steps from the keyboard, formats the number for the locale, and gives the value back as a `number`.
 
-Use NumberField when you want to:
+```tsx
+import { NumberField } from "@uiid/design-system";
 
-- Collect a number rather than a string — the value comes back as a `number`, not text
-- Bound the range with `min` and `max`; outside it the stepper buttons disable themselves
-- Set the increment with `step`, with `largeStep` applying when shift is held and `smallStep` with alt, and round to the grid with `snapOnStep`
-- Format the displayed value with `format`, which takes `Intl.NumberFormat` options — currency, percent, and units all work
-- Label it inline with `label` and `description` instead of composing a [`Field`](../field/README.md) by hand
-- Match a control row with `size` (`xsmall`, `small`, `medium`, `large`)
-- Tint the cluster with a palette `color` (`red`, `blue`, …) — the hue lands on the group, so the stepper buttons and the input between them read as one field
-- Mark it `required`, `disabled`, or `readOnly`
+<NumberField label="Quantity" defaultValue={1} min={1} />;
+```
 
-Leave `value` unset and the field runs itself; pass `value` and `onValueChange` to drive it yourself.
+`NumberField` is also exported from `@uiid/forms`. For free text, use [`Input`](../input/README.md). To pick a value by dragging, use [`Slider`](../slider/README.md).
 
-Pick the change handler by what it costs. `onValueChange` fires on every keystroke while typing and on every step of a scrub or wheel drag, so it suits cheap per-step work — mirroring the value into local state, moving a preview. `onValueCommitted` fires once the interaction settles: blur after typing, pointer release after a scrub or a stepper press. Wire anything that writes, fetches, or navigates to that one, or a caller gets a round trip per character. Getting it wrong fails quietly and blames the wrong thing: if `value` is derived from the expensive work, the field cannot update until that work resolves, so it lags what was typed or dragged and reads as broken. Track the value on local state and report on commit.
+## Examples
 
-Compose the parts to add a scrub area — dragging the label changes the value, which is faster than stepping for coarse adjustments. `NumberFieldRoot`, `NumberFieldGroup`, `NumberFieldDecrement`, `NumberFieldIncrement`, `NumberFieldInput`, `NumberFieldScrubArea`, and `NumberFieldScrubAreaCursor` are all exported, and slot overrides (`RootProps`, `GroupProps`, `DecrementProps`, `IncrementProps`, `InputProps`, `FieldProps`) reach them from the monolithic component. `DecrementProps` and `IncrementProps` take no `disabled`, which is set on NumberField itself. When a top-level prop and `RootProps` set the same key, the top-level prop wins.
+### With a label
 
-`NumberFieldGroup` renders a `Group`, so `GroupProps` takes its layout props (`gap`, `p`, `ax`, `ay`, ...) alongside Base UI's. A `render` of your own replaces the `Group`, so layout props passed beside it reach your element as plain attributes.
+`label` and `description` put a label above the control and help text below it, so you don't compose a [`Field`](../field/README.md) yourself.
 
-Give it a `name` and a surrounding [`Form`](../form/README.md) publishes the matching entry of its `errors` map onto it, and the error replaces the `description` while it shows.
+<!-- example: WithLabel -->
 
-Additional props are forwarded to the underlying Base UI [Number Field](https://base-ui.com/react/components/number-field). `size` is the same deliberate exception as on [`Input`](../input/README.md): the system control scale, not the native character-width attribute.
+### Sizes
+
+`size` is `xsmall`, `small`, `medium` (the default) or `large`. It sizes the stepper buttons and the input together.
+
+<!-- example: Sizes -->
+
+### Colors
+
+`color` takes a palette hue. The hue goes on the whole cluster, so the stepper buttons and the input between them read as one field.
+
+<!-- example: Colors -->
+
+### Min and max
+
+`min` and `max` bound the range. A stepper button disables itself when the value can't go further.
+
+<!-- example: MinMax -->
+
+### Steps
+
+`step` sets the increment. `largeStep` applies while Shift is held and `smallStep` while Alt is held. `snapOnStep` rounds the value to the step grid.
+
+<!-- example: Steps -->
+
+### Formatting
+
+`format` takes `Intl.NumberFormat` options. Currency, percent and units all work.
+
+<!-- example: Format -->
+
+### Placeholder
+
+`placeholder` shows in the input while it has no value.
+
+<!-- example: Placeholder -->
+
+### Required
+
+`required` marks the label and the input.
+
+<!-- example: Required -->
+
+### Disabled and read-only
+
+`disabled` blocks the input and both stepper buttons. `readOnly` shows the value without letting it change.
+
+<!-- example: Disabled -->
+
+### Invalid
+
+Give the field a `name` and a surrounding [`Form`](../form/README.md) puts the matching entry of its `errors` map on it. The error replaces the `description` while it shows.
+
+<!-- example: Invalid -->
+
+### Controlled
+
+Leave `value` unset and the field keeps its own state, starting from `defaultValue`. Pass `value` and `onValueChange` to drive it yourself. The value is a `number`, or `null` when the input is empty.
+
+<!-- example: Controlled -->
+
+### Scrub area
+
+Build the field from its parts to add a scrub area. Dragging the label changes the value, which is faster than stepping for coarse adjustments.
+
+<!-- example: WithScrubArea -->
+
+### Change and commit
+
+`onValueChange` fires on every keystroke and on every step of a scrub or wheel drag. `onValueCommitted` fires once the interaction settles: on blur after typing, or on pointer release after a scrub or a stepper press. Drag the label or type a few digits to see the two counts diverge.
+
+<!-- example: Committed -->
+
+## Props
+
+| Prop               | Type                                         | Default    | Description                                                                                                                            |
+| ------------------ | -------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`            | `ReactNode`                                  | none       | The label above the control.                                                                                                           |
+| `description`      | `ReactNode`                                  | none       | Help text below the control. A form error replaces it while it shows.                                                                  |
+| `action`           | `ReactNode`                                  | none       | Content for the field's action slot, passed to [`Field`](../field/README.md).                                                          |
+| `placeholder`      | `string`                                     | none       | Shown in the input while it is empty.                                                                                                  |
+| `size`             | `"xsmall" \| "small" \| "medium" \| "large"` | `"medium"` | The control size, for the steppers and the input together.                                                                             |
+| `color`            | `PaletteColor`, such as `"red"` or `"blue"`  | none       | The palette hue for the whole cluster.                                                                                                 |
+| `onValueChange`    | `(value, eventDetails) => void`              | none       | Fires on every keystroke and every step of a scrub or wheel drag.                                                                      |
+| `onValueCommitted` | `(value, eventDetails) => void`              | none       | Fires once the interaction settles. Use it for work that writes or fetches.                                                            |
+| `RootProps`        | `NumberFieldRootProps`                       | none       | Reaches the root. A top-level prop wins over the same key here.                                                                        |
+| `GroupProps`       | `NumberFieldGroupProps`                      | none       | Reaches the group. Takes no `size`, `color` or `children`.                                                                             |
+| `DecrementProps`   | `NumberFieldDecrementProps`                  | none       | Reaches the decrement button. Takes no `disabled`.                                                                                     |
+| `IncrementProps`   | `NumberFieldIncrementProps`                  | none       | Reaches the increment button. Takes no `disabled`.                                                                                     |
+| `InputProps`       | `NumberFieldInputProps`                      | none       | Reaches the input. Takes no `size`, `color`, `placeholder` or `required`.                                                              |
+| `FieldProps`       | `FieldProps`                                 | none       | Reaches the Field around the control. Takes no `name`, `required`, `disabled`, `size`, `label`, `description`, `action` or `children`. |
+
+Every other prop, including `value`, `defaultValue`, `min`, `max`, `step`, `largeStep`, `smallStep`, `snapOnStep`, `format`, `name`, `required`, `disabled` and `readOnly`, goes to the underlying [Base UI Number Field](https://base-ui.com/react/components/number-field) root.
+
+## Composition
+
+Each part is exported, so you can lay the field out yourself, as the scrub area example does.
+
+| Part                         | What it is                                                                |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `NumberFieldRoot`            | Holds the state and takes the value props. Renders no control of its own. |
+| `NumberFieldGroup`           | The row the controls sit in. Takes `size` and `color`.                    |
+| `NumberFieldDecrement`       | The button that steps down.                                               |
+| `NumberFieldInput`           | The input. Takes `size` and `color`.                                      |
+| `NumberFieldIncrement`       | The button that steps up.                                                 |
+| `NumberFieldScrubArea`       | An area that changes the value when dragged.                              |
+| `NumberFieldScrubAreaCursor` | The cursor shown while scrubbing.                                         |
+
+`NumberFieldGroup` renders a `Group`, so it and `GroupProps` take its layout props (`gap`, `p`, `ax`, `ay` and the rest) alongside Base UI's.
+
+## Gotchas
+
+- **Pick the change handler by what it costs.** `onValueChange` suits cheap per-step work, such as mirroring the value into local state or moving a preview. Put anything that writes, fetches or navigates on `onValueCommitted`, or you get a round trip per character.
+- **Don't derive `value` from expensive work.** If `value` only updates when that work resolves, the field lags what was typed or dragged and looks broken. Keep the value in local state and report on commit.
+- **`size` is the control size,** not the native character-width attribute. This is the same exception [`Input`](../input/README.md) makes.
+- **Set `disabled` on NumberField itself.** `DecrementProps` and `IncrementProps` don't take it.
+- **A `render` of your own on the group replaces the `Group`.** Layout props passed beside it then reach your element as plain attributes.

@@ -8,20 +8,119 @@ import { MaskInput, phoneMask } from "@uiid/design-system";
 <MaskInput mask={phoneMask} label="Phone number" />;
 ```
 
-MaskInput is [`Input`](../input/README.md) with a required `mask`, and adds nothing else. `<MaskInput mask={phoneMask} />` and `<Input mask={phoneMask} />` are the same thing; MaskInput exists so a masked field reads as one at a glance. Every other prop is Input's: `label`, `description`, `before`/`after` slots, `size`, `variant`, `w`, the palette `color` tint, `FieldProps`, and the `required`/`disabled`/`readOnly` states.
+`MaskInput` and the masks are also exported from `@uiid/forms`. MaskInput is [`Input`](../input/README.md) with a required `mask`, and adds nothing else. Input's README has the full reference for masks: the value contract, keyboards, form libraries and writing your own.
 
-Use MaskInput when you want to:
+## Examples
 
-- Format a fixed shape with one of the pattern masks: `phoneMask`, `ssnMask`, `einMask`, `dateMask`, `timeMask`, `creditCardMask`, `creditCardExpiryMask`, `zipCodeMask`, `zipCodeExtendedMask`, `licensePlateMask`, `ipv4Mask`, `macAddressMask` and `isbnMask`
-- Build a shape of your own with `patternMask("AA-####", { slots: { A: /[A-Z]/ } })`
-- Format money, percentages and plain numbers in a locale with `currencyMask`, `percentMask` and `numberMask`
-- Check the value with the validator each pattern mask ships, such as `isValidCreditCard`, through Field's `validate`
+### Basic
 
-Each mask is its own import, so a page bundles only the masks it uses. A mask is a stable object: import it, or build it once at module scope or in `useMemo`. A new mask on every render is detached and attached on every render.
+`mask` takes an imported mask such as `phoneMask`. The separators are written as the user types.
 
-The value is the masked string everywhere: `value`, `defaultValue`, `onValueChange` and the submitted form all carry `(555) 555-5555`. Call `mask.format(...)` going in and `mask.parse(...)` coming out, so `phoneMask.parse("(555) 555-5555")` is `"5555555555"`.
+<!-- example: Default -->
 
-Leave `value` unset and the input runs itself; pass `value` and `onValueChange` to drive it yourself. Give it a `name` and a surrounding [`Form`](../form/README.md) publishes the matching entry of its `errors` map onto it, and the error replaces the `description` while it shows.
+### Label and description
+
+`label` and `description` work as they do on Input.
+
+<!-- example: WithLabel -->
+
+### Same as Input
+
+`<MaskInput mask={phoneMask} />` and `<Input mask={phoneMask} />` are the same thing. MaskInput exists so a masked field reads as one at a glance.
+
+<!-- example: SameAsInput -->
+
+### Format hint
+
+Put a format hint such as `MM/DD/YYYY` in `description`. It stays visible while typing and is announced with the field. A `placeholder` disappears at the first keystroke.
+
+<!-- example: FormatHint -->
+
+### Pattern masks
+
+The built-in pattern masks are `phoneMask`, `ssnMask`, `einMask`, `dateMask`, `timeMask`, `creditCardMask`, `creditCardExpiryMask`, `zipCodeMask`, `zipCodeExtendedMask`, `licensePlateMask`, `ipv4Mask`, `macAddressMask` and `isbnMask`. Each mask is its own import, so a page bundles only the masks it uses.
+
+<!-- example: Patterns -->
+
+### A pattern of your own
+
+`patternMask("AA-####", { slots: { A: /[A-Z]/ } })` builds a shape of your own. Each `#` takes a digit, extra slot characters take what their pattern allows, and the rest are literals.
+
+<!-- example: CustomPattern -->
+
+### Currency, percent and numbers
+
+`currencyMask`, `percentMask` and `numberMask` format money, percentages and plain numbers in a locale. They format through `Intl`, so the symbol, its side and the decimals follow the currency and locale the mask was built with.
+
+<!-- example: Currency -->
+
+### Sizes
+
+`size` is `xsmall`, `small`, `medium` (the default) or `large`, as on Input.
+
+<!-- example: Sizes -->
+
+### Colors
+
+`color` takes a palette hue. Background, border and text all resolve from the one hue.
+
+<!-- example: Colors -->
+
+### Before and after
+
+`before` and `after` put an icon or a hint inside the control.
+
+<!-- example: BeforeAfterSlots -->
+
+### Ghost
+
+`variant="ghost"` has no fill or border at rest.
+
+<!-- example: Ghost -->
+
+### Full width
+
+`w="full"` fills the container.
+
+<!-- example: Fullwidth -->
+
+### Disabled and read-only
+
+`disabled` and `readOnly` both stop the value from changing. A `defaultValue` is shown as given, so format a raw value with the mask first.
+
+<!-- example: Disabled -->
+
+### Validation
+
+Each pattern mask ships an `isValid*` validator, such as `isValidCreditCard`. Hand it to Field's `validate` through `FieldProps`, which shows the message inline.
+
+<!-- example: Validation -->
+
+### Invalid
+
+Give the input a `name` and a surrounding [`Form`](../form/README.md) publishes the matching entry of its `errors` map onto it. The error replaces the `description` while it shows.
+
+<!-- example: Invalid -->
+
+### Controlled
+
+Pass `value` and `onValueChange` to drive the input yourself. The value is the masked string, and `mask.parse` reads the unmasked value out of it.
+
+<!-- example: Controlled -->
+
+### Uncontrolled
+
+Leave `value` unset and the input runs itself. Format a raw `defaultValue` with the mask, as `phoneMask.format("5555555555")`.
+
+<!-- example: Uncontrolled -->
+
+## Props
+
+| Prop   | Type                 | Default  | Description                                                                                                                        |
+| ------ | -------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `mask` | `InputMask<unknown>` | required | Formats the text as it is typed: an imported mask, or one built with `patternMask`, `currencyMask`, `percentMask` or `numberMask`. |
+
+Every other prop is [`Input`](../input/README.md)'s: `label`, `description`, the `before` and `after` slots, `size`, `variant`, `w`, `color`, `FieldProps`, and the `required`, `disabled` and `readOnly` states. Anything Input does not use itself reaches the underlying `<input>` element.
 
 ## Migrating from the old MaskInput
 
@@ -44,4 +143,7 @@ MaskInput used to run its own masking engine. It now renders Input, and the mask
 - **A pasted `+1` phone number reads the 1 as a digit,** as before: the mask has no notion of a country code.
 - **The card mask holds 16 digits,** in groups of four, as before. A 19-digit card cannot be typed, while `isValidCreditCard` accepts 13 to 19 digits.
 
-Additional props are forwarded to the underlying `<input>` element.
+## Gotchas
+
+- A mask is a stable object. Import it, or build it once at module scope or in `useMemo`. A new mask on every render is detached and attached on every render.
+- The value is the masked string everywhere: `value`, `defaultValue`, `onValueChange` and the submitted form all carry `(555) 555-5555`. Call `mask.format(...)` going in and `mask.parse(...)` coming out, so `phoneMask.parse("(555) 555-5555")` is `"5555555555"`.

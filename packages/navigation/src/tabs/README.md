@@ -1,79 +1,131 @@
 # Tabs
 
-> Accessible tab interface built on [Base UI Tabs](https://base-ui.com/react/components/tabs) with an animated indicator and panel transitions.
-
-## Quick Reference
+> A row of tabs that switches between panels of content, one panel showing at a time. An indicator slides to the active tab.
 
 ```tsx
-import { Tabs } from "@uiid/navigation";
+import { Tabs } from "@uiid/design-system";
 
-// Basic usage
 <Tabs
   items={[
-    { label: "Tab 1", value: "tab-1", content: <div>Content 1</div> },
-    { label: "Tab 2", value: "tab-2", content: <div>Content 2</div> },
+    { label: "Overview", value: "overview", content: <Overview /> },
+    { label: "Activity", value: "activity", content: <Activity /> },
   ]}
-/>
-
-// With default selection
-<Tabs items={items} defaultValue="tab-2" />
-
-// Controlled
-<Tabs items={items} value={activeTab} onValueChange={setActiveTab} />
-
-// Size and surface
-<Tabs items={items} size="small" />
-<Tabs items={items} variant="ghost" />
-
-// Stretch the list across the root
-<Tabs items={items} ListProps={{ w: "full" }} />
-
-// Keep panels mounted
-<Tabs items={items} keepMounted />
+/>;
 ```
+
+`Tabs` is also exported from `@uiid/navigation`. It is built on [Base UI Tabs](https://base-ui.com/react/components/tabs).
+
+## Examples
+
+### Basic
+
+Pass `items`, one per tab. Each item has a `label` for the tab, a unique `value` and `content` for its panel. The first item's tab is active until another is chosen.
+
+<!-- example: Default -->
+
+### Starting on another tab
+
+`defaultValue` is the value of the tab that is active on mount. Pass `defaultValue={null}` to start with no active tab.
+
+<!-- example: DefaultValue -->
+
+### Controlled
+
+`value` and `onValueChange` hold the active tab in your own state.
+
+<!-- example: Controlled -->
+
+### Sizes
+
+`size` is `xsmall`, `small`, `medium` (the default) or `large`. It sets the tab height and padding. These are the same steps the form controls use, so a tab list lines up with an input of the same size.
+
+<!-- example: Sizes -->
+
+### Ghost
+
+The default tab list has a background and a border. `variant="ghost"` drops both.
+
+<!-- example: Ghost -->
+
+### Full width
+
+The list keeps the width of its tabs. `ListProps={{ w: "full" }}` stretches it across the root.
+
+<!-- example: FullWidth -->
+
+### Keep panels mounted
+
+`keepMounted` leaves inactive panels in the DOM, hidden, instead of unmounting them. Their state survives switching tabs.
+
+<!-- example: KeepMounted -->
+
+### Composed from parts
+
+Build the tabs from their parts when a tab or panel needs more than the item shape, such as a disabled tab or layout props on one panel. See [Composition](#composition).
+
+<!-- example: Composed -->
 
 ## Props
 
-| Prop             | Type                                                           | Default            | Description                                                                                                   |
-| ---------------- | -------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `items`          | `TabsItemData[]`                                               | —                  | Array of tab items (required)                                                                                 |
-| `defaultValue`   | `string \| null`                                               | First item's value | Initially selected tab                                                                                        |
-| `value`          | `string \| null`                                               | —                  | Controlled selected tab                                                                                       |
-| `onValueChange`  | `(value, eventDetails) => void`                                | —                  | Callback when the selected tab changes                                                                        |
-| `size`           | `"xsmall" \| "small" \| "medium" \| "large"`                   | `"medium"`         | Tab height and padding, matching the form-control rows                                                        |
-| `variant`        | `"ghost"`                                                      | —                  | Filled by default; `ghost` drops the list background and border                                               |
-| `keepMounted`    | `boolean`                                                      | `false`            | Keep inactive panels in the DOM                                                                               |
-| `RootProps`      | `TabsRootProps`                                                | —                  | Props for the root                                                                                            |
-| `ListProps`      | `Omit<TabsListProps, "size" \| "variant" \| "children">`       | —                  | Props for the tab list; set `size` and `variant` at the top level                                             |
-| `TabProps`       | `Omit<TabsTabProps, "value" \| "children">`                    | —                  | Props for every tab; each item keeps its own `value` and label                                                |
-| `IndicatorProps` | `TabsIndicatorProps`                                           | —                  | Props for the indicator                                                                                       |
-| `PanelProps`     | `Omit<TabsPanelProps, "value" \| "keepMounted" \| "children">` | —                  | Props for every panel; each item keeps its own `value` and content, and `keepMounted` is set at the top level |
-| `ContainerProps` | `LayerProps`                                                   | —                  | Props for the `Layer` that wraps the panels                                                                   |
+| Prop             | Type                                         | Default            | Description                                                                |
+| ---------------- | -------------------------------------------- | ------------------ | -------------------------------------------------------------------------- |
+| `items`          | `TabsItemData[]`                             | required           | The tabs and their panels, in order.                                       |
+| `defaultValue`   | `string \| null`                             | first item's value | The tab that is active on mount. `null` means no active tab.               |
+| `value`          | `string \| null`                             | none               | The active tab, when you control it.                                       |
+| `onValueChange`  | `(value, eventDetails) => void`              | none               | Called when the active tab changes.                                        |
+| `size`           | `"xsmall" \| "small" \| "medium" \| "large"` | `"medium"`         | Tab height and padding, matching the form controls.                        |
+| `variant`        | `"ghost"`                                    | filled             | `ghost` drops the list's background and border.                            |
+| `keepMounted`    | `boolean`                                    | `false`            | Keeps inactive panels in the DOM.                                          |
+| `RootProps`      | `TabsRootProps`                              | none               | Props for the root.                                                        |
+| `ListProps`      | `TabsListProps`                              | none               | Props for the tab list, without `size`, `variant` and `children`.          |
+| `TabProps`       | `TabsTabProps`                               | none               | Props for every tab, without `value` and `children`, which each item sets. |
+| `IndicatorProps` | `TabsIndicatorProps`                         | none               | Props for the indicator.                                                   |
+| `PanelProps`     | `TabsPanelProps`                             | none               | Props for every panel, without `value`, `keepMounted` and `children`.      |
+| `ContainerProps` | `LayerProps`                                 | none               | Props for the `Layer` that wraps the panels.                               |
 
-`defaultValue` falls back to the first item's value only when it is `undefined`, and there is no default when `items` is empty. Pass `defaultValue={null}` for no active tab. When a top-level prop and `RootProps` set the same key, the top-level prop wins. A `RootProps.defaultValue` still counts before the first-item fallback. The default is read once, on mount: when `items` starts empty and loads later, the first tab is selected and `onValueChange` fires once with the reason `"initial"`.
+`Tabs` takes no other props. Anything else goes through a slot prop to the part it belongs to. When a top-level prop and `RootProps` set the same key, the top-level prop wins.
 
-### TabsItemData (items)
+### TabsItemData
 
-| Prop      | Type        | Description       |
-| --------- | ----------- | ----------------- |
-| `label`   | `string`    | Tab button label  |
-| `value`   | `string`    | Unique identifier |
-| `content` | `ReactNode` | Panel content     |
+| Prop      | Type        | Default  | Description                      |
+| --------- | ----------- | -------- | -------------------------------- |
+| `label`   | `string`    | required | The tab's label.                 |
+| `value`   | `string`    | required | A unique identifier for the tab. |
+| `content` | `ReactNode` | required | The content of the tab's panel.  |
 
-## Data Slots
+## Composition
 
-| Slot             | Element                      |
-| ---------------- | ---------------------------- |
-| `tabs-root`      | Root                         |
-| `tabs-list`      | Tab button container         |
-| `tabs-tab`       | Individual tab button        |
-| `tabs-indicator` | Animated selection indicator |
-| `tabs-container` | `Layer` wrapping the panels  |
-| `tabs-panel`     | Content panel                |
+The parts are exported for building tabs by hand. `size` and `variant` go on `TabsList`. Put `TabsIndicator` inside the list, after the tabs.
 
-`tabs-list` also carries `data-size` and, for the ghost surface, `data-variant="ghost"`.
+```tsx
+import {
+  TabsRoot,
+  TabsList,
+  TabsTab,
+  TabsIndicator,
+  TabsPanel,
+} from "@uiid/design-system";
 
-## Architecture
+<TabsRoot defaultValue="tab-1">
+  <TabsList size="small">
+    <TabsTab value="tab-1">Tab 1</TabsTab>
+    <TabsTab value="tab-2">Tab 2</TabsTab>
+    <TabsIndicator />
+  </TabsList>
+  <TabsPanel value="tab-1">Content 1</TabsPanel>
+  <TabsPanel value="tab-2">Content 2</TabsPanel>
+</TabsRoot>;
+```
+
+| Part            | Data slot        | What it is for                                                    |
+| --------------- | ---------------- | ----------------------------------------------------------------- |
+| `TabsRoot`      | `tabs-root`      | The container and state. A `Stack`.                               |
+| `TabsList`      | `tabs-list`      | The row of tabs. A `Group`. Takes `size` and `variant`.           |
+| `TabsTab`       | `tabs-tab`       | One tab button. Takes `value`.                                    |
+| `TabsIndicator` | `tabs-indicator` | The animated marker behind the active tab.                        |
+| `TabsPanel`     | `tabs-panel`     | One panel of content. A `Stack`. Takes `value` and `keepMounted`. |
+
+`Tabs` also wraps its panels in a `Layer` with the data slot `tabs-container`. A composed tree has no such wrapper unless you add one.
 
 ```
 ┌─ TabsRoot (Stack) ─────────────────────┐
@@ -91,47 +143,32 @@ import { Tabs } from "@uiid/navigation";
 
 ## Layout
 
-`TabsRoot` and `TabsPanel` render a `Stack` and `TabsList` a `Group`, so `RootProps`, `PanelProps`, and `ListProps` take their layout props (`gap`, `p`, `ax`, `ay`, `w`, ...) alongside Base UI's. The list keeps its content width unless `ListProps={{ w: "full" }}` stretches it. The list spaces its tabs `gap={4}` apart and centres them on the cross axis (`ay="center"`); each panel fills the width (`w="full"`, released with `PanelProps={{ w: null }}`), stretches its content across it, and centres it vertically (`ay="center"`). Pass any of them to change it.
+`TabsRoot` and `TabsPanel` render a `Stack`, and `TabsList` renders a `Group`. `RootProps`, `PanelProps` and `ListProps` take their layout props (`gap`, `p`, `ax`, `ay`, `w` and so on) alongside Base UI's. Pass any of them to change the defaults below.
 
-A `render` of your own replaces the primitive, so layout props passed beside it reach your element as plain attributes: `<TabsRoot render={<section />} gap={4}>` renders `<section gap="4">`.
-
-## Subcomponents
-
-For advanced customization, you can use the individual subcomponents. `size` and `variant` go on `TabsList`:
-
-```tsx
-import {
-  TabsRoot,
-  TabsList,
-  TabsTab,
-  TabsIndicator,
-  TabsPanel,
-} from "@uiid/navigation";
-
-<TabsRoot defaultValue="tab-1">
-  <TabsList size="small">
-    <TabsTab value="tab-1">Tab 1</TabsTab>
-    <TabsTab value="tab-2">Tab 2</TabsTab>
-    <TabsIndicator />
-  </TabsList>
-  <TabsPanel value="tab-1">Content 1</TabsPanel>
-  <TabsPanel value="tab-2">Content 2</TabsPanel>
-</TabsRoot>;
-```
-
-## Accessibility
-
-- Full keyboard navigation (Arrow keys, Home, End)
-- ARIA attributes automatically applied
-- Focus management between tabs and panels
-- Screen reader announcements
+- **The list keeps its content width.** It spaces its tabs with `gap={4}` and centres them on the cross axis with `ay="center"`. `ListProps={{ w: "full" }}` stretches it.
+- **Each panel fills the width.** Its defaults are `w="full"` and `ay="center"`, so it stretches its content across the panel and centres it vertically. Release the width with `PanelProps={{ w: null }}`.
 
 ## Styling
 
 The indicator slides between tabs by animating its `left` and `width`. The tab height and padding come from the `size` tier, which reads the form-control size tokens (`--forms-size-{xs,sm,md,lg}-height` and `-padding-x`). The component tokens are:
 
-| Token                      | Default  | Description                                                             |
-| -------------------------- | -------- | ----------------------------------------------------------------------- |
-| `--tabs-tab-height`        | `2.5rem` | Tab list height; each `size` tier sets it from the matching forms token |
-| `--tabs-tab-padding-x`     | —        | Inline padding of each tab; set by the `size` tier                      |
-| `--tabs-panel-translate-y` | `2%`     | Vertical offset a hidden panel slides from                              |
+| Token                      | Default  | Description                                                              |
+| -------------------------- | -------- | ------------------------------------------------------------------------ |
+| `--tabs-tab-height`        | `2.5rem` | Tab list height. Each `size` tier sets it from the matching forms token. |
+| `--tabs-tab-padding-x`     | none     | Inline padding of each tab. Set by the `size` tier.                      |
+| `--tabs-panel-translate-y` | `2%`     | The vertical offset a hidden panel slides from.                          |
+
+`tabs-list` carries `data-size`, and `data-variant="ghost"` for the ghost surface.
+
+## Accessibility
+
+- **Arrow keys, Home and End move between tabs.** Base UI handles the keyboard navigation.
+- **ARIA attributes are applied for you.** Base UI sets the tab, tab list and panel roles and wires each tab to its panel, so a screen reader announces them.
+- **Focus moves between tabs and panels.** Base UI manages it. Each panel has `tabIndex={-1}`.
+
+## Gotchas
+
+- `defaultValue` falls back to the first item's value only when it is `undefined`. A `RootProps.defaultValue` counts before that fallback. There is no default when `items` is empty.
+- The default is read once, on mount. When `items` starts empty and loads later, the first tab is selected and `onValueChange` fires once with the reason `"initial"`.
+- `size` and `variant` cannot go through `ListProps`, and `keepMounted` cannot go through `PanelProps`. Set them on `Tabs`.
+- A `render` of your own on a part replaces the primitive, so layout props passed beside it reach your element as plain attributes. `<TabsRoot render={<section />} gap={4}>` renders `<section gap="4">`.

@@ -2,19 +2,106 @@
 
 > Panels laid out in a row or a column, with handles between them that the user drags to share out the space.
 
-Use Resizable when you want to:
+```tsx
+import {
+  Resizable,
+  ResizableHandle,
+  ResizablePanel,
+} from "@uiid/design-system";
 
-- Let the user widen a sidebar, or heighten an editor against a terminal, with `orientation` (`horizontal` or `vertical`, default `horizontal`).
-- Start each panel at a `defaultSize`, and bound it with `minSize` and `maxSize`
-- Nest one group inside another's panel for a split in both directions
-- Fold a panel away with `collapsible` once it is dragged below its `minSize`
-- Lock a handle with `disabled`, which takes it out of the tab order and stops it dragging
-- Follow the sizes with `onLayoutChanged`, which reports each panel's share, keyed by its `id`, when a drag ends
+<Resizable>
+  <ResizablePanel defaultSize="30%">Sidebar</ResizablePanel>
+  <ResizableHandle />
+  <ResizablePanel>Content</ResizablePanel>
+</Resizable>;
+```
 
-Sizes follow react-resizable-panels: a number is pixels, and a string is a percentage of the group (`"25%"`, or `"25"`). A panel without a `defaultSize` takes an even share of what is left.
+`Resizable`, `ResizablePanel` and `ResizableHandle` are also exported from `@uiid/interactive`. The group fills its parent, so give the parent a size.
 
-The group fills its parent (`width` and `height` are `100%`), so give the parent a size. Each panel scrolls its own overflow.
+## Examples
 
-A handle renders a grip unless `withHandle={false}`, and children replace the grip. Handles are focusable separators that the arrow keys move. A disabled handle stops only itself; a panel that must not resize at all, directly or through a neighbour, needs `disabled` too.
+### Basic
 
-`Resizable`, `ResizablePanel` and `ResizableHandle` wrap react-resizable-panels' [`Group`, `Panel` and `Separator`](https://github.com/bvaughn/react-resizable-panels) and forward their props unchanged, `orientation` included.
+Put a `ResizableHandle` between each pair of `ResizablePanel`s. `defaultSize` is the size a panel starts at. Panels sit in a row by default, so the user can widen a sidebar.
+
+<!-- example: Default -->
+
+### Vertical
+
+`orientation="vertical"` stacks the panels in a column, such as an editor above a terminal.
+
+<!-- example: Vertical -->
+
+### Size limits
+
+`minSize` and `maxSize` bound how far a panel can be dragged. A number is pixels, and a string is a percentage of the group (`"25%"`, or `"25"`). A panel without a `defaultSize` takes an even share of what is left.
+
+<!-- example: Constraints -->
+
+### Nested
+
+Put one group inside another group's panel for a split in both directions.
+
+<!-- example: Nested -->
+
+### Without the grip
+
+A handle renders a grip by default. `withHandle={false}` drops the grip and leaves the line. Children on the handle replace the grip.
+
+<!-- example: WithoutGrip -->
+
+### Disabled
+
+`disabled` on a handle stops it dragging and takes it out of the tab order. A disabled handle stops only itself. A panel that must not resize at all, directly or through a neighbor, needs `disabled` too.
+
+<!-- example: Disabled -->
+
+### Reading the sizes
+
+`onLayoutChanged` reports each panel's share, keyed by its `id`, when a drag ends.
+
+<!-- example: Layout -->
+
+## Props
+
+### Resizable
+
+| Prop          | Type                         | Default        | Description                                        |
+| ------------- | ---------------------------- | -------------- | -------------------------------------------------- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | The direction the panels are laid out in.          |
+| `children`    | `ReactNode`                  | none           | Required. The panels and the handles between them. |
+
+### ResizablePanel
+
+`ResizablePanel` adds no props of its own. These come from react-resizable-panels and are the ones you will use most:
+
+| Prop          | Type               | Default    | Description                                                     |
+| ------------- | ------------------ | ---------- | --------------------------------------------------------------- |
+| `id`          | `string \| number` | generated  | The key for this panel in the layout `onLayoutChanged` reports. |
+| `defaultSize` | `number \| string` | even share | The size the panel starts at.                                   |
+| `minSize`     | `number \| string` | `"0%"`     | The smallest size the panel can be dragged to.                  |
+| `maxSize`     | `number \| string` | `"100%"`   | The largest size the panel can be dragged to.                   |
+| `collapsible` | `boolean`          | `false`    | Folds the panel away once it is dragged below its `minSize`.    |
+| `disabled`    | `boolean`          | `false`    | Stops the panel resizing, directly or through a neighbor.       |
+
+### ResizableHandle
+
+| Prop         | Type        | Default | Description                                                                               |
+| ------------ | ----------- | ------- | ----------------------------------------------------------------------------------------- |
+| `withHandle` | `boolean`   | `true`  | Shows the grip. `false` leaves a bare line.                                               |
+| `children`   | `ReactNode` | none    | Replaces the grip.                                                                        |
+| `disabled`   | `boolean`   | `false` | Stops the handle dragging and takes it out of the tab order. From react-resizable-panels. |
+
+`Resizable`, `ResizablePanel` and `ResizableHandle` wrap react-resizable-panels' [`Group`, `Panel` and `Separator`](https://github.com/bvaughn/react-resizable-panels). Every other prop goes to that part unchanged, `orientation` and `onLayoutChanged` included.
+
+## Accessibility
+
+- **Handles are focusable separators.** The arrow keys move a focused handle.
+- **A disabled handle leaves the tab order.** It can't be focused or dragged.
+
+## Gotchas
+
+- The group's `width` and `height` are `100%`. In a parent with no size, the group has no size either.
+- Each panel scrolls its own overflow.
+- Sizes follow react-resizable-panels. A string with no unit is a percentage, so `"25"` is 25 percent and `25` is 25 pixels.
+- `onLayoutChanged` fires when a drag ends, not while the handle is moving.

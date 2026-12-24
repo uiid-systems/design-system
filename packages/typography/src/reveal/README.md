@@ -1,57 +1,74 @@
 # Reveal
 
-> Animated text reveal built on [`Text`](../text/README.md). Splits a string into words and fades each one in with a soft blur — the streaming-text pattern popularized by AI chat UIs. Zero dependencies: one CSS keyframe animating only `opacity` and `filter`, so wrapping, selection, and line height stay native. The words are animated by the shared `[data-animate="reveal"]` rule in `@uiid/tokens/globals.css`, so that stylesheet must be loaded.
-
-Use Reveal when you want to:
-
-- Fade a paragraph or heading in word-by-word on mount
-- Render streamed text (LLM responses, live transcripts) where each arriving word animates once and settles
-- Style the reveal with any `Text` prop except `balance`, `nowrap` and `truncate` — `size`, `weight`, `family`, `shade`, `color`, spacing, and `render` all pass through
-
-## Usage
+> Text that fades in one word at a time, each word starting blurred. It is the streaming-text pattern from AI chat UIs.
 
 ```tsx
-import { Reveal } from "@uiid/typography";
+import { Reveal } from "@uiid/design-system";
 
-<Reveal render={<p />} size={1}>
-  Words fade and un-blur in sequence.
-</Reveal>;
+<Reveal render={<p />}>Words fade and un-blur in sequence.</Reveal>;
 ```
 
-## Props
+`Reveal` is also exported from `@uiid/typography`. It is built on [`Text`](../text/README.md). For streamed markdown or formatted text, use [`Markdown`](../../../markdown/src/markdown/README.md) with `reveal`. For animated numbers, use [`Number`](../number/README.md).
 
-All [`Text`](../text/README.md) props, plus:
+## Examples
 
-| Prop       | Type     | Default | Description                                 |
-| ---------- | -------- | ------- | ------------------------------------------- |
-| `children` | `string` | —       | Text to reveal — string only, split by word |
-| `stagger`  | `number` | `30`    | Delay between each word's start, in ms      |
-| `duration` | `number` | `400`   | Duration of each word's fade/blur-in, in ms |
-| `blur`     | `number` | `6`     | Blur radius each word starts from, in px    |
+### Basic
 
-## Streaming
+Reveal splits its string into words and fades each one in on mount. Use it for a paragraph or a heading.
 
-Words are keyed by index, so when `children` grows (streamed chunks), already-mounted words never re-animate — only new words play the animation. The stagger counts from the first new word, so each streamed chunk staggers on its own and the default `stagger` works for streams too.
+<!-- example: Basic resettable -->
+
+### Timing and blur
+
+`stagger` is the delay between one word starting and the next, `duration` is how long each word takes to fade in, and `blur` is the blur radius each word starts from. Higher values give a slower, softer reveal.
+
+<!-- example: SlowStagger resettable -->
+
+### Styled
+
+Any `Text` prop except `balance`, `nowrap` and `truncate` styles the reveal. `size`, `weight`, `family`, `shade`, `color`, `emphasis`, the spacing props and `render` all pass through.
+
+<!-- example: Styled resettable -->
+
+### Streaming
+
+Pass text that grows, such as an LLM response or a live transcript, and only the new words animate. Each word animates once and then stays put.
 
 ```tsx
 <Reveal>{streamedText}</Reveal>
 ```
 
-For streamed markdown, or to pace streamed text so it shows a whole word at a time instead of in the bursts it arrives in, use [`Markdown`](../../../markdown/src/markdown/README.md) with `reveal`.
+The stagger counts from the first new word, so each streamed chunk staggers on its own. The default `stagger` works for streams too.
 
-To replay the animation, remount with a `key`:
+### Replaying
+
+To play the animation again, remount with a `key`.
 
 ```tsx
 <Reveal key={run}>{text}</Reveal>
 ```
 
+## Props
+
+| Prop       | Type     | Default  | Description                                          |
+| ---------- | -------- | -------- | ---------------------------------------------------- |
+| `children` | `string` | required | The text to reveal. A string only, split into words. |
+| `stagger`  | `number` | `30`     | The delay between each word's start, in ms.          |
+| `duration` | `number` | `400`    | How long each word takes to fade in, in ms.          |
+| `blur`     | `number` | `6`      | The blur radius each word starts from, in px.        |
+
+Every other prop goes to [`Text`](../text/README.md), except `balance`, `nowrap` and `truncate`, which Reveal does not take.
+
 ## Accessibility
 
-- Respects `prefers-reduced-motion` — words render immediately with no animation.
-- Content stays real text nodes in plain inline spans: selection, find-in-page, and screen readers see ordinary text.
+- **It respects `prefers-reduced-motion`.** With reduced motion the words render at once, with no animation.
+- **The content stays real text.** Each word is a text node in a plain inline span, so selection, find-in-page and screen readers see ordinary text.
 
-## Notes
+## Gotchas
 
-- `stagger` and `duration` apply to words as they mount. Changing either later only affects words added after the change; words already on screen keep their timing.
-- Reveal always wraps with `text-wrap: wrap`. `balance` re-breaks lines as words arrive and moves words already shown, so Reveal has no `balance` prop. It always wraps, so it has no `nowrap` or `truncate` prop either.
-- `children` must be a string. To reveal formatted text, render it as markdown with [`Markdown`](../../../markdown/src/markdown/README.md)'s `reveal`. For animated numbers, use [`Number`](../number/README.md).
+- Load `@uiid/tokens/globals.css`. The words are animated by the shared `[data-animate="reveal"]` rule in that stylesheet. Reveal has no other dependencies: the rule is one CSS keyframe that animates only `opacity` and `filter`, so wrapping, selection and line height stay native.
+- `children` must be a string. To reveal formatted text, render it as markdown with [`Markdown`](../../../markdown/src/markdown/README.md)'s `reveal`.
+- `Markdown` with `reveal` also paces streamed text, so it shows a whole word at a time and not in the bursts it arrives in.
+- Words are keyed by index. When `children` grows, the words already mounted never animate again.
+- `stagger` and `duration` apply to words as they mount. Changing either later only affects words added after the change. Words already on screen keep their timing.
+- Reveal always wraps with `text-wrap: wrap`. `balance` re-breaks lines as words arrive and moves words already shown, so Reveal has no `balance` prop. Because it always wraps, it has no `nowrap` or `truncate` prop either.

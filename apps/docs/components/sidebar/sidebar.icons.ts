@@ -1,6 +1,9 @@
 import {
+  CodeIcon,
+  CompassIcon,
   FileIcon,
   GaugeIcon,
+  HandIcon,
   HistoryIcon,
   HouseIcon,
   LayersIcon,
@@ -9,6 +12,8 @@ import {
   MousePointerClickIcon,
   RectangleHorizontalIcon,
   ScrollTextIcon,
+  SparklesIcon,
+  TableIcon,
   TextCursorInputIcon,
   TypeIcon,
 } from "@uiid/icons";
@@ -29,13 +34,18 @@ const SIDEBAR_ICONS: Record<TopLevelNavId, SidebarIcon> = {
   changelog: HistoryIcon,
   layout: LayoutGridIcon,
   typography: TypeIcon,
-  markdown: ScrollTextIcon,
   buttons: MousePointerClickIcon,
-  lists: ListIcon,
-  cards: RectangleHorizontalIcon,
-  indicators: GaugeIcon,
-  overlays: LayersIcon,
   forms: TextCursorInputIcon,
+  cards: RectangleHorizontalIcon,
+  lists: ListIcon,
+  tables: TableIcon,
+  indicators: GaugeIcon,
+  navigation: CompassIcon,
+  overlays: LayersIcon,
+  interactive: HandIcon,
+  code: CodeIcon,
+  markdown: ScrollTextIcon,
+  ai: SparklesIcon,
 };
 
 /** A node below the top level is never shown as an icon, and gets a plain page. */
