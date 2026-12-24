@@ -10,7 +10,7 @@
 }
 
 /* The copy in the details panel shows only where the aside beside the page is hidden. The width is repeated in `main.module.css`. */
-@media (width >= 72rem) {
+@media (width >= 90rem) {
   .toc-narrow {
     display: none;
   }

@@ -21,8 +21,8 @@
   overflow-y: auto;
 }
 
-/* Under this width the page needs the room, and the docs show the list in the details panel. The width is repeated in `on-this-page.module.css`. */
-@media (width < 72rem) {
+/* Under this width the sidebar, the details panel and this aside leave the page too narrow to read, so the page gets the room, and the docs show the list in the details panel. The width is repeated in `on-this-page.module.css`. */
+@media (width < 90rem) {
   .main-aside {
     display: none;
   }
