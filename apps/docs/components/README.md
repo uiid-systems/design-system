@@ -32,13 +32,7 @@ The copy belongs to the docs app and is free to differ from the shell it came fr
 
 A component's page is its `README.md`, and nothing else. `ComponentPage`, in `components/docs/`, reads the README and renders it with the design system's `Markdown`. Where the README has a line that is only `<!-- example: Name -->`, the live example of that name goes in, with its source. A marker that names no export fails the build. A link to another component's README becomes a link to that component's page. The shape every README follows is in `.claude/rules/components.md`.
 
-<<<<<<< ours
-`DocsPage` wraps every page except the not-found page, which uses the shell's `Main`. It renders three siblings the shell lays out: the table of contents in the details panel, the page, and the pager in the sticky footer. It passes no title: a page's `<h1>` is the first heading of the markdown it renders. `ComponentPage` renders it for a component, and the home page and the changelog render it themselves.
-=======
-
-`DocsPage` wraps every page except the not-found page, which uses the shell's `Main`. It renders two siblings the shell lays out: the table of contents in the details panel, and the page. The pager, the previous and next links on a component page, sits in the header, where the app's layout puts it. It passes no title: a page's `<h1>` is the first heading of the markdown it renders. `MarkdownPage` renders it around one markdown file: `ComponentPage` hands it a component's README, and the home page hands it `content/home.md`, the getting-started page. The changelog renders `DocsPage` itself.
-
-> > > > > > > theirs
+`DocsPage` wraps every page except the not-found page, which uses the shell's `Main`. It renders two siblings the shell lays out: the table of contents in the details panel, and the page. The pager, the previous and next links on a component page, sits in the header, where the app's layout puts it. It passes no title: a page's `<h1>` is the first heading of the markdown it renders. `ComponentPage` renders it for a component, and the home page and the changelog render it themselves.
 
 The table of contents is built on the server, so the panel is in the page's HTML and open from the first paint. `parseReadme`, in `components/docs/component-readme.ts`, lists the README's `##` and `###` headings with the ids `Markdown` gives them, and `component-readme.test.ts` covers it. A page with no sections, such as Home, gets no panel and no toggle in the header.
 
