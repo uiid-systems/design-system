@@ -1,6 +1,7 @@
-import type { CardProps, GroupProps } from "@uiid/design-system";
+import type { CardProps, GroupProps, StackProps } from "@uiid/design-system";
 
 export type MainRootProps = GroupProps;
+export type MainAsideProps = StackProps;
 /** No `id`: the skip link points at its own. */
 export type MainContentProps = Omit<CardProps, "id">;
 
