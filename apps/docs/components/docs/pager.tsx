@@ -1,80 +1,80 @@
 "use client";
 
-import { Box, Button, Group } from "@uiid/design-system";
+import { Button } from "@uiid/design-system";
 import { ArrowLeftIcon } from "@uiid/icons/arrow-left";
 import { ArrowRightIcon } from "@uiid/icons/arrow-right";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { PageFooter } from "@/components/page-footer";
-import { PAGE_SPACING } from "@/constants";
+import { HeaderGroup } from "@/components/header";
 import { APP_PANELS } from "@/nav";
 
-import { pagerLinks } from "./pager.utils";
+import { HeaderSeparator } from "./header-separator";
+import { pagerLinks, type PagerLink } from "./pager.utils";
 
-type PagerProps = {
-  /** The width of the page's column, padding included, so the links sit at its edges. */
-  maxw?: number;
+type PagerButtonProps = React.PropsWithChildren<{
+  link: PagerLink | undefined;
+  /** "Previous" or "Next". With the page's name it is the button's tooltip and its name. */
+  direction: string;
+}>;
+
+/** A link to the page, or a disabled button at the first and last page, so the two keep their places. */
+const PagerButton = ({ link, direction, children }: PagerButtonProps) => {
+  if (!link) {
+    return (
+      <Button
+        disabled
+        tooltip={`No ${direction.toLowerCase()} page`}
+        variant="ghost"
+        shape="square"
+        size="xsmall"
+      >
+        {children}
+      </Button>
+    );
+  }
+
+  return (
+    <Button
+      nativeButton={false}
+      render={<Link href={link.href} />}
+      tooltip={`${direction}: ${link.label}`}
+      variant="ghost"
+      shape="square"
+      size="xsmall"
+    >
+      {children}
+    </Button>
+  );
 };
+PagerButton.displayName = "PagerButton";
 
 /**
- * Previous/next component links in nav order, in the shell's sticky footer.
- * A page outside the groups, such as Home, renders no footer at all.
- *
- * The footer's bar spans the page area. The links sit in a row inside it that
- * is as wide as the page's column and padded like it, so they line up with the
- * text above.
+ * Previous/next component links in nav order, passed to `Header` for its
+ * trailing end, with a line after them. A page outside the groups, such as
+ * Home, renders neither.
  */
-export const Pager = ({ maxw }: PagerProps) => {
+export const Pager = () => {
   const links = pagerLinks(APP_PANELS, usePathname() ?? "");
   if (!links) return null;
 
-  const { prev, next } = links;
-
   return (
-    <PageFooter
-      render={<nav />}
-      aria-label="Previous and next pages"
-      ax="start"
-      px={0}
-      py={2}
-    >
-      <Group
-        data-slot="pager-links"
-        ax="space-between"
-        ay="center"
-        w="full"
-        maxw={maxw}
-        px={PAGE_SPACING}
+    <>
+      <HeaderGroup
+        data-slot="pager"
+        render={<nav />}
+        aria-label="Previous and next pages"
+        gap={0}
       >
-        {prev ? (
-          <Button
-            nativeButton={false}
-            render={<Link href={prev.href} />}
-            variant="ghost"
-            size="small"
-          >
-            <ArrowLeftIcon />
-            {prev.label}
-          </Button>
-        ) : (
-          <Box aria-hidden />
-        )}
-        {next ? (
-          <Button
-            nativeButton={false}
-            render={<Link href={next.href} />}
-            variant="ghost"
-            size="small"
-          >
-            {next.label}
-            <ArrowRightIcon />
-          </Button>
-        ) : (
-          <Box aria-hidden />
-        )}
-      </Group>
-    </PageFooter>
+        <PagerButton link={links.prev} direction="Previous">
+          <ArrowLeftIcon />
+        </PagerButton>
+        <PagerButton link={links.next} direction="Next">
+          <ArrowRightIcon />
+        </PagerButton>
+      </HeaderGroup>
+      <HeaderSeparator />
+    </>
   );
 };
 Pager.displayName = "Pager";
