@@ -1,81 +1,60 @@
 "use client";
 
-import { Box, Card, Group } from "@uiid/design-system";
+import { Box, Button } from "@uiid/design-system";
 import { ArrowLeftIcon } from "@uiid/icons/arrow-left";
 import { ArrowRightIcon } from "@uiid/icons/arrow-right";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { APP_PANELS, BASE_PATH, type AppResolvedNode } from "@/nav";
-import { findActive, toNavHref } from "@/navigation/model";
+import { PageFooter } from "@/components/page-footer";
+import { APP_PANELS } from "@/nav";
 
-type PageNode = Extract<AppResolvedNode, { type: "page" }>;
+import { pagerLinks } from "./pager.utils";
 
 /**
- * The pages the pager steps through: every page in a group, in nav order.
- * Top-level pages such as Home and Changelog are not component docs, so they
- * get no pager and are not anyone's previous or next page.
+ * Previous/next component links in nav order, in the shell's sticky footer.
+ * A page outside the groups, such as Home, renders no footer at all.
  */
-const PAGES: PageNode[] = APP_PANELS.flatMap((panel) => panel.children).flatMap(
-  (node) =>
-    node.type === "group"
-      ? node.children.filter((child) => child.type === "page")
-      : [],
-);
-
-const hrefOf = (page: PageNode) => toNavHref(page, { basePath: BASE_PATH });
-
-/** Previous/next component links in nav order, shown on doc pages. */
 export const Pager = () => {
-  const pathname = usePathname() ?? "";
-  // Matched the way the sidebar matches, so the two agree on the current page.
-  const current = findActive(APP_PANELS, pathname, { basePath: BASE_PATH });
-  const index = current
-    ? PAGES.findIndex((page) => page.id === current.page.id)
-    : -1;
-  if (index === -1) return null;
+  const links = pagerLinks(APP_PANELS, usePathname() ?? "");
+  if (!links) return null;
 
-  const prev = PAGES[index - 1];
-  const next = PAGES[index + 1];
+  const { prev, next } = links;
 
   return (
-    <Group
-      data-slot="pager"
+    <PageFooter
       render={<nav />}
       aria-label="Previous and next pages"
-      gap={4}
-      evenly
-      w="full"
-      pt={8}
-      bt={1}
+      ax="space-between"
+      py={2}
     >
       {prev ? (
-        <Card
-          render={<Link href={hrefOf(prev)} />}
-          title={
-            <Group render={<span />} gap={2} ay="center">
-              <ArrowLeftIcon size={16} />
-              {prev.label}
-            </Group>
-          }
-        />
+        <Button
+          nativeButton={false}
+          render={<Link href={prev.href} />}
+          variant="ghost"
+          size="small"
+        >
+          <ArrowLeftIcon />
+          {prev.label}
+        </Button>
       ) : (
         <Box aria-hidden />
       )}
       {next ? (
-        <Card
-          render={<Link href={hrefOf(next)} />}
-          title={
-            <Group render={<span />} gap={2} ax="end" ay="center" w="full">
-              {next.label}
-              <ArrowRightIcon size={16} />
-            </Group>
-          }
-        />
+        <Button
+          nativeButton={false}
+          render={<Link href={next.href} />}
+          variant="ghost"
+          size="small"
+        >
+          {next.label}
+          <ArrowRightIcon />
+        </Button>
       ) : (
         <Box aria-hidden />
       )}
-    </Group>
+    </PageFooter>
   );
 };
 Pager.displayName = "Pager";

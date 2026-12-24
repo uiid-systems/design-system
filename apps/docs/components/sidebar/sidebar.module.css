@@ -3,3 +3,56 @@
   display: flex;
   width: 100%;
 }
+
+/*
+ * The docs' own look for the links inside a group: shorter rows, and muted until hovered, focused or current, so a long
+ * component list reads as one quiet block under its group. Depends on the slots `sidebar-sub-item`,
+ * `sidebar-sub-item-row` and `sidebar-item-text`.
+ */
+.sidebar-provider [data-slot="sidebar-sub-item"] {
+  --sidebar-row-height: 1.625rem;
+}
+
+/* The row takes its height from a style prop, in a layer. This rule is unlayered, so it wins. */
+.sidebar-provider [data-slot="sidebar-sub-item-row"] {
+  height: var(--sidebar-row-height);
+}
+
+.sidebar-provider [data-slot="sidebar-sub-item"] [data-slot="sidebar-item-text"] {
+  color: var(--shade-muted);
+}
+
+.sidebar-provider [data-slot="sidebar-sub-item"]:is([data-active], :hover, :focus-within) [data-slot="sidebar-item-text"] {
+  color: var(--shade-foreground);
+}
+
+/*
+ * Smaller icons for the docs. The icon keeps its 16px box, so it stays centred in the collapsed sidebar and the labels
+ * keep one left edge. Depends on the slots `sidebar-item-icon` and `sidebar-group-chevron`.
+ */
+.sidebar-provider [data-slot="sidebar-item-icon"] {
+  align-items: center;
+  justify-content: center;
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
+}
+
+.sidebar-provider [data-slot="sidebar-item-icon"] > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.sidebar-provider [data-slot="sidebar-group-chevron"] {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* A wider gap between a row's icon and its label than the shell's 8px gutter. Depends on the slot `sidebar-item-text`. */
+.sidebar-provider [data-slot="sidebar-item-text"]:not([data-iconless]) {
+  --sidebar-item-text-start: calc(var(--sidebar-item-inset) + var(--sidebar-icon-size) + 0.75rem);
+}
+
+/* A group's own label, not the links inside it. Depends on the slots `sidebar-group`, `sidebar-item-text` and `sidebar-item-label`. */
+.sidebar-provider [data-slot="sidebar-group"] > [data-slot="sidebar-item-text"] [data-slot="sidebar-item-label"] {
+  font-weight: 700;
+}

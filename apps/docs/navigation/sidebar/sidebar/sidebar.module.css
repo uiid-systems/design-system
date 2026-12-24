@@ -740,6 +740,12 @@
   color: var(--shade-foreground);
 }
 
+/* The highlight alone is the current page's fill too, so keyboard focus also gets the rows' inset ring. */
+.sidebar-flyout-item:focus-visible {
+  outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
+  outline-offset: calc(var(--globals-outline-width) * -1);
+}
+
 /* The pointer doesn't highlight the flyout's items through Base UI, so it can't move focus. */
 .sidebar-flyout-item:hover {
   background-color: var(--sidebar-highlight);

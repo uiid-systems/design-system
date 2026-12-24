@@ -5,5 +5,5 @@ import type { ShellBarProps } from "@/components/shell";
 export type HeaderRootProps = ShellBarProps;
 export type HeaderGroupProps = GroupProps;
 
-/** `children` render at the header's trailing end. */
+/** `children` sit apart, at the header's two ends. */
 export type HeaderProps = HeaderRootProps;

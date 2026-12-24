@@ -63,22 +63,28 @@
  * the window.
  */
 @container shell-page (width < 44rem) {
-  .shell-page [data-slot="page-details"][data-open] {
+  /* Open only by default, which the server can't measure for: it stays closed here until the user opens it. */
+  .shell-page [data-slot="page-details"][data-open]:not([data-chosen]) {
+    width: 0;
+    visibility: hidden;
+  }
+
+  .shell-page [data-slot="page-details"][data-open][data-chosen] {
     grid-column: 1 / -1;
     justify-self: stretch;
     width: auto;
   }
 
-  .shell-page [data-slot="page-details"][data-open] [data-slot="page-details-body"] {
+  .shell-page [data-slot="page-details"][data-open][data-chosen] [data-slot="page-details-body"] {
     width: 100%;
     border-inline-start: 0;
   }
 
-  .shell-page [data-slot="page-details"][data-open] > [data-slot="resize-handle"] {
+  .shell-page [data-slot="page-details"][data-open][data-chosen] > [data-slot="resize-handle"] {
     display: none;
   }
 
-  .shell-page [data-slot="page-details"][data-open] ~ :is([data-slot="page-banner"], [data-slot="main"], [data-slot="page-footer"]) {
+  .shell-page [data-slot="page-details"][data-open][data-chosen] ~ :is([data-slot="page-banner"], [data-slot="main"], [data-slot="page-footer"]) {
     visibility: hidden;
   }
 }

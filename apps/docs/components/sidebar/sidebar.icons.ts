@@ -13,11 +13,18 @@ import {
   TypeIcon,
 } from "@uiid/icons";
 
-import type { AppNavId } from "@/nav";
+import type { APP_NAV, AppNavId } from "@/nav";
 import type { SidebarIcon } from "@/navigation/sidebar";
 
-/** The icon for each top-level row and group, keyed by node id. Sub-items have none. */
-const SIDEBAR_ICONS: Partial<Record<AppNavId, SidebarIcon>> = {
+/** The rows the collapsed sidebar shows: each panel's own children. */
+type TopLevelNavId = (typeof APP_NAV)[number]["children"][number]["id"];
+
+/**
+ * The icon for each top-level row and group, keyed by node id. Every one needs
+ * an icon, since the collapsed sidebar shows nothing else, so a new group
+ * without one fails the typecheck. Sub-items have none.
+ */
+const SIDEBAR_ICONS: Record<TopLevelNavId, SidebarIcon> = {
   home: HouseIcon,
   changelog: HistoryIcon,
   layout: LayoutGridIcon,
@@ -31,6 +38,6 @@ const SIDEBAR_ICONS: Partial<Record<AppNavId, SidebarIcon>> = {
   forms: TextCursorInputIcon,
 };
 
-/** The collapsed sidebar shows only icons, so a node without one gets a plain page. */
+/** A node below the top level is never shown as an icon, and gets a plain page. */
 export const sidebarIcon = (id: AppNavId): SidebarIcon =>
-  SIDEBAR_ICONS[id] ?? FileIcon;
+  (SIDEBAR_ICONS as Partial<Record<AppNavId, SidebarIcon>>)[id] ?? FileIcon;

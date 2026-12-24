@@ -1,5 +1,9 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
+import { pagerLinks, pagerPages } from "./components/docs/pager.utils";
 import { APP_PANELS, BASE_PATH } from "./nav";
 import { findActive, toNavHref } from "./navigation/model";
 
@@ -69,5 +73,65 @@ describe("APP_PANELS", () => {
   it("finds no group for a top-level page, and no page for an unknown path", () => {
     expect(activeAt("/changelog")?.group).toBeUndefined();
     expect(activeAt("/missing")).toBeUndefined();
+  });
+});
+
+/** Every route the app's `app/` folder serves, with route groups such as `(components)` left out. */
+const servedRoutes = () => {
+  const app = path.join(import.meta.dirname, "app");
+  return fs
+    .readdirSync(app, { recursive: true, encoding: "utf8" })
+    .filter((file) => /(^|[\\/])page\.(mdx|tsx)$/.test(file))
+    .map((file) => {
+      const segments = path
+        .dirname(file)
+        .split(path.sep)
+        .filter((segment) => segment !== "." && !/^\(.*\)$/.test(segment));
+      return `/${segments.join("/")}`;
+    })
+    .sort();
+};
+
+describe("the nav and the app's pages", () => {
+  it("names every page the app serves, and no page it does not", () => {
+    const routes = pages.map((page) => page.route).sort();
+    expect(routes).toEqual(servedRoutes());
+  });
+});
+
+describe("pagerLinks", () => {
+  const stepped = pagerPages(APP_PANELS);
+  const first = stepped[0];
+  const last = stepped.at(-1);
+
+  it("steps through every page in a group, and no top-level page", () => {
+    expect(stepped.map((page) => page.id)).toEqual(
+      groups.flatMap((group) => group.children.map((child) => child.id)),
+    );
+  });
+
+  it("gives a top-level page and an unknown path no pager", () => {
+    expect(pagerLinks(APP_PANELS, "/")).toBeUndefined();
+    expect(pagerLinks(APP_PANELS, "/changelog")).toBeUndefined();
+    expect(pagerLinks(APP_PANELS, "/missing")).toBeUndefined();
+  });
+
+  it("leaves the first page without a previous one, and the last without a next", () => {
+    expect(pagerLinks(APP_PANELS, first.route)?.prev).toBeUndefined();
+    expect(pagerLinks(APP_PANELS, first.route)?.next?.href).toBe(
+      stepped[1].route,
+    );
+    expect(pagerLinks(APP_PANELS, last!.route)?.next).toBeUndefined();
+  });
+
+  it("crosses from the last page of one group to the first of the next", () => {
+    const [layout, typography] = groups;
+    const end = layout.children.filter(isPage).at(-1)!;
+    const start = typography.children.filter(isPage)[0];
+    expect(pagerLinks(APP_PANELS, end.route)?.next).toEqual({
+      label: start.label,
+      href: start.route,
+    });
+    expect(pagerLinks(APP_PANELS, start.route)?.prev?.href).toBe(end.route);
   });
 });

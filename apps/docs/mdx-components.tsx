@@ -1,14 +1,11 @@
 import { CodeInline, Stack, Text } from "@uiid/design-system";
 import type { MDXComponents } from "mdx/types";
 
-import { DocsPage, slugify } from "@/components/docs";
-
-const headingId = (children: React.ReactNode) =>
-  typeof children === "string" ? slugify(children) : undefined;
+import { DocsPage, H2, H3, toSections } from "@/components/docs";
 
 const components: MDXComponents = {
   wrapper: ({ children }) => (
-    <DocsPage>
+    <DocsPage sections={toSections(children)}>
       <Stack data-slot="mdx-page" gap={6} w="full">
         {children}
       </Stack>
@@ -19,16 +16,8 @@ const components: MDXComponents = {
       {children}
     </Text>
   ),
-  h2: ({ children }) => (
-    <Text render={<h2 />} id={headingId(children)} size={4} weight="semibold">
-      {children}
-    </Text>
-  ),
-  h3: ({ children }) => (
-    <Text render={<h3 />} id={headingId(children)} size={2} weight="semibold">
-      {children}
-    </Text>
-  ),
+  h2: H2,
+  h3: H3,
   p: ({ children }) => <Text render={<p />}>{children}</Text>,
   code: ({ children }) => <CodeInline>{children}</CodeInline>,
 };

@@ -46,9 +46,10 @@ export default defineConfig({
     include: [
       "packages/**/*.test.{ts,tsx}",
       "packages/config/scripts/*.test.mjs",
-      // The docs app's nav config. The tests under apps/docs/components/
-      // are not collected here.
+      // The docs app's nav config and the pure helpers of its nav model. The
+      // tests under apps/docs/components/ are not collected here.
       "apps/docs/*.test.ts",
+      "apps/docs/navigation/**/*.test.ts",
     ],
     // Real-browser tests run from vitest.browser.config.ts instead.
     exclude: [...configDefaults.exclude, "**/*.browser.test.tsx"],

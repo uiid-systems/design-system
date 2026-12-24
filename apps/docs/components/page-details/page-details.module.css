@@ -1,0 +1,80 @@
+/*
+ * The panel's width and motion. `shell.module.css` places it beside the page, and decides when the page is too narrow
+ * for both. The edge moves as the sidebar's does, so it reads the sidebar's motion variables.
+ */
+.page-details {
+  /*
+   * The width the user chose, which is on `<html>`. It leaves the page the 24rem it has beside the default width where
+   * `shell.module.css` stops showing both.
+   */
+  --page-details-width: min(var(--page-details-saved-width, 20rem), max(20rem, 100cqi - 24rem));
+
+  /* For the handle. */
+  position: relative;
+  width: 0;
+  min-height: 0;
+  /* The body keeps its full width, so this edge uncovers it rather than squeezing it. */
+  overflow: clip;
+  background-color: var(--shade-background);
+  visibility: hidden;
+}
+
+.page-details[data-open] {
+  width: var(--page-details-width);
+  visibility: visible;
+}
+
+.page-details-body {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  width: var(--page-details-width);
+  min-height: 0;
+  border-inline-start: var(--globals-border-width) solid var(--globals-border-color);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+/* They scroll on a short window rather than shrink. */
+.page-details-body > * {
+  flex-shrink: 0;
+}
+
+/* A page can make it a tab stop, and Firefox does when it overflows. Inset, so the edge around it doesn't clip the ring. */
+.page-details-body:focus-visible {
+  outline: var(--globals-outline-style) var(--globals-outline-width) var(--globals-outline-color);
+  outline-offset: calc(var(--globals-outline-width) * -1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* `visibility` flips at the far end of a close, so the panel shows until its edge has gone. */
+  .page-details {
+    /*
+     * The design system lets a width animate from `auto`, which is the panel's width when it takes the page's place.
+     * Closing from there would squeeze the page until the edge had gone.
+     */
+    interpolate-size: numeric-only;
+    transition:
+      width var(--sidebar-edge-transition),
+      visibility var(--sidebar-edge-duration);
+  }
+
+  /* Visible from the first frame of an open, so a quick Tab from the toggle lands in it. */
+  .page-details[data-open] {
+    transition: width var(--sidebar-edge-transition);
+  }
+
+  /* The edge stays under the pointer while the user drags it. */
+  :root[data-resizing] .page-details {
+    transition: none;
+  }
+
+  /* It inherits, so this gives the content the design system's setting back. */
+  .page-details-body {
+    interpolate-size: allow-keywords;
+  }
+}
+
+/* Depends on the slots `shell-page` and `page-details`. */
+[data-slot="shell-page"]:not(:has(> [data-slot="page-details"])) .page-details-toggle {
+  display: none;
+}

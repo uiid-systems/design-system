@@ -3,8 +3,12 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { HeaderLinks } from "@/components/docs";
+import { HeaderLinks, HeaderSeparator } from "@/components/docs";
 import { Header, HeaderGroup } from "@/components/header";
+import {
+  PAGE_DETAILS_WIDTH,
+  PageDetailsToggle,
+} from "@/components/page-details";
 import { WidthScript } from "@/components/resize-handle";
 import { ShellBody, ShellPage } from "@/components/shell";
 import { Sidebar, SidebarProvider } from "@/components/sidebar";
@@ -34,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <WidthScript widths={[SIDEBAR_WIDTH]} />
+        <WidthScript widths={[SIDEBAR_WIDTH, PAGE_DETAILS_WIDTH]} />
       </head>
       <ShellBody className={`${geistSans.variable} ${geistMono.variable}`}>
         <SidebarProvider panels={APP_PANELS}>
@@ -46,7 +50,12 @@ export default function RootLayout({
                 <HeaderGroup>
                   <Breadcrumbs panels={APP_PANELS} />
                 </HeaderGroup>
-                <HeaderLinks />
+                <HeaderGroup>
+                  <HeaderLinks />
+                  {/* CSS hides the toggle, and the separator before it, on a page with no contents list. */}
+                  <HeaderSeparator />
+                  <PageDetailsToggle tooltip="On this page" />
+                </HeaderGroup>
               </Header>
               {children}
             </ShellPage>

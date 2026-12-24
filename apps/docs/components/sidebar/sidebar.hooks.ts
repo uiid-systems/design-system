@@ -25,13 +25,17 @@ const withGroup = (ids: string[], id: string | undefined) =>
   id && !ids.includes(id) ? [...ids, id] : ids;
 
 /**
- * The open groups, for a controlled `SidebarProvider`. A navigation opens the
+ * The open groups, for a controlled `SidebarProvider`. They start as
+ * `initialIds`, which the docs set to every group. A navigation opens the
  * group it lands in and leaves every other group as the user left it. Staying
  * in the same group keeps it closed if the user closed it. Nothing is saved.
  */
-export function useOpenGroups(activeGroupId: string | undefined) {
+export function useOpenGroups(
+  activeGroupId: string | undefined,
+  initialIds: string[] = [],
+) {
   const [state, setState] = useState<OpenGroupsState>(() => ({
-    ids: withGroup([], activeGroupId),
+    ids: withGroup(initialIds, activeGroupId),
     activeGroupId,
   }));
 

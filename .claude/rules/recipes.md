@@ -11,7 +11,7 @@ A recipe is a set of components that work together: a shell with a sidebar, a he
 
 Read `.claude/rules/components.md` and `.claude/rules/styling.md` first. They hold the shared rules (file names, `data-slot`, `cx`, spreading props, the inline-style ban) and this rule does not repeat them. What follows is what those rules leave open once more than one component is involved.
 
-The working exemplar is the docs shell: `apps/docs/components/shell/`, `sidebar/`, `header/`, `main/`, `breadcrumbs/` and `resize-handle/`, composed in `apps/docs/app/layout.tsx`. Read it before writing a new recipe. `apps/docs/navigation/` is the one part that does not follow this rule's file layout: it holds the sidebar's own parts and the nav model, copied whole from the page shell, and is left in the shape it came in.
+The working exemplar is the docs shell: `apps/docs/components/shell/`, `sidebar/`, `header/`, `main/`, `breadcrumbs/`, `page-details/`, `page-footer/` and `resize-handle/`, composed in `apps/docs/app/layout.tsx`. Read it before writing a new recipe. `apps/docs/navigation/` is the one part that does not follow this rule's file layout: it holds the sidebar's own parts and the nav model, copied from the page shell, and is left in the shape it came in. It still holds some types, constants and styles for shell parts the docs do not use.
 
 ## One directory per component
 
