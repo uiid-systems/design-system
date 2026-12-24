@@ -116,7 +116,7 @@ An icon inside a Button or a form control sizes itself to match.
 
 ### Built on Base UI
 
-Most interactive components wrap a [Base UI](https://base-ui.com/react/overview/quick-start) primitive and keep its API. A prop this site does not list is passed through to the primitive, so Base UI's own docs apply to it. A few wrap another library, such as Sortable and Resizable, and their pages say which. Style a component's state through the `data-*` attributes Base UI sets, such as `data-open` and `data-disabled`.
+Most interactive components wrap a [Base UI](https://base-ui.com/react/overview/quick-start) primitive and keep its API. A prop this site does not list reaches the primitive, either directly or through the slot props the component's page names, such as `RootProps`, so Base UI's own docs apply to it. A few wrap another library, such as Sortable and Resizable, and their pages say which. Style a component's state through the `data-*` attributes Base UI sets, such as `data-open` and `data-disabled`.
 
 ## Components
 
