@@ -56,13 +56,13 @@
       "opacity": {
         "$value": 0.5,
         "$type": "number",
-        "$description": "How much of the backdrop colour covers the page behind a Dialog or Drawer"
+        "$description": "How much of the backdrop colour covers the page behind a Dialog, a Drawer or a modal Popover"
       },
       "subtle": {
         "opacity": {
           "$value": 0.2,
           "$type": "number",
-          "$description": "The lighter cover behind a Select, Combobox, Autocomplete, Menu or ContextMenu popup"
+          "$description": "The lighter cover behind a Popover or a Select, Combobox, Autocomplete, Menu or ContextMenu popup"
         }
       }
     },

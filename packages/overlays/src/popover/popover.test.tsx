@@ -1059,3 +1059,159 @@ describe("Popover slot props", () => {
     );
   });
 });
+
+describe("Popover backdrop", () => {
+  const backdrop = () =>
+    document.querySelector('[data-slot="popover-backdrop"]');
+  const backdropRule = (selector: string) => {
+    const start = css.indexOf(`${selector} {`);
+    expect(start).toBeGreaterThan(-1);
+    return css.slice(start, css.indexOf("\n}", start));
+  };
+
+  it("renders no backdrop while closed", () => {
+    render(<Popover trigger={<button>Open</button>}>Content</Popover>);
+    expect(backdrop()).not.toBeInTheDocument();
+  });
+
+  it("dims the page by default when open", () => {
+    render(
+      <Popover trigger={<button>Open</button>} defaultOpen>
+        Content
+      </Popover>,
+    );
+    expect(backdrop()).toHaveClass(styles["popover-backdrop"]);
+    expect(backdrop()).toHaveAttribute("data-open");
+    expect(backdrop()).not.toHaveAttribute("data-modal");
+  });
+
+  it("omits the backdrop when opted out", () => {
+    render(
+      <Popover trigger={<button>Open</button>} defaultOpen backdrop={false}>
+        Content
+      </Popover>,
+    );
+
+    // The popover still opens — only the dimming is gone.
+    expect(screen.getByText("Content")).toBeInTheDocument();
+    expect(backdrop()).not.toBeInTheDocument();
+  });
+
+  /* A hover popover comes and goes with the pointer, so it does not dim. */
+  it("draws no backdrop by default when the trigger opens on hover", () => {
+    render(
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        TriggerProps={{ openOnHover: true }}
+      >
+        Content
+      </Popover>,
+    );
+    expect(screen.getByText("Content")).toBeInTheDocument();
+    expect(backdrop()).not.toBeInTheDocument();
+  });
+
+  it("draws a backdrop for a hover trigger when asked to", () => {
+    render(
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        backdrop
+        TriggerProps={{ openOnHover: true }}
+      >
+        Content
+      </Popover>,
+    );
+    expect(backdrop()).toBeInTheDocument();
+  });
+
+  it("marks the backdrop of a modal popover", () => {
+    render(
+      <Popover trigger={<button>Open</button>} defaultOpen modal>
+        Content
+      </Popover>,
+    );
+    expect(backdrop()).toHaveAttribute("data-modal");
+  });
+
+  it("reads modal from RootProps, and lets the top-level prop win", () => {
+    const { unmount } = render(
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        RootProps={{ modal: true }}
+      >
+        Content
+      </Popover>,
+    );
+    expect(backdrop()).toHaveAttribute("data-modal");
+    unmount();
+
+    render(
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        modal={false}
+        RootProps={{ modal: true }}
+      >
+        Content
+      </Popover>,
+    );
+    expect(backdrop()).not.toHaveAttribute("data-modal");
+  });
+
+  /* `trap-focus` keeps focus in the popup but blocks nothing on the page. */
+  it("does not mark a trap-focus popover as modal", () => {
+    render(
+      <Popover trigger={<button>Open</button>} defaultOpen modal="trap-focus">
+        Content
+      </Popover>,
+    );
+    expect(backdrop()).not.toHaveAttribute("data-modal");
+  });
+
+  it("merges a caller's className from BackdropProps with its own class", () => {
+    render(
+      <Popover
+        trigger={<button>Open</button>}
+        defaultOpen
+        BackdropProps={{ className: "caller" }}
+      >
+        Content
+      </Popover>,
+    );
+    expect(backdrop()).toHaveClass("caller", styles["popover-backdrop"]);
+  });
+
+  it("rejects a function className on the backdrop", () => {
+    render(
+      <Popover
+        trigger={<button>Open</button>}
+        // @ts-expect-error -- the backdrop's className is a string
+        BackdropProps={{ className: () => "caller" }}
+      >
+        Content
+      </Popover>,
+    );
+  });
+
+  /*
+   * The dim is paint only: with pointer events it would swallow the first
+   * press outside a non-modal popover, and cover the trigger of a modal one.
+   */
+  it("takes no pointer events and draws the shared scrim", () => {
+    const rule = backdropRule(".popover-backdrop");
+    expect(rule).toContain("composes: composes-backdrop from global;");
+    expect(rule).toContain("pointer-events: none;");
+    expect(rule).toContain(
+      "--backdrop-opacity: var(--popover-backdrop-opacity);",
+    );
+  });
+
+  it("gives a modal popover the heavier cover", () => {
+    expect(backdropRule(".popover-backdrop[data-modal]")).toContain(
+      "--backdrop-opacity: var(--popover-backdrop-modal-opacity);",
+    );
+  });
+});

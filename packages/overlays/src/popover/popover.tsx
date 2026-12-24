@@ -19,6 +19,7 @@ export const Popover = ({
   defaultOpen,
   onOpenChange,
   modal,
+  backdrop,
   title,
   description,
   action,
@@ -31,6 +32,12 @@ export const Popover = ({
   PopupProps,
   children,
 }: PopoverProps) => {
+  // A popover that opens on hover comes and goes with the pointer, so it only
+  // dims the page when asked to.
+  const hasBackdrop = backdrop ?? !TriggerProps?.openOnHover;
+  // Top-level `modal` wins over `RootProps.modal`, as on the root below.
+  const isModal = (modal ?? RootProps?.modal) === true;
+
   return (
     <PopoverRoot
       {...RootProps}
@@ -41,7 +48,12 @@ export const Popover = ({
         <PopoverTrigger {...TriggerProps}>{trigger}</PopoverTrigger>
       )}
       <PopoverPortal {...PortalProps}>
-        <PopoverBackdrop {...BackdropProps} />
+        {hasBackdrop && (
+          <PopoverBackdrop
+            data-modal={isModal ? "" : undefined}
+            {...BackdropProps}
+          />
+        )}
         <PopoverPositioner {...PositionerProps}>
           <PopoverPopup
             {...PopupProps}

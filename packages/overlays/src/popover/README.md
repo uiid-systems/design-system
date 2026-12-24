@@ -20,6 +20,12 @@ import { Button, Popover } from "@uiid/design-system";
 
 <!-- example: Default -->
 
+### Backdrop
+
+The open popover dims the page behind it, with the same light scrim as Select and Menu. A `modal` popover, which blocks the page, dims it as much as a Dialog does. Pass `backdrop={false}` to leave the page as it is.
+
+<!-- example: Backdrop -->
+
 ### Positioning
 
 `PositionerProps` takes Base UI's `side`, `align`, `sideOffset` and `collisionPadding`. The popover flips and shifts on its own to stay on screen.
@@ -58,6 +64,7 @@ Content taller than the space beside the trigger scrolls inside the body. The he
 | `defaultOpen`     | `boolean`                                                | `false` | The open state on mount, when uncontrolled.                                             |
 | `onOpenChange`    | `(open, eventDetails) => void`                           | none    | Called when the popover opens or closes.                                                |
 | `modal`           | `boolean \| "trap-focus"`                                | `false` | Base UI's `modal`: whether the page behind is blocked while the popover is open.        |
+| `backdrop`        | `boolean`                                                | `true`  | Dims the page behind the open popover. `false` by default when it opens on hover.       |
 | `RootProps`       | `PopoverRootProps`                                       | none    | Reaches the root. Use it for Base UI root props that are not listed above.              |
 | `TriggerProps`    | `Omit<PopoverTriggerProps, "children">`                  | none    | Reaches the trigger. Its content is `trigger`.                                          |
 | `PortalProps`     | `PopoverPortalProps`                                     | none    | Reaches the portal.                                                                     |
@@ -89,7 +96,7 @@ When a slot prop isn't enough, build the popover from its exported parts. Each i
 | `PopoverRoot`       | Holds the open state. Renders no element.                                   |
 | `PopoverTrigger`    | The control that opens the popover. It treats its children as `trigger` is. |
 | `PopoverPortal`     | Moves the popover out of the page flow.                                     |
-| `PopoverBackdrop`   | A layer behind the popup.                                                   |
+| `PopoverBackdrop`   | The dim behind the popup. Leave it out for a popover that does not dim.     |
 | `PopoverPositioner` | Places the popup against its anchor. Keeps Popover's default offsets.       |
 | `PopoverPopup`      | The surface, rendered as a `Card`.                                          |
 
@@ -117,7 +124,7 @@ A `render` of your own, through `TriggerProps`, replaces the trigger element as 
 
 ### Opening on hover
 
-A popover opens on click. To open it on hover as well, set it on the trigger: `TriggerProps={{ openOnHover: true }}`, with Base UI's `delay` and `closeDelay` beside it.
+A popover opens on click. To open it on hover as well, set it on the trigger: `TriggerProps={{ openOnHover: true }}`, with Base UI's `delay` and `closeDelay` beside it. A popover that opens on hover comes and goes with the pointer, so it draws no backdrop unless you pass `backdrop`.
 
 ### Opening from elsewhere
 
@@ -153,6 +160,8 @@ A `render` of your own through `TriggerProps` still counts as a trigger, with or
 
 - The popup is no wider than `--popover-max-width` (40rem) or the width Base UI's positioner leaves (`--available-width`), whichever is smaller. A long line wraps on a narrow screen and does not run off it.
 - The popup is capped at the height the positioner leaves beside the trigger (`--available-height`, less `collisionPadding`). A filter list taller than that scrolls inside the body and does not run off screen.
+- The backdrop is paint only. It takes no pointer events, so a press outside a non-modal popover still lands on what it hits, and the page still scrolls. `modal` is what blocks the page.
+- `--popover-backdrop-opacity` sets the cover behind a popover and `--popover-backdrop-modal-opacity` the cover behind a modal one. In a composed tree, give `PopoverBackdrop` `data-modal` under a modal root for the heavier cover.
 - The popup shares the floating-surface motion used by Select, Combobox and Tooltip. It scales out of its anchor, not its own centre.
 
 ## Accessibility

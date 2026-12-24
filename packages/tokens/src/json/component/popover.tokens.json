@@ -1,6 +1,20 @@
 {
   "$description": "UIID Design System - Popover Component Tokens",
   "popover": {
-    "max-width": { "$value": "40rem", "$type": "dimension" }
+    "max-width": { "$value": "40rem", "$type": "dimension" },
+    "backdrop": {
+      "opacity": {
+        "$value": "{globals.backdrop.subtle.opacity}",
+        "$type": "number"
+      },
+      "modal": {
+        "opacity": {
+          "$value": "{globals.backdrop.opacity}",
+          "$type": "number",
+          "$description": "The cover behind a modal popover, which blocks the page the way a Dialog does"
+        }
+      },
+      "z-index": { "$value": "{globals.z-index.backdrop}", "$type": "number" }
+    }
   }
 }
