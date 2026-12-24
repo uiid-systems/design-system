@@ -14,6 +14,7 @@ import popupLayerTokensCss from "@uiid/tokens/component/popup-layer.tokens.css?r
 describe("popup layer upstream identity", () => {
   const shared = [
     "Portal",
+    "Backdrop",
     "Positioner",
     "Popup",
     "List",

@@ -260,6 +260,21 @@ export const CustomRows = () => (
 );
 
 /* One label over several controls. */
+/*
+ * The open list dims the page behind it. Paint only: Combobox stays non-modal,
+ * so `backdrop={false}` changes how it looks, never how it behaves.
+ */
+export const Backdrop = () => (
+  <Stack gap={4}>
+    <Combobox label="Dims the page" items={MOCK_COMBOBOX_ITEMS} />
+    <Combobox
+      label="Sits quietly"
+      backdrop={false}
+      items={MOCK_COMBOBOX_ITEMS}
+    />
+  </Stack>
+);
+
 export const Grouped = () => (
   <Field label="Fruit basket" description={DESCRIPTION}>
     <Group gap={2} evenly w="full">

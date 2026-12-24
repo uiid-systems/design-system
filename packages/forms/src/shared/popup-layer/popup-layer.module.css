@@ -1,5 +1,20 @@
 @import "@uiid/tokens/component/popup-layer.tokens.css";
 
+/*
+ * Dims the page behind an open Combobox or Autocomplete list, with the shared
+ * scrim at the lighter cover Select and Menu use.
+ *
+ * Paint only, and unlike Select's it takes no pointers: these two are not
+ * modal, so a press on the page still lands on the page, and a press on the
+ * input, which the dim would otherwise cover, still places the caret.
+ */
+.popup-layer-backdrop {
+  composes: composes-backdrop from global;
+  --backdrop-opacity: var(--globals-backdrop-subtle-opacity);
+  z-index: var(--globals-z-index-backdrop);
+  pointer-events: none;
+}
+
 .popup-layer-positioner {
   composes: composes-popup-positioner from global;
 }

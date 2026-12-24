@@ -11,6 +11,7 @@ import * as forms from "./index";
 const values = [
   // Autocomplete
   "Autocomplete",
+  "AutocompleteBackdrop",
   "AutocompleteClear",
   "AutocompleteEmpty",
   "AutocompleteGroup",
@@ -36,6 +37,7 @@ const values = [
   "CheckboxRoot",
   // Combobox
   "Combobox",
+  "ComboboxBackdrop",
   "ComboboxChip",
   "ComboboxChipRemove",
   "ComboboxChips",
@@ -159,6 +161,7 @@ const values = [
 
 const types = [
   // Autocomplete
+  "AutocompleteBackdropProps",
   "AutocompleteClearProps",
   "AutocompleteColor",
   "AutocompleteEmptyProps",
@@ -187,6 +190,7 @@ const types = [
   "CheckboxRootProps",
   "CheckboxVariants",
   // Combobox
+  "ComboboxBackdropProps",
   "ComboboxChipProps",
   "ComboboxChipRemoveProps",
   "ComboboxChipsProps",
