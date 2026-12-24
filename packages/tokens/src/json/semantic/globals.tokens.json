@@ -62,7 +62,7 @@
         "opacity": {
           "$value": 0.2,
           "$type": "number",
-          "$description": "The lighter cover behind a Select, Combobox, Autocomplete or Menu popup"
+          "$description": "The lighter cover behind a Select, Combobox, Autocomplete, Menu or ContextMenu popup"
         }
       }
     },

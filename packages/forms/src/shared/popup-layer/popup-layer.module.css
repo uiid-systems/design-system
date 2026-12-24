@@ -13,6 +13,10 @@
   --backdrop-opacity: var(--globals-backdrop-subtle-opacity);
   z-index: var(--globals-z-index-backdrop);
   pointer-events: none;
+
+  /* The shared scrim turns absolute on iOS, which suits a page whose scroll is
+     locked. This page still scrolls, so the dim stays fixed to the screen. */
+  position: fixed;
 }
 
 .popup-layer-positioner {
