@@ -138,7 +138,7 @@ write(
     "",
     `> ${intro}`,
     "",
-    `Each component has one markdown file here, with its import, examples with their source, a props table, and accessibility notes and gotchas. An example shows the component and the constants it uses from its file, without the imports: every component comes from \`@uiid/design-system\`, and every icon from \`@uiid/design-system/icons/{name}\`.${values.full ? " `llms-full.txt`, beside this file, is all of them in one." : ""}`,
+    `${relative ? "Each component has one markdown file here. Import `@uiid/design-system/globals.css` once at the app's root: components render unstyled without it." : "Every component page of these docs is also served as markdown: add `.md` to its URL."} Each page has the import, examples with their source, a props table, and accessibility notes and gotchas. An example shows the component and the constants it uses from its file, without the imports: every component comes from \`@uiid/design-system\`, and every icon from \`@uiid/design-system/icons/{name}\`.${values.full ? " `llms-full.txt`, beside this file, is all of them in one." : ""}`,
     ...(values.home ? ["", "## Docs", "", line(pages[0])] : []),
     ...[...groups].flatMap(([pkg, group]) => [
       "",

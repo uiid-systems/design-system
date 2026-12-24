@@ -69,8 +69,11 @@ describe("emit-component-docs, as the package runs it", () => {
     expect(fs.existsSync(path.join(out, "llms-full.txt"))).toBe(false);
   });
 
-  it("lists every page in llms.txt", () => {
+  it("lists every page in llms.txt, and names the stylesheet", () => {
     expect(markdownLinks(out, "llms.txt").sort()).toEqual(components);
+    expect(fs.readFileSync(path.join(out, "llms.txt"), "utf8")).toContain(
+      "@uiid/design-system/globals.css",
+    );
   });
 
   it("links only to pages that are in the folder", () => {
