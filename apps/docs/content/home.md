@@ -116,7 +116,7 @@ An icon inside a Button or a form control sizes itself to match.
 
 ### Built on Base UI
 
-Interactive components wrap a [Base UI](https://base-ui.com/react/overview/quick-start) primitive and keep its API. A prop this site does not list is passed through to the primitive, so Base UI's own docs apply to it. Style a component's state through the `data-*` attributes Base UI sets, such as `data-open` and `data-disabled`.
+Most interactive components wrap a [Base UI](https://base-ui.com/react/overview/quick-start) primitive and keep its API. A prop this site does not list is passed through to the primitive, so Base UI's own docs apply to it. A few wrap another library, such as Sortable and Resizable, and their pages say which. Style a component's state through the `data-*` attributes Base UI sets, such as `data-open` and `data-disabled`.
 
 ## Components
 
@@ -138,3 +138,11 @@ Interactive components wrap a [Base UI](https://base-ui.com/react/overview/quick
 ## Install one package
 
 `@uiid/design-system` re-exports every package and tree-shakes, so it is the right choice for most apps. Each group is also published on its own, as `@uiid/buttons`, `@uiid/forms`, `@uiid/layout` and so on, with its stylesheet at `@uiid/{name}/globals.css`. Each component's page names the package it comes from.
+
+A package's stylesheet holds only its own components' styles. The design tokens they read are in `@uiid/tokens/globals.css`, so import that first, then the sheet of each package you render from. A component that renders another package's component, such as a Button with a tooltip, needs that package's sheet too.
+
+```tsx
+import "@uiid/tokens/globals.css";
+import "@uiid/layout/globals.css";
+import "@uiid/buttons/globals.css";
+```
