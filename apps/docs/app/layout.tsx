@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { HeaderLinks, HeaderSeparator, Pager } from "@/components/docs";
+import { HeaderLinks, HeaderSeparator } from "@/components/docs";
 import { Header, HeaderGroup } from "@/components/header";
 import {
   PAGE_DETAILS_WIDTH,
@@ -51,11 +51,9 @@ export default function RootLayout({
                   <Breadcrumbs panels={APP_PANELS} />
                 </HeaderGroup>
                 <HeaderGroup>
-                  {/* Only a component page has one. */}
-                  <Pager />
                   <HeaderLinks />
                   {/* CSS hides the toggle, and the separator before it, on a page with no contents list. */}
-                  <HeaderSeparator beforeDetails />
+                  <HeaderSeparator />
                   <PageDetailsToggle tooltip="On this page" />
                 </HeaderGroup>
               </Header>

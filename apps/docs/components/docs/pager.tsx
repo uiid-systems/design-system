@@ -1,80 +1,62 @@
 "use client";
 
-import { Button } from "@uiid/design-system";
+import { Box, Button } from "@uiid/design-system";
 import { ArrowLeftIcon } from "@uiid/icons/arrow-left";
 import { ArrowRightIcon } from "@uiid/icons/arrow-right";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { HeaderGroup } from "@/components/header";
+import { PageBanner } from "@/components/page-banner";
 import { APP_PANELS } from "@/nav";
 
-import { HeaderSeparator } from "./header-separator";
-import { pagerLinks, type PagerLink } from "./pager.utils";
-
-type PagerButtonProps = React.PropsWithChildren<{
-  link: PagerLink | undefined;
-  /** "Previous" or "Next". With the page's name it is the button's tooltip and its name. */
-  direction: string;
-}>;
-
-/** A link to the page, or a disabled button at the first and last page, so the two keep their places. */
-const PagerButton = ({ link, direction, children }: PagerButtonProps) => {
-  if (!link) {
-    return (
-      <Button
-        disabled
-        tooltip={`No ${direction.toLowerCase()} page`}
-        variant="ghost"
-        shape="square"
-        size="xsmall"
-      >
-        {children}
-      </Button>
-    );
-  }
-
-  return (
-    <Button
-      nativeButton={false}
-      render={<Link href={link.href} />}
-      tooltip={`${direction}: ${link.label}`}
-      variant="ghost"
-      shape="square"
-      size="xsmall"
-    >
-      {children}
-    </Button>
-  );
-};
-PagerButton.displayName = "PagerButton";
+import { pagerLinks } from "./pager.utils";
 
 /**
- * Previous/next component links in nav order, passed to `Header` for its
- * trailing end, with a line after them. A page outside the groups, such as
- * Home, renders neither.
+ * Previous/next component links in nav order, at the two ends of the shell's
+ * page banner, under the header. A page outside the groups, such as Home,
+ * renders no banner at all.
  */
 export const Pager = () => {
   const links = pagerLinks(APP_PANELS, usePathname() ?? "");
   if (!links) return null;
 
+  const { prev, next } = links;
+
   return (
-    <>
-      <HeaderGroup
-        data-slot="pager"
-        render={<nav />}
-        aria-label="Previous and next pages"
-        gap={0}
-      >
-        <PagerButton link={links.prev} direction="Previous">
+    <PageBanner
+      render={<nav />}
+      aria-label="Previous and next pages"
+      ax="space-between"
+      ay="center"
+      py={1}
+    >
+      {prev ? (
+        <Button
+          nativeButton={false}
+          render={<Link href={prev.href} />}
+          variant="ghost"
+          size="small"
+        >
           <ArrowLeftIcon />
-        </PagerButton>
-        <PagerButton link={links.next} direction="Next">
+          {prev.label}
+        </Button>
+      ) : (
+        <Box aria-hidden />
+      )}
+      {next ? (
+        <Button
+          nativeButton={false}
+          render={<Link href={next.href} />}
+          variant="ghost"
+          size="small"
+        >
+          {next.label}
           <ArrowRightIcon />
-        </PagerButton>
-      </HeaderGroup>
-      <HeaderSeparator />
-    </>
+        </Button>
+      ) : (
+        <Box aria-hidden />
+      )}
+    </PageBanner>
   );
 };
 Pager.displayName = "Pager";

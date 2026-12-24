@@ -4,7 +4,7 @@
   height: 1rem;
 }
 
-/* The one before the details toggle goes when the shell hides the toggle. Depends on the slots `shell-page` and `page-details`. */
-[data-slot="shell-page"]:not(:has(> [data-slot="page-details"])) .before-details {
+/* It sits before the details toggle, and goes when the shell hides the toggle. Depends on the slots `shell-page` and `page-details`. */
+[data-slot="shell-page"]:not(:has(> [data-slot="page-details"])) .header-separator {
   display: none;
 }
