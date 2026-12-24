@@ -79,6 +79,12 @@ describe("readmeLinkToRoute", () => {
     ).toBe("/cards/card");
   });
 
+  it("sends a link from outside the packages to the same page", () => {
+    expect(
+      readmeLinkToRoute("../../../packages/layout/src/stack/README.md"),
+    ).toBe("/layout/stack");
+  });
+
   it("keeps a link's anchor", () => {
     expect(readmeLinkToRoute("../box/README.md#props", "layout/stack")).toBe(
       "/layout/box#props",
@@ -100,6 +106,22 @@ const components = fs
     const [pkg, , component] = file.split(path.sep);
     return [`${pkg}/${component}`, path.join(PACKAGES, pkg, "src", component)];
   });
+
+describe("the home page", () => {
+  const home = fs.readFileSync(
+    path.join(import.meta.dirname, "content/home.md"),
+    "utf8",
+  );
+
+  it("links only to components that have a page", () => {
+    const links = [...home.matchAll(/\]\(([^)\s]*README\.md[^)\s]*)\)/g)];
+    expect(links.length).toBeGreaterThan(0);
+    const routes = new Set(components.map(([name]) => `/${name}`));
+    for (const [, href] of links) {
+      expect(routes, href).toContain(readmeLinkToRoute(href).split("#")[0]);
+    }
+  });
+});
 
 describe.each(components)("the %s README", (of, dir) => {
   const component = path.basename(dir);
