@@ -35,11 +35,16 @@ const measure = (target: Element, origin: DOMRect): CutoutBox => {
   };
 };
 
+const hasTargets = (targets: BackdropCutoutTargets) =>
+  Array.isArray(targets) ? targets.length > 0 : Boolean(targets);
+
 /**
- * A ref for a backdrop that leaves `targets` undimmed. While the backdrop is
- * mounted it cuts a hole over each target, shaped to the target's own corners,
- * by writing a `clip-path` to `--backdrop-cutout` on the backdrop. The
- * backdrop's CSS applies it: `clip-path: var(--backdrop-cutout, none)`.
+ * A ref for a backdrop that leaves `targets` undimmed, or `null` when there
+ * are none, so a backdrop with nothing to spotlight measures nothing. While
+ * the backdrop is shown it cuts a hole over each target, shaped to the
+ * target's own corners, by writing a `clip-path` to `--backdrop-cutout` on the
+ * backdrop. The backdrop's CSS applies it:
+ * `clip-path: var(--backdrop-cutout, none)`.
  *
  * A hole is cut out of the dim rather than the target being lifted above it,
  * since a z-index cannot lift an element out of a stacking context that sits
@@ -52,6 +57,10 @@ const measure = (target: Element, origin: DOMRect): CutoutBox => {
  * one. A selector is matched each frame too, so a target that mounts later is
  * picked up.
  *
+ * Measuring stops while the backdrop is `hidden`, which is how Base UI leaves
+ * the backdrop of a closed popup whose portal is kept mounted, and starts
+ * again when it is shown.
+ *
  * The ref is a callback ref, since the backdrop mounts with the portal, not
  * with the component that calls this.
  */
@@ -61,7 +70,7 @@ export const useBackdropCutout = (targets: BackdropCutoutTargets) => {
     latest.current = targets;
   });
 
-  return useCallback((backdrop: HTMLElement | null) => {
+  const ref = useCallback((backdrop: HTMLElement | null) => {
     if (!backdrop) return;
 
     let frame = 0;
@@ -83,11 +92,22 @@ export const useBackdropCutout = (targets: BackdropCutoutTargets) => {
 
       frame = requestAnimationFrame(update);
     };
-    update();
+
+    /* Runs the loop while the backdrop is shown, and only then. */
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      if (!backdrop.hidden) update();
+    };
+    const shown = new MutationObserver(sync);
+    shown.observe(backdrop, { attributes: true, attributeFilter: ["hidden"] });
+    sync();
 
     return () => {
+      shown.disconnect();
       cancelAnimationFrame(frame);
       backdrop.style.removeProperty(BACKDROP_CUTOUT_VAR);
     };
   }, []);
+
+  return hasTargets(targets) ? ref : null;
 };

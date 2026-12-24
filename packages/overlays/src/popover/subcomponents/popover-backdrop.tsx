@@ -14,11 +14,7 @@ export const PopoverBackdrop = ({
   ref,
   ...props
 }: PopoverBackdropProps) => {
-  const cutoutRef = useBackdropCutout(spotlight);
-  const hasSpotlight = Array.isArray(spotlight)
-    ? spotlight.length > 0
-    : Boolean(spotlight);
-  const composedRef = useComposedRefs(ref, hasSpotlight ? cutoutRef : null);
+  const composedRef = useComposedRefs(ref, useBackdropCutout(spotlight));
 
   return (
     <BasePopover.Backdrop

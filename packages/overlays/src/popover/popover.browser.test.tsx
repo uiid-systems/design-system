@@ -120,3 +120,81 @@ describe("Popover backdrop in a browser", () => {
     expect(trigger.contains(hit)).toBe(true);
   });
 });
+
+describe("Popover spotlight in a browser", () => {
+  /** The backdrop's computed clip-path, once the spotlight has cut it. */
+  const clipPath = async () => {
+    await expect
+      .poll(() => {
+        const element = backdrop();
+        return element ? getComputedStyle(element).clipPath : "none";
+      })
+      .not.toBe("none");
+    return getComputedStyle(backdrop()!).clipPath;
+  };
+
+  it("cuts a hole the browser accepts, at the target's box and corners", async () => {
+    render(
+      <>
+        <div
+          data-tour=""
+          // A known box and radius for the hole to match.
+          style={{
+            position: "fixed",
+            left: 40,
+            top: 300,
+            width: 120,
+            height: 60,
+            borderRadius: 12,
+          }}
+        />
+        <Popover
+          trigger={<button>Open</button>}
+          defaultOpen
+          title="Filters"
+          spotlight="[data-tour]"
+        >
+          Content
+        </Popover>
+      </>,
+    );
+
+    const path = await clipPath();
+    expect(path).toMatch(/^path\(evenodd, "/);
+    // Starts after the top-left corner and runs to the top-right one.
+    expect(path).toMatch(/M\s*52[ ,]300\s*H\s*148/);
+    // Each corner is an arc of the target's own radius.
+    expect(path.match(/A\s*12[ ,]12/g)).toHaveLength(4);
+  });
+
+  it("follows the target when it moves", async () => {
+    render(
+      <>
+        <div
+          data-tour=""
+          style={{
+            position: "fixed",
+            left: 40,
+            top: 300,
+            width: 120,
+            height: 60,
+          }}
+        />
+        <Popover
+          trigger={<button>Open</button>}
+          defaultOpen
+          title="Filters"
+          spotlight="[data-tour]"
+        >
+          Content
+        </Popover>
+      </>,
+    );
+    expect(await clipPath()).toMatch(/M\s*40[ ,]300/);
+
+    document.querySelector<HTMLElement>("[data-tour]")!.style.top = "420px";
+    await expect
+      .poll(() => getComputedStyle(backdrop()!).clipPath)
+      .toMatch(/M\s*40[ ,]420/);
+  });
+});

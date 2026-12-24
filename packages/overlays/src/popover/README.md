@@ -181,13 +181,14 @@ A `render` of your own through `TriggerProps` still counts as a trigger, with or
 - The popup is capped at the height the positioner leaves beside the trigger (`--available-height`, less `collisionPadding`). A filter list taller than that scrolls inside the body and does not run off screen.
 - The backdrop is paint only. It takes no pointer events, so a press outside a non-modal popover still lands on what it hits, and the page still scrolls. `modal` is what blocks presses and locks scroll.
 - `--popover-backdrop-opacity` sets the cover behind a popover and `--popover-backdrop-modal-opacity` the cover behind a modal one. In a composed tree, give `PopoverBackdrop` `data-modal` under a modal root for the heavier cover.
-- `spotlight` cuts its holes with a `clip-path` on the backdrop, so a target is left undimmed wherever it sits, including inside a sticky header or another stacking context. The backdrop reads the path from `--backdrop-cutout`.
+- `spotlight` cuts its holes with a `clip-path` on the backdrop, so a target is left undimmed inside a sticky header or any other stacking context, where lifting it above the dim with a z-index would fail. The backdrop reads the path from `--backdrop-cutout`.
 - The popup shares the floating-surface motion used by Select, Combobox and Tooltip. It scales out of its anchor, not its own centre.
 
 ## Accessibility
 
 - **A `title` names the popover.** Without one it has no accessible name, so give it one through `PopupProps={{ "aria-label": "…" }}`.
 - **`modal` blocks the pointer, not the keyboard.** It stops presses and scrolling on the page behind, and the heavier dim shows that. Focus can still leave the popup, which closes it, and a screen reader can still read the page. Base UI holds focus inside a modal popover only when its `Popover.Close` part is in the popup, which Popover does not render. Use [`Dialog`](../dialog/README.md) for content that must hold focus.
+- **`spotlight` is a visual cue only.** A screen reader is not told which element is spotlit, and the lighter dim is faint on a dark surface, so name the target in the popover's `title` or text and never rely on the hole alone.
 - **A popover is reachable where a tooltip is not.** Popover is click-triggered, focusable, and can contain controls. Tooltip is hover-triggered, holds plain text, and can't be reached by touch. Anything a user must read or act on belongs in a popover.
 - **An overflowing body is a tab stop,** so the keyboard can scroll it. It is also a region named by the title. An untitled popover's body stays a plain tab stop.
 - **A string or function trigger is a button.** It renders as a focusable `<span role="button">`. A `<button>` or `Button` element keeps its native button semantics, and any other tag (`<span>`, `<div>`) gets `role="button"` and keyboard handling from Base UI.
@@ -210,6 +211,7 @@ A `render` of your own through `TriggerProps` still counts as a trigger, with or
 - `spotlight` is paint only. A spotlit element takes presses whenever the page does: always behind a non-modal popover, never behind a `modal` one, where Base UI blocks everything but the trigger.
 - It needs the backdrop, so it does nothing with `backdrop={false}`, or on a popover that opens on hover unless you pass `backdrop`.
 - A target inside another target is left to the outer one. Two targets that only partly overlap dim the part they share, so spotlight their common parent instead.
+- The hole is the target's whole box, whether or not all of it shows. A target scrolled out of its scroll container, or under a sticky header, still cuts its hole there, over whatever covers it. Spotlight what stays in view, or close the popover when its target scrolls away.
 - A selector that is not valid CSS throws, as `querySelectorAll` does.
 
 ### Scrolling
