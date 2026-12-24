@@ -1204,9 +1204,17 @@ describe("Popover backdrop", () => {
     const rule = backdropRule(".popover-backdrop");
     expect(rule).toContain("composes: composes-backdrop from global;");
     expect(rule).toContain("pointer-events: none;");
+    // Fixed on iOS too, where the shared scrim would turn absolute.
+    expect(rule).toContain("position: fixed;");
     expect(rule).toContain(
       "--backdrop-opacity: var(--popover-backdrop-opacity);",
     );
+  });
+
+  /* A popover opened by touch rarely locks scroll, so no rule may send the
+     dim back to the shared scrim's absolute position. */
+  it("never positions the dim absolutely", () => {
+    expect(css).not.toContain("position: absolute");
   });
 
   it("gives a modal popover the heavier cover", () => {

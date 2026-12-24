@@ -24,7 +24,8 @@ export const Default = () => (
 );
 
 /*
- * The open popover dims the page behind it, more heavily when it is modal.
+ * The open popover dims the page behind it, more heavily when it is modal
+ * and blocks presses on the page.
  * Paint only: `backdrop={false}` changes how it looks, never how it behaves.
  */
 export const Backdrop = () => (

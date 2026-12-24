@@ -35,8 +35,8 @@ export type PopoverProps = React.PropsWithChildren<{
    * the popover is `modal`.
    *
    * Visual only: the dim takes no pointer events, so a press outside a
-   * non-modal popover still lands on what it hits. `modal` is what blocks the
-   * page.
+   * non-modal popover still lands on what it hits. `modal` is what blocks
+   * presses and locks scroll, and it does not hold focus in the popup.
    * @default true, or false when `TriggerProps.openOnHover` is set
    */
   backdrop?: boolean;

@@ -11,7 +11,7 @@
         "opacity": {
           "$value": "{globals.backdrop.opacity}",
           "$type": "number",
-          "$description": "The cover behind a modal popover, which blocks the page the way a Dialog does"
+          "$description": "The cover behind a modal popover, which blocks presses on the page"
         }
       },
       "z-index": { "$value": "{globals.z-index.backdrop}", "$type": "number" }
