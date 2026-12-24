@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 /*
  * One value for the whole app, outside React, because the toggle is in the layout and the panel is in the page. It
@@ -42,10 +42,18 @@ const subscribe = (listener: () => void) => {
 
 const isOpen = () => chosen ?? hasRoom();
 
+/**
+ * A choice that is only the default for the room there is isn't kept as one. Reopened beside a wide page, details still
+ * gives way when the page gets narrow, and doesn't take the page's place.
+ */
 const toggle = () => {
-  chosen = !isOpen();
+  const next = !isOpen();
+  chosen = next === hasRoom() ? null : next;
   notify();
 };
+
+/** What last had focus, for `useKeepFocusVisible`. */
+let lastFocused: Element | null = null;
 
 /**
  * Closes details where it has taken the page's place, so what the reader asked for shows: a link inside it has been
@@ -54,6 +62,8 @@ const toggle = () => {
 export const closePageDetailsOverPage = () => {
   if (chosen !== true || hasRoom()) return;
   chosen = null;
+  // The reader went somewhere on purpose, so focus is left to follow them there and not pulled back to the toggle.
+  lastFocused = null;
   notify();
 };
 
@@ -66,4 +76,55 @@ export function usePageDetails() {
     () => false,
   );
   return { open, chosen: isChosen, toggle };
+}
+
+/**
+ * Keeps focus on something the reader can see. The panel can close under focus, and where it takes the page's place the
+ * page is hidden under focus. A shortcut, the sidebar or the window can each cause that, and the browser then drops focus
+ * to the top of the document. This puts it on `fallback`, the toggle, which is always there.
+ */
+export function useKeepFocusVisible(open: boolean, fallback: () => void) {
+  const check = useRef(() => {});
+
+  useEffect(() => {
+    check.current = () => {
+      const focused = document.activeElement;
+      if (focused && focused !== document.body) return;
+      const was = lastFocused;
+      if (!was?.isConnected) return;
+      const hidden =
+        was.closest("[inert]") !== null ||
+        getComputedStyle(was).visibility === "hidden";
+      if (hidden) fallback();
+    };
+  });
+
+  useEffect(() => {
+    const onFocus = () => {
+      lastFocused = document.activeElement;
+    };
+    // A click on plain text clears focus on purpose, so there is nothing to keep.
+    const onPointer = () => {
+      lastFocused = null;
+    };
+
+    const page = document.querySelector('[data-slot="shell-page"]');
+    const observer = new ResizeObserver(() =>
+      requestAnimationFrame(() => check.current()),
+    );
+    if (page) observer.observe(page);
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("pointerdown", onPointer);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, []);
+
+  // The panel has just opened or closed.
+  useEffect(() => {
+    check.current();
+  }, [open]);
 }

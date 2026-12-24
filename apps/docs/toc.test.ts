@@ -85,4 +85,15 @@ describe("toSections", () => {
     expect(container.querySelector("h2")?.id).toBe(section.id);
     expect(container.querySelector("h3")?.id).toBe(section.children[0].id);
   });
+
+  it("gives a titled example the id the example itself renders", async () => {
+    const [section] = toSections(
+      createElement(Example, { title: "With icon" }),
+    );
+    const { container } = render(await Example({ title: "With icon" }));
+
+    expect(container.querySelector('[data-slot="example"]')?.id).toBe(
+      section.id,
+    );
+  });
 });

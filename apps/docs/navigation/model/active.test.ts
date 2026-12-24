@@ -43,8 +43,9 @@ const TREE: ResolvedNavTree = [
           },
         ],
       },
-      { type: "page", id: "files-new", label: "New file", route: "/files/new" },
+      // The param route comes first, so only the static-over-param rule can pick `files-new`.
       { type: "page", id: "files-any", label: "File", route: "/files/[id]" },
+      { type: "page", id: "files-new", label: "New file", route: "/files/new" },
       { type: "page", id: "twin-a", label: "Twin A", route: "/twin" },
       { type: "page", id: "twin-b", label: "Twin B", route: "/twin" },
       {

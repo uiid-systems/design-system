@@ -67,16 +67,16 @@ This is the check that catches most structural mistakes. For each file, ask what
 
 When a layout must style something it does not own, such as sliding a sidebar it was handed, it addresses that component by its `data-slot` from its own CSS module, and a comment in the module names the slots it depends on.
 
-## The nav config, `lib/` and imports
+## The nav config and imports
 
 - **The nav config is the only source of page names.** It is `nav.ts` at the app root, imported as `@/nav`, and exports the tree as `APP_NAV`. The sidebar's groups and items and the breadcrumb labels all come from it. No recipe file names a page or turns a URL segment into a label. The config belongs to the app; the recipe only reads it. A test of the config's own contents is app code too, and sits beside it as `nav.test.ts`.
 - **`navigation/model/` holds the nav's non-component code.** It has the nav types and the pure helpers that resolve the tree and find the active page, and imports nothing but types.
-- **A recipe file imports only these:** `react`, `next/*`, `@base-ui/react`, `@tanstack/react-hotkeys`, `@uiid/design-system`, `@uiid/icons`, `@/nav`, `@/constants`, `@/navigation/...`, other recipe directories through `@/components/...`, and relative paths inside its own directory. A listed package's own entry points count as that package: `@uiid/design-system/utils`, which `components.md` requires for `cx`. Anything else, such as `@/components/docs` or another icon set, is app content: move it out of the recipe and pass it in as a prop or children.
+- **A recipe file imports only these:** `react`, `next/*`, `@base-ui/react`, `@tanstack/react-hotkeys`, `@uiid/design-system`, `@uiid/icons`, `@/nav`, `@/constants`, `@/navigation/...`, other recipe directories through `@/components/...`, and relative paths inside its own directory. A `.utils.ts` file that a root-level test runs may reach `nav.ts` and `navigation/model` by relative path instead, since the root test run has no `@/` alias; it says so in a comment. A listed package's own entry points count as that package: `@uiid/design-system/utils`, which `components.md` requires for `cx`. Anything else, such as `@/components/docs` or another icon set, is app content: move it out of the recipe and pass it in as a prop or children.
 
 ## State
 
 - State lives in `{name}.hooks.ts`, and that is the only file that imports the state library. Parts take plain props.
-- New app-wide state uses a global store (jotai or zustand), not React context. The copied sidebar in `navigation/` is the exception: it keeps its state in its own provider, as it came.
+- New app-wide state uses a global store (jotai or zustand), not React context. The copied sidebar in `navigation/` is the exception: it keeps its state in its own provider, as it came. So is a single value, such as whether the details panel is open: it may sit in its `.hooks.ts` behind `useSyncExternalStore`, with a comment saying so.
 - The component that owns a piece of state also owns its storage keys, its attributes and any script that restores it before paint.
 - Put `"use client"` only on the files that need it, and never on a barrel. Keep the composed component a server component when its parts allow it.
 

@@ -11,6 +11,7 @@ import { ResizeHandle } from "@/components/resize-handle";
 import { PAGE_DETAILS_ID, PAGE_DETAILS_WIDTH } from "../page-details.constants";
 import {
   closePageDetailsOverPage,
+  useKeepFocusVisible,
   usePageDetails,
 } from "../page-details.hooks";
 import type { PageDetailsRootProps } from "../page-details.types";
@@ -42,28 +43,20 @@ export const PageDetailsRoot = ({
     closePageDetailsOverPage();
   }, [pathname]);
 
-  // The shortcut can hide what has focus: the panel as it closes, or the page when details takes its place.
-  const onHotkey = () => {
-    const focused = document.activeElement;
-    const focusToggle = () =>
-      document
-        .querySelector<HTMLElement>(`[aria-controls="${PAGE_DETAILS_ID}"]`)
-        ?.focus();
+  const focusToggle = () =>
+    document
+      .querySelector<HTMLElement>(`[aria-controls="${PAGE_DETAILS_ID}"]`)
+      ?.focus();
 
-    if (open && focused?.closest(`#${PAGE_DETAILS_ID}`)) focusToggle();
-    toggle();
-    requestAnimationFrame(() => {
-      if (focused && getComputedStyle(focused).visibility === "hidden") {
-        focusToggle();
-      }
-    });
-  };
+  // The shortcut, the sidebar and the window can each hide what has focus: the panel as it closes, or the page when
+  // details takes its place.
+  useKeepFocusVisible(open, focusToggle);
 
   // The sidebar's options: not while typing, nor when something else took the key.
   useHotkeys(
     [
-      { hotkey: "Meta+J", callback: onHotkey },
-      { hotkey: "Control+J", callback: onHotkey },
+      { hotkey: "Meta+J", callback: toggle },
+      { hotkey: "Control+J", callback: toggle },
     ],
     {
       ignoreInputs: true,

@@ -6,19 +6,19 @@ The copy belongs to the docs app and is free to differ from the shell it came fr
 
 ## What it is made of
 
-| Path                        | What it does                                                                  | Changed for docs                                                                                                 |
-| --------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `navigation/`               | The sidebar's own parts and state, and the nav model                          | A focus ring on the collapsed sidebar's flyout rows, and three lint fixes                                        |
-| `components/shell/`         | The frame: where the sidebar, header and page sit                             | A details panel nobody opened stays closed on a narrow page                                                      |
-| `components/sidebar/`       | The docs sidebar, mapped from `nav.ts`                                        | Site name beside the logo, no account menu, every group open, the docs' own row styles, no `[` and `]` shortcuts |
-| `components/header/`        | The top bar, holding the breadcrumbs and the project links                    | No                                                                                                               |
-| `components/breadcrumbs/`   | The trail from the home page to the current page                              | Home first, and no crumb for a group                                                                             |
-| `components/main/`          | The page area                                                                 | No                                                                                                               |
-| `components/page-details/`  | The panel on the right, which holds the table of contents                     | Open by default where there is room                                                                              |
-| `components/page-footer/`   | The sticky bar under the page, which holds the pager                          | No                                                                                                               |
-| `components/resize-handle/` | The handle on a panel's edge, and the script that restores saved widths       | A focus mark in forced colours                                                                                   |
-| `components/docs/`          | What only the docs have: examples, markdown, the pager, the table of contents | Not part of the shell                                                                                            |
-| `constants.ts`              | The layout's shared spacing, and the site's name                              | Site name and description added                                                                                  |
+| Path                        | What it does                                                                  | Changed for docs                                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation/`               | The sidebar's own parts and state, and the nav model                          | A focus ring on the collapsed sidebar's flyout rows, a mark for the current page in forced colours, and three lint fixes                                   |
+| `components/shell/`         | The frame: where the sidebar, header and page sit                             | A details panel nobody opened stays closed on a narrow page                                                                                                |
+| `components/sidebar/`       | The docs sidebar, mapped from `nav.ts`                                        | Site name beside the logo, no account menu, every group open, the docs' own row styles, no `[` and `]` shortcuts                                           |
+| `components/header/`        | The top bar, holding the breadcrumbs and the project links                    | No                                                                                                                                                         |
+| `components/breadcrumbs/`   | The trail from the home page to the current page                              | Home first, and no crumb for a group                                                                                                                       |
+| `components/main/`          | The page area                                                                 | No                                                                                                                                                         |
+| `components/page-details/`  | The panel on the right, which holds the table of contents                     | Open by default where there is room, closes when a link in it is followed or a page arrives while it covers the page, and keeps focus on something visible |
+| `components/page-footer/`   | The sticky bar under the page, which holds the pager                          | No                                                                                                                                                         |
+| `components/resize-handle/` | The handle on a panel's edge, and the script that restores saved widths       | A focus mark in forced colours                                                                                                                             |
+| `components/docs/`          | What only the docs have: examples, markdown, the pager, the table of contents | Not part of the shell                                                                                                                                      |
+| `constants.ts`              | The layout's shared spacing, and the site's name                              | Site name and description added                                                                                                                            |
 
 ## Add a page
 
@@ -26,7 +26,7 @@ The copy belongs to the docs app and is free to differ from the shell it came fr
 2. Create `app/(components)/{package}/{component}/page.mdx`.
 3. For a new group, add its icon to `components/sidebar/sidebar.icons.ts`. The collapsed sidebar shows only icons, so the typecheck fails without one.
 
-`nav.test.ts` checks the tree's ids and routes, that the nav and the `app/` folder name the same pages, and the pager's order.
+`nav.test.ts` checks the tree's ids and routes, that the nav and the `app/` folder name the same pages, the breadcrumb trail and the pager's order. The other tests beside it cover the table of contents, the details panel's open state and the resize helpers. Tests sit at the app's root because the root test run collects `apps/docs/*.test.ts`, and not the folders under `components/`.
 
 ## How a docs page is laid out
 

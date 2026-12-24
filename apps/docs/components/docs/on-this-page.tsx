@@ -1,9 +1,10 @@
-import { List, Stack, Text } from "@uiid/design-system";
-import type { ListItemOrGroup } from "@uiid/design-system";
+import { Stack, Text } from "@uiid/design-system";
 
 import { PageDetails } from "@/components/page-details";
 
 import { TocLink } from "./toc-link";
+
+import styles from "./on-this-page.module.css";
 
 /** A section of a page, and the anchored parts inside it. */
 export type TocSection = {
@@ -27,17 +28,6 @@ type OnThisPageProps = {
 export const OnThisPage = ({ sections = [] }: OnThisPageProps) => {
   if (sections.length === 0) return null;
 
-  const items: ListItemOrGroup[] = sections.map((section) =>
-    section.children.length > 0
-      ? {
-          category: section.label,
-          items: section.children.map((child) => ({
-            label: <TocLink id={child.id} label={child.label} />,
-          })),
-        }
-      : { label: <TocLink id={section.id} label={section.label} /> },
-  );
-
   return (
     // The panel is the landmark, so the list inside it is not a second one with the same name.
     <PageDetails aria-label="On this page">
@@ -46,7 +36,23 @@ export const OnThisPage = ({ sections = [] }: OnThisPageProps) => {
         <Text weight="bold" size={0}>
           On this page
         </Text>
-        <List items={items} gap={1} />
+        {/* Plain lists of links, with no headings: these labels would come before the page's h1. */}
+        <Stack render={<ul />} gap={1} className={styles["toc-list"]}>
+          {sections.map((section) => (
+            <Stack render={<li />} gap={1} key={section.id}>
+              <TocLink id={section.id} label={section.label} />
+              {section.children.length > 0 && (
+                <Stack render={<ul />} gap={1} className={styles["toc-list"]}>
+                  {section.children.map((child) => (
+                    <li key={child.id}>
+                      <TocLink id={child.id} label={child.label} />
+                    </li>
+                  ))}
+                </Stack>
+              )}
+            </Stack>
+          ))}
+        </Stack>
       </Stack>
     </PageDetails>
   );
