@@ -25,7 +25,13 @@
     },
     "docs#build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "public/**/*.md",
+        "public/llms.txt",
+        "public/llms-full.txt"
+      ]
     },
     "dev": {
       "cache": false,

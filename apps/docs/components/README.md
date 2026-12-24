@@ -37,6 +37,10 @@ A component's page is its `README.md`, and nothing else. `ComponentPage`, in `co
 
 The table of contents is built on the server, so the list is in the page's HTML from the first paint. `parseReadme`, in `components/docs/component-readme.ts`, lists the README's `##` and `###` headings with the ids `Markdown` gives them, and `component-readme.test.ts` covers it. A page with no sections, such as the changelog, gets no panel and no toggle in the header.
 
+## The docs as markdown
+
+`scripts/emit-llm-docs.mts` runs before `next dev` and `next build`, and writes the docs into `public/` for language models and coding agents: a `.md` file beside each page (`/buttons/button.md`), with each example marker replaced by that example's source, plus `/llms.txt`, an index with one line a page, and `/llms-full.txt`, every page in one file. The files are generated, so git ignores them. `readmeAsMarkdown`, in `components/docs/component-readme.ts`, does the work and is covered by `component-readme.test.ts`.
+
 ## Known gaps
 
 - Some of the copied shell is unused here: the global banner and its announcer in `components/shell/`, page panels in the sidebar, and the account menu and workspace switcher's types and styles in `navigation/`. They are left in so the copy stays easy to compare with the shell.

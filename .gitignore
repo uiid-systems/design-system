@@ -43,3 +43,8 @@ next-env.d.ts
 
 # CSS tokens
 packages/tokens/src/css/
+
+# The docs as markdown for language models, written by apps/docs/scripts/emit-llm-docs.mts
+apps/docs/public/**/*.md
+apps/docs/public/llms.txt
+apps/docs/public/llms-full.txt

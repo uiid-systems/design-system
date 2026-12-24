@@ -7,8 +7,11 @@ import { describe, expect, it } from "vitest";
 
 import { Markdown } from "../../packages/markdown/src/markdown/markdown";
 import {
+  exampleSource,
   parseReadme,
+  readmeAsMarkdown,
   readmeLinkToRoute,
+  readmeSummary,
 } from "./components/docs/component-readme";
 
 const README = [
@@ -95,6 +98,113 @@ describe("readmeLinkToRoute", () => {
     expect(readmeLinkToRoute("https://base-ui.com", "layout/stack")).toBe(
       "https://base-ui.com",
     );
+  });
+});
+
+describe("readmeAsMarkdown", () => {
+  const examples = [
+    "export const WithIcon = () => <Button />;",
+    "",
+    "/* About the next one. */",
+    "export const Other = () => null;",
+  ].join("\n");
+
+  it("puts an example's source where its marker was, without the next export's comment", () => {
+    expect(exampleSource(examples, "WithIcon")).toBe(
+      "export const WithIcon = () => <Button />;",
+    );
+    const markdown = readmeAsMarkdown(README, examples, "buttons/button");
+    expect(markdown).toContain(
+      "```tsx\nexport const WithIcon = () => <Button />;\n```",
+    );
+    expect(markdown).not.toContain("<!-- example: WithIcon -->");
+    // A marker inside a code fence is text, and stays.
+    expect(markdown).toContain("<!-- example: NotAnExample -->");
+  });
+
+  it("points a link to another README at that component's markdown page", () => {
+    expect(
+      readmeAsMarkdown(
+        "See [Group](../group/README.md#props).",
+        "",
+        "layout/stack",
+      ),
+    ).toBe("See [Group](/layout/group.md#props).\n");
+  });
+
+  it("keeps an example whole when it holds a comment or a URL", () => {
+    const source = [
+      "export const A = () => (",
+      "  <Box>",
+      "    {/* inner */}",
+      '    <a href="https://example.com" />',
+      "  </Box>",
+      ");",
+      "",
+      "/* next */",
+      "export const B = 1;",
+    ].join("\n");
+    expect(exampleSource(source, "A")).toBe(
+      source.slice(0, source.indexOf("\n\n/* next */")),
+    );
+    expect(exampleSource(source, "B")).toBe("export const B = 1;");
+  });
+
+  it("puts the constants and helpers an example uses above it", () => {
+    const source = [
+      'const COLORS = ["red"] as const;',
+      "const Swatch = () => COLORS[0];",
+      "const Unused = 1;",
+      "",
+      "export const A = () => <Swatch />;",
+    ].join("\n");
+    expect(exampleSource(source, "A")).toBe(
+      [
+        'const COLORS = ["red"] as const;',
+        "const Swatch = () => COLORS[0];",
+        "export const A = () => <Swatch />;",
+      ].join("\n\n"),
+    );
+  });
+
+  it("puts an exported constant or example that an example uses above it", () => {
+    const source = [
+      'export const SAMPLE = "text";',
+      "export const Default = () => <p>{SAMPLE}</p>;",
+      "export const Loud = () => <Default loud />;",
+      "export const Label = () => <p>Default</p>;",
+    ].join("\n");
+    expect(exampleSource(source, "Loud")).toBe(
+      source.split("\n").slice(0, 3).join("\n\n"),
+    );
+    // The word in the text is not a use of the example of that name.
+    expect(exampleSource(source, "Label")).toBe(
+      "export const Label = () => <p>Default</p>;",
+    );
+  });
+
+  it("does not read a line of a code sample in a string as a declaration", () => {
+    const source = [
+      "const SAMPLE = `",
+      "export const Inner = 1;",
+      "`;",
+      "",
+      "export const A = () => SAMPLE;",
+    ].join("\n");
+    expect(exampleSource(source, "Inner")).toBeUndefined();
+    expect(exampleSource(source, "A")).toBe(source.replace("`;\n\n", "`;\n\n"));
+  });
+
+  it("fails on a marker that names no example", () => {
+    expect(() => readmeAsMarkdown(README, "", "buttons/button")).toThrow(
+      /WithIcon/,
+    );
+  });
+
+  it("reads the summary as plain text", () => {
+    expect(
+      readmeSummary("# A\n\n> Built on [Base UI](https://base-ui.com/)."),
+    ).toBe("Built on Base UI.");
   });
 });
 

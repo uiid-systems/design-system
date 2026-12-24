@@ -45,7 +45,9 @@ export async function MarkdownPage({
     codeBlock: HighlightedCodeBlock,
     a: ({ href, children, ...props }) => {
       const route = href ? readmeLinkToRoute(href, of) : undefined;
-      return route?.startsWith("/") ? (
+      // Only a README link became a page. Any other link, such as one to
+      // `/llms.txt`, is a plain anchor, so the router does not treat it as one.
+      return route && route !== href ? (
         <Link href={route} {...props}>
           {children}
         </Link>
