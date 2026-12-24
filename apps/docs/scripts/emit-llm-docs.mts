@@ -67,9 +67,12 @@ const write = (file: string, text: string) => {
   fs.writeFileSync(target, text);
 };
 
-// Only this script writes markdown and text into `public/`, so a page that no
-// longer exists does not linger there.
-for (const file of fs.globSync("**/*.{md,txt}", { cwd: OUT })) {
+// Only this script writes markdown into `public/`, so a page that no longer
+// exists does not linger there. Other text files, such as a robots.txt, are
+// not its to remove.
+for (const file of fs.globSync(["**/*.md", "llms.txt", "llms-full.txt"], {
+  cwd: OUT,
+})) {
   fs.rmSync(path.join(OUT, file));
 }
 
@@ -85,7 +88,7 @@ write(
     "",
     `> ${readmeSummary(home)}`,
     "",
-    "Every page of these docs is also served as markdown: add `.md` to its URL. Each component page has the import, examples with their source, a props table, and accessibility notes and gotchas. `/llms-full.txt` is all of them in one file.",
+    "Every component page of these docs is also served as markdown: add `.md` to its URL. Each component page has the import, examples with their source, a props table, and accessibility notes and gotchas. An example shows the component and the constants it uses from its file, without the imports: every component comes from `@uiid/design-system`, and every icon from `@uiid/design-system/icons/{name}`. `/llms-full.txt` is all of them in one file.",
     "",
     "## Docs",
     "",

@@ -150,7 +150,7 @@ import "@uiid/buttons/globals.css";
 
 ## Docs for AI agents
 
-Every page of these docs is also served as plain markdown. Add `.md` to a page's URL, such as `/buttons/button.md`, to get its text with each example's source in place of the live example.
+Every component page of these docs is also served as plain markdown. Add `.md` to its URL, such as `/buttons/button.md`, to get its text with each example's source in place of the live example. This guide is at `/getting-started.md`.
 
 - [`/llms.txt`](/llms.txt) lists every page with a one-line summary.
 - [`/llms-full.txt`](/llms-full.txt) is every page in one file.
