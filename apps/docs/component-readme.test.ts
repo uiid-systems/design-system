@@ -167,6 +167,22 @@ describe("readmeAsMarkdown", () => {
     );
   });
 
+  it("puts an exported constant or example that an example uses above it", () => {
+    const source = [
+      'export const SAMPLE = "text";',
+      "export const Default = () => <p>{SAMPLE}</p>;",
+      "export const Loud = () => <Default loud />;",
+      "export const Label = () => <p>Default</p>;",
+    ].join("\n");
+    expect(exampleSource(source, "Loud")).toBe(
+      source.split("\n").slice(0, 3).join("\n\n"),
+    );
+    // The word in the text is not a use of the example of that name.
+    expect(exampleSource(source, "Label")).toBe(
+      "export const Label = () => <p>Default</p>;",
+    );
+  });
+
   it("does not read a line of a code sample in a string as a declaration", () => {
     const source = [
       "const SAMPLE = `",
