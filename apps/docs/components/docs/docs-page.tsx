@@ -5,7 +5,7 @@ import { MainContent, MainRoot } from "@/components/main";
 import { OnThisPage, type TocSection } from "./on-this-page";
 import { Pager } from "./pager";
 
-/** The widest a docs page's text column gets, in px. */
+/** The widest a docs page's column gets, in px, padding included. The pager's links keep to it too. */
 const DOCS_PAGE_MAX_WIDTH = 780;
 
 type DocsPageProps = React.PropsWithChildren<{
@@ -33,7 +33,7 @@ export const DocsPage = ({ sections, children }: DocsPageProps) => {
           </Stack>
         </MainContent>
       </MainRoot>
-      <Pager />
+      <Pager maxw={DOCS_PAGE_MAX_WIDTH} />
     </>
   );
 };
