@@ -168,8 +168,12 @@ export function exampleSource(examples: string, name: string) {
     found = false;
     const text = [...used].map((entry) => entry.text).join("\n");
     for (const entry of all) {
-      if (entry.exported || used.has(entry)) continue;
-      if (new RegExp(`\\b${entry.name.replace(/\$/g, "\\$")}\\b`).test(text)) {
+      if (used.has(entry)) continue;
+      const name = entry.name.replace(/\$/g, "\\$");
+      // An exported name is often a plain word, such as Default, that another example shows as text. It counts only
+      // where it is used as code: after `<`, `{` or `(`.
+      const use = entry.exported ? `[<{(]\\s*${name}\\b` : `\\b${name}\\b`;
+      if (new RegExp(use).test(text)) {
         used.add(entry);
         found = true;
       }
