@@ -142,7 +142,7 @@ Most interactive components wrap a [Base UI](https://base-ui.com/react/overview/
 A package's stylesheet holds only its own components' styles. The design tokens they read are in `@uiid/tokens/globals.css`, so import that first. A package that renders another package's components needs that sheet too: `@uiid/buttons` uses `@uiid/layout` and `@uiid/typography`. Install every package whose sheet you import. An app cannot import from a package that is only a dependency of one it installed.
 
 ```bash
-pnpm add @uiid/buttons @uiid/layout @uiid/typography @uiid/tokens
+pnpm add @uiid/buttons @uiid/layout @uiid/typography @uiid/tokens @base-ui/react react react-dom
 ```
 
 ```tsx
