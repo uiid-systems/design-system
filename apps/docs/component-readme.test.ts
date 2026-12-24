@@ -79,6 +79,12 @@ describe("readmeLinkToRoute", () => {
     ).toBe("/cards/card");
   });
 
+  it("sends a link from outside the packages to the same page", () => {
+    expect(
+      readmeLinkToRoute("../../../packages/layout/src/stack/README.md"),
+    ).toBe("/layout/stack");
+  });
+
   it("keeps a link's anchor", () => {
     expect(readmeLinkToRoute("../box/README.md#props", "layout/stack")).toBe(
       "/layout/box#props",
@@ -89,6 +95,27 @@ describe("readmeLinkToRoute", () => {
     expect(readmeLinkToRoute("https://base-ui.com", "layout/stack")).toBe(
       "https://base-ui.com",
     );
+  });
+});
+
+describe("the home page", () => {
+  const home = fs.readFileSync(
+    path.join(import.meta.dirname, "content/home.md"),
+    "utf8",
+  );
+
+  it("links only to components that have a page", () => {
+    const links = [...home.matchAll(/\]\(([^)\s]*README\.md[^)\s]*)\)/g)];
+    expect(links.length).toBeGreaterThan(0);
+    for (const [, href] of links) {
+      const route = readmeLinkToRoute(href);
+      expect(
+        fs.existsSync(
+          path.join(PACKAGES, route.replace(/^\/([^/]+)\//, "$1/src/")),
+        ),
+        href,
+      ).toBe(true);
+    }
   });
 });
 

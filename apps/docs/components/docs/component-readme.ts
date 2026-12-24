@@ -83,21 +83,21 @@ export function parseReadme(markdown: string): {
 }
 
 /**
- * Where a README's link to another component's README goes on the docs site:
- * `../group/README.md` from `layout/stack` is `/layout/group`. Any other link
- * is returned as it is.
+ * Where a link to a component's README goes on the docs site. `../group/README.md`
+ * from `layout/stack` is `/layout/group`, and any longer path that ends in
+ * `{package}/src/{component}/README.md` is `/{package}/{component}`. Any other
+ * link is returned as it is.
  */
-export function readmeLinkToRoute(href: string, of: string) {
+export function readmeLinkToRoute(href: string, of?: string) {
   const match = /^((?:\.\.\/)+)(.+)\/README\.md(#.*)?$/.exec(href);
   if (!match) return href;
 
-  const [pkg] = of.split("/");
-  const ups = match[1].length / 3;
   const parts = match[2].split("/");
   const hash = match[3] ?? "";
-  // One level up is a sibling component; further up names the package too.
-  if (ups === 1 && parts.length === 1) return `/${pkg}/${parts[0]}${hash}`;
-  if (parts.length === 3 && parts[1] === "src")
-    return `/${parts[0]}/${parts[2]}${hash}`;
+  // One level up from a component is its sibling, in the same package.
+  if (of && match[1] === "../" && parts.length === 1)
+    return `/${of.split("/")[0]}/${parts[0]}${hash}`;
+  if (parts.length >= 3 && parts.at(-2) === "src")
+    return `/${parts.at(-3)}/${parts.at(-1)}${hash}`;
   return href;
 }

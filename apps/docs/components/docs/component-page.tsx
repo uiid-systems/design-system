@@ -10,31 +10,33 @@ import { DocsPage } from "./docs-page";
 import { Example } from "./example";
 import { HighlightedCodeBlock } from "./highlighted-code-block";
 
-const PACKAGES_DIR = path.resolve(process.cwd(), "../../packages");
+const ROOT = path.resolve(process.cwd(), "../..");
 
-type ComponentPageProps = {
-  /** Path to a component within packages, e.g. "buttons/button" */
-  of: string;
+type MarkdownPageProps = {
+  /** Path to a markdown file, relative to the repo root */
+  file: string;
+  /** The component the file documents, e.g. "buttons/button", when it is a component's README */
+  of?: string;
   /** The component's examples module. It may export helpers that are not examples. */
-  examples: Record<string, unknown>;
+  examples?: Record<string, unknown>;
 };
 
 /**
- * A component's docs page, rendered from its README. The README is the whole
- * page: where it has an `<!-- example: Name -->` line, the live example of
- * that name goes in, with its source. Its `##` and `###` headings are the
- * table of contents.
+ * A docs page rendered from one markdown file. Its `##` and `###` headings are
+ * the table of contents, and a link to a component's README becomes a link to
+ * that component's page. Where the file has an `<!-- example: Name -->` line,
+ * the live example of that name goes in, with its source.
  */
-export async function ComponentPage({ of, examples }: ComponentPageProps) {
-  const [pkg, component] = of.split("/");
+export async function MarkdownPage({
+  file,
+  of,
+  examples = {},
+}: MarkdownPageProps) {
+  // Every page using this is statically prerendered, so the markdown is read at
+  // build time and baked into the HTML. Opt out of Turbopack's dependency
+  // tracing, which would otherwise resolve the dynamic path to the whole repo.
   const markdown = await fs.readFile(
-    path.join(
-      /* turbopackIgnore: true */ PACKAGES_DIR,
-      pkg,
-      "src",
-      component,
-      "README.md",
-    ),
+    path.join(/* turbopackIgnore: true */ ROOT, file),
     "utf-8",
   );
   const { chunks, sections } = parseReadme(markdown);
@@ -57,7 +59,7 @@ export async function ComponentPage({ of, examples }: ComponentPageProps) {
 
   return (
     <DocsPage sections={sections}>
-      <Stack data-slot="component-page" gap={6} w="full">
+      <Stack data-slot="markdown-page" gap={6} w="full">
         {chunks.map((chunk, index) => {
           if (chunk.type === "markdown") {
             return (
@@ -68,9 +70,9 @@ export async function ComponentPage({ of, examples }: ComponentPageProps) {
           }
 
           const Live = examples[chunk.name] as React.ComponentType | undefined;
-          if (typeof Live !== "function") {
+          if (!of || typeof Live !== "function") {
             throw new Error(
-              `${of}/README.md places an example named "${chunk.name}", which ${component}.examples.tsx does not export.`,
+              `${file} places an example named "${chunk.name}", which its examples file does not export.`,
             );
           }
 
@@ -87,5 +89,24 @@ export async function ComponentPage({ of, examples }: ComponentPageProps) {
         })}
       </Stack>
     </DocsPage>
+  );
+}
+
+type ComponentPageProps = {
+  /** Path to a component within packages, e.g. "buttons/button" */
+  of: string;
+  /** The component's examples module, for the live examples the README places */
+  examples: Record<string, unknown>;
+};
+
+/** A component's docs page: its README, and nothing else. */
+export function ComponentPage({ of, examples }: ComponentPageProps) {
+  const [pkg, component] = of.split("/");
+  return (
+    <MarkdownPage
+      file={path.join("packages", pkg, "src", component, "README.md")}
+      of={of}
+      examples={examples}
+    />
   );
 }

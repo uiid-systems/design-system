@@ -1,9 +1,5 @@
-import { DocsPage, Markdown } from "@/components/docs";
+import { MarkdownPage } from "@/components/docs";
 
 export default function HomePage() {
-  return (
-    <DocsPage>
-      <Markdown file="README.md" />
-    </DocsPage>
-  );
+  return <MarkdownPage file="apps/docs/content/home.md" />;
 }
