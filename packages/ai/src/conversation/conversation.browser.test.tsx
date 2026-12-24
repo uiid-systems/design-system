@@ -7,12 +7,12 @@ import { cdp, page, server } from "vitest/browser";
 import { Conversation } from "./conversation";
 import { ConversationContent, ConversationScrollButton } from "./subcomponents";
 
-// Button's press offset and the spacing tokens come from the global sheet.
-import "@uiid/tokens/globals.css";
-
 const PARAGRAPHS = Array.from({ length: 60 }, (_, i) => `message ${i}`);
 
-/* Runs in a real browser, which resolves the cascade and layout happy-dom
+/* No global token sheet: this package does not depend on @uiid/tokens, and
+   Button's own module imports the press offset this test relies on.
+
+   Runs in a real browser, which resolves the cascade and layout happy-dom
    cannot. Holding a press needs Chromium's DevTools protocol, so other
    browsers skip this. */
 describe.skipIf(server.browser !== "chromium")(

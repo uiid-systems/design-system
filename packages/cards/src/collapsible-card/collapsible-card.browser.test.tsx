@@ -43,6 +43,18 @@ describe("CollapsibleCard click area", () => {
       .toBe("true");
   });
 
+  /* Button drops while pressed. A press on the top edge would then be released
+     above the trigger and never click, so the card cancels the drop. */
+  it("opens from a press on the chevron's top edge", async () => {
+    render(<CollapsibleCard title="Details">Body</CollapsibleCard>);
+    const { width } = trigger().getBoundingClientRect();
+
+    await userEvent.click(trigger(), { position: { x: width / 2, y: 0.5 } });
+    await expect
+      .poll(() => trigger().getAttribute("aria-expanded"))
+      .toBe("true");
+  });
+
   it("covers the title with clickableHeader", () => {
     render(
       <CollapsibleCard title="Details" clickableHeader>
