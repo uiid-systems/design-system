@@ -5,7 +5,10 @@ import { Markdown, Stack } from "@uiid/design-system";
 import type { MarkdownOverrides } from "@uiid/design-system";
 import Link from "next/link";
 
-import { parseReadme, readmeLinkToRoute } from "./component-readme";
+import {
+  parseReadme,
+  readmeLinkToRoute,
+} from "../../../../packages/config/scripts/component-readme";
 import { DocsPage } from "./docs-page";
 import { Example } from "./example";
 import { HighlightedCodeBlock } from "./highlighted-code-block";

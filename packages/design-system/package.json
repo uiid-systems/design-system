@@ -48,10 +48,11 @@
   },
   "files": [
     "dist",
+    "docs",
     "icons"
   ],
   "scripts": {
-    "build": "node ../config/scripts/clean-build-output.mjs && tsc -b && vite build && node scripts/emit-icon-forwarders.mjs",
+    "build": "node ../config/scripts/clean-build-output.mjs && tsc -b && vite build && node scripts/emit-icon-forwarders.mjs && node ../config/scripts/emit-component-docs.ts --out docs --links relative",
     "dev": "node scripts/emit-icon-forwarders.mjs && vite build --watch"
   },
   "dependencies": {

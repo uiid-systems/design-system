@@ -50,6 +50,16 @@ Utilities are not in the root barrel. The `cx` class-name helper from `@uiid/uti
 import { cx } from "@uiid/design-system/utils";
 ```
 
+## Docs for AI agents
+
+The package ships its own docs as markdown, so a coding agent can read them from `node_modules` without a network call. `docs/llms.txt` lists every component with a one-line summary, and each component has a file such as `docs/buttons/button.md` with its import, examples, props table, accessibility notes and gotchas.
+
+To have an agent use them, add a line like this to your `AGENTS.md` or `CLAUDE.md`:
+
+```md
+Before using a UIID component, read its page in `node_modules/@uiid/design-system/docs/`. Start from `llms.txt` there.
+```
+
 ## Packages
 
 This package re-exports each published `@uiid/*` component package and `@uiid/tokens`, with icons and utilities on their subpaths. To depend on fewer of them, install the individual packages instead; see the [repository README](https://github.com/uiid-systems/design-system#packages) for the list.

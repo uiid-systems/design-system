@@ -1,5 +1,4 @@
 export * from "./component-page";
-export * from "./component-readme";
 export * from "./docs-page";
 export * from "./example";
 export * from "./header-links";
