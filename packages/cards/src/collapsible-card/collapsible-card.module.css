@@ -16,7 +16,8 @@
   /* Adds to the title row's gap, so the halo keeps clear of the title. */
   margin-inline-end: var(--spacing-unit);
   position: relative;
-  /* Button drops while pressed, so a press on the top edge would be released outside it and never click. */
+  /* Button sets `translate` while pressed. Any value but `none` would make the trigger the containing
+     block for its own `::after`, shrinking the clickable header's hit area back to the chevron mid-press. */
   translate: none;
   transition-property: background-color, border-color, box-shadow, color, opacity;
 

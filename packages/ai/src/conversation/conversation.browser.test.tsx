@@ -80,10 +80,11 @@ describe.skipIf(server.browser !== "chromium")(
 
       await mouse(button, "mousePressed");
       try {
-        // The press has landed once the offset shows, so the check below is not vacuous.
+        /* Waits for the settled offset, so the centering check runs after any
+           transition, and pins the drop's direction and size. */
         await expect
           .poll(() => getComputedStyle(button).translate)
-          .not.toBe("none");
+          .toBe("0px 1px");
         expect(button.matches(":active")).toBe(true);
         expect(Math.abs(centerOffset(button, root))).toBeLessThanOrEqual(1);
       } finally {

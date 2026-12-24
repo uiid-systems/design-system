@@ -1,7 +1,9 @@
 import "@uiid/tokens/globals.css";
 import { render, screen } from "@testing-library/react";
+// Types `cdp().send`, which the Playwright provider adds to vitest/browser.
+import type {} from "@vitest/browser-playwright";
 import { beforeEach, describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { cdp, server, userEvent } from "vitest/browser";
 
 import { CollapsibleCard } from "./collapsible-card";
 
@@ -43,17 +45,42 @@ describe("CollapsibleCard click area", () => {
       .toBe("true");
   });
 
-  /* Button drops while pressed. A press on the top edge would then be released
-     above the trigger and never click, so the card cancels the drop. */
-  it("opens from a press on the chevron's top edge", async () => {
-    render(<CollapsibleCard title="Details">Body</CollapsibleCard>);
-    const { width } = trigger().getBoundingClientRect();
+  /* Button sets `translate` while pressed. Any `translate` but `none` makes the
+     trigger the containing block for its own `::after`, so under
+     `clickableHeader` the hit area would shrink from the header back to the
+     chevron mid-press, and a press on the title would be released off the
+     trigger. Holding a press needs Chromium's DevTools protocol. */
+  it.skipIf(server.browser !== "chromium")(
+    "keeps the header's hit area while pressed on the title",
+    async () => {
+      render(
+        <CollapsibleCard title="Details" clickableHeader>
+          Body
+        </CollapsibleCard>,
+      );
+      const { left, top, height } = title().getBoundingClientRect();
+      const point = { x: left + 2, y: top + height / 2 };
+      const mouse = (type: "mousePressed" | "mouseReleased") =>
+        cdp().send("Input.dispatchMouseEvent", {
+          type,
+          ...point,
+          button: "left",
+          clickCount: 1,
+        });
 
-    await userEvent.click(trigger(), { position: { x: width / 2, y: 0.5 } });
-    await expect
-      .poll(() => trigger().getAttribute("aria-expanded"))
-      .toBe("true");
-  });
+      await mouse("mousePressed");
+      try {
+        await expect.poll(() => trigger().matches(":active")).toBe(true);
+        expect(getComputedStyle(trigger()).translate).toBe("none");
+        expect(document.elementFromPoint(point.x, point.y)).toBe(trigger());
+      } finally {
+        await mouse("mouseReleased");
+      }
+      await expect
+        .poll(() => trigger().getAttribute("aria-expanded"))
+        .toBe("true");
+    },
+  );
 
   it("covers the title with clickableHeader", () => {
     render(
