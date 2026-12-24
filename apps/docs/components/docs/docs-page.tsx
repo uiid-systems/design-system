@@ -2,7 +2,7 @@ import { Stack } from "@uiid/design-system";
 
 import { MainContent, MainRoot } from "@/components/main";
 
-import { OnThisPage, type TocSection } from "./on-this-page";
+import { OnThisPage, OnThisPageAside, type TocSection } from "./on-this-page";
 import { Pager } from "./pager";
 
 /** The widest a docs page's text column gets, in px. */
@@ -19,6 +19,9 @@ type DocsPageProps = React.PropsWithChildren<{
  * The three are siblings, in this order, with no wrapper: the shell lays them
  * out as the direct children of its page area.
  *
+ * The table of contents is also beside the page, in its scroll track, while
+ * the two places are being compared.
+ *
  * It passes no `title`: a docs page's `<h1>` is the first heading of the
  * markdown it renders.
  */
@@ -33,6 +36,7 @@ export const DocsPage = ({ sections, children }: DocsPageProps) => {
             {children}
           </Stack>
         </MainContent>
+        <OnThisPageAside sections={sections} />
       </MainRoot>
     </>
   );
