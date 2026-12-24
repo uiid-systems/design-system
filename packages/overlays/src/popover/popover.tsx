@@ -20,6 +20,7 @@ export const Popover = ({
   onOpenChange,
   modal,
   backdrop,
+  spotlight,
   title,
   description,
   action,
@@ -52,6 +53,7 @@ export const Popover = ({
           <PopoverBackdrop
             data-modal={isModal ? "" : undefined}
             {...BackdropProps}
+            {...definedProps({ spotlight })}
           />
         )}
         <PopoverPositioner {...PositionerProps}>

@@ -26,6 +26,20 @@ The open popover dims the page behind it, with the same light scrim as Select an
 
 <!-- example: Backdrop -->
 
+### Spotlight
+
+`spotlight` keeps an element out of the dim, which points at what the popover is about, as a step in a tour does. Pass an element, a ref, a CSS selector, or a list of them. The backdrop cuts a hole over each one, shaped to its corners, and follows it as the page scrolls or the layout moves.
+
+<!-- example: Spotlight -->
+
+A selector takes every element it matches, including one that mounts while the popover is open, so a data attribute can mark the targets:
+
+```tsx
+<Popover spotlight="[data-tour='publish']" title="Publish">
+  …
+</Popover>
+```
+
 ### Positioning
 
 `PositionerProps` takes Base UI's `side`, `align`, `sideOffset` and `collisionPadding`. The popover flips and shifts on its own to stay on screen.
@@ -65,10 +79,11 @@ Content taller than the space beside the trigger scrolls inside the body. The he
 | `onOpenChange`    | `(open, eventDetails) => void`                           | none    | Called when the popover opens or closes.                                                |
 | `modal`           | `boolean \| "trap-focus"`                                | `false` | Base UI's `modal`: whether the page behind is blocked while the popover is open.        |
 | `backdrop`        | `boolean`                                                | `true`  | Dims the page behind the open popover. `false` by default when it opens on hover.       |
+| `spotlight`       | `Element`, a ref, a selector, or a list of them          | none    | What stays undimmed while the popover is open.                                          |
 | `RootProps`       | `PopoverRootProps`                                       | none    | Reaches the root. Use it for Base UI root props that are not listed above.              |
 | `TriggerProps`    | `Omit<PopoverTriggerProps, "children">`                  | none    | Reaches the trigger. Its content is `trigger`.                                          |
 | `PortalProps`     | `PopoverPortalProps`                                     | none    | Reaches the portal.                                                                     |
-| `BackdropProps`   | `PopoverBackdropProps`                                   | none    | Reaches the backdrop.                                                                   |
+| `BackdropProps`   | `Omit<PopoverBackdropProps, "spotlight">`                | none    | Reaches the backdrop.                                                                   |
 | `PositionerProps` | `PopoverPositionerProps`                                 | none    | Reaches the positioner: `side`, `align`, `sideOffset`, `collisionPadding`, `anchor`.    |
 | `PopupProps`      | `PopoverPopupProps` without the keys Popover sets itself | none    | Reaches the popup, for `aria-label`, `finalFocus`, `className` and the like.            |
 
@@ -82,6 +97,10 @@ Popover wraps Base UI's [Popover](https://base-ui.com/react/components/popover).
 | `collisionPadding` | as in Base UI | `16`    | The space kept between the popup and the viewport. |
 
 The two are defaulted one by one, so each applies whenever `PositionerProps` doesn't set it. Every other prop goes to Base UI's Popover Positioner.
+
+### PopoverBackdrop
+
+`PopoverBackdrop` takes the same `spotlight` as `Popover`. Every other prop goes to Base UI's Popover Backdrop.
 
 ### PopoverPopup
 
@@ -162,6 +181,7 @@ A `render` of your own through `TriggerProps` still counts as a trigger, with or
 - The popup is capped at the height the positioner leaves beside the trigger (`--available-height`, less `collisionPadding`). A filter list taller than that scrolls inside the body and does not run off screen.
 - The backdrop is paint only. It takes no pointer events, so a press outside a non-modal popover still lands on what it hits, and the page still scrolls. `modal` is what blocks presses and locks scroll.
 - `--popover-backdrop-opacity` sets the cover behind a popover and `--popover-backdrop-modal-opacity` the cover behind a modal one. In a composed tree, give `PopoverBackdrop` `data-modal` under a modal root for the heavier cover.
+- `spotlight` cuts its holes with a `clip-path` on the backdrop, so a target is left undimmed wherever it sits, including inside a sticky header or another stacking context. The backdrop reads the path from `--backdrop-cutout`.
 - The popup shares the floating-surface motion used by Select, Combobox and Tooltip. It scales out of its anchor, not its own centre.
 
 ## Accessibility
@@ -184,6 +204,13 @@ A `render` of your own through `TriggerProps` still counts as a trigger, with or
 - When a top-level prop and `RootProps` set the same key, the top-level prop wins.
 - `onOpenChange` is the one exception. `RootProps.onOpenChange` and the top-level `onOpenChange` both run, `RootProps` first, and cancelling the change in the first skips the second.
 - `TriggerProps` and `PopupProps` take none of the keys Popover sets itself. The trigger's content is `trigger`, and `title`, `description`, `action`, `footer` and `children` are top-level props. Passing one through the slot is a type error, and at runtime the top-level value wins.
+
+### Spotlit targets
+
+- `spotlight` is paint only. A spotlit element takes presses whenever the page does: always behind a non-modal popover, never behind a `modal` one, where Base UI blocks everything but the trigger.
+- It needs the backdrop, so it does nothing with `backdrop={false}`, or on a popover that opens on hover unless you pass `backdrop`.
+- A target inside another target is left to the outer one. Two targets that only partly overlap dim the part they share, so spotlight their common parent instead.
+- A selector that is not valid CSS throws, as `querySelectorAll` does.
 
 ### Scrolling
 
