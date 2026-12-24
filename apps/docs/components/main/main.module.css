@@ -21,7 +21,7 @@
   overflow-y: auto;
 }
 
-/* Under this width the page needs the room, and the same list is in the details panel. */
+/* Under this width the page needs the room. */
 @media (width < 72rem) {
   .main-aside {
     display: none;

@@ -7,6 +7,7 @@ export * from "./autocomplete-icon";
 export * from "./autocomplete-value";
 export * from "./autocomplete-status";
 export * from "./autocomplete-portal";
+export * from "./autocomplete-backdrop";
 export * from "./autocomplete-positioner";
 export * from "./autocomplete-popup";
 export * from "./autocomplete-list";

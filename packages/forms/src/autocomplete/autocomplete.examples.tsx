@@ -128,6 +128,21 @@ export const Uncontrolled = () => (
   />
 );
 
+/*
+ * The open list dims the page behind it. Paint only: Autocomplete stays non-modal,
+ * so `backdrop={false}` changes how it looks, never how it behaves.
+ */
+export const Backdrop = () => (
+  <Stack gap={4}>
+    <Autocomplete label="Dims the page" items={MOCK_AUTOCOMPLETE_ITEMS} />
+    <Autocomplete
+      label="Sits quietly"
+      backdrop={false}
+      items={MOCK_AUTOCOMPLETE_ITEMS}
+    />
+  </Stack>
+);
+
 /* One label over several controls. */
 export const Grouped = () => (
   <Field label="Fruit basket" description={DESCRIPTION}>

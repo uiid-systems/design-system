@@ -17,6 +17,11 @@
     "fg": { "$value": "{shade.background}", "$type": "color" },
     "border-color": { "$value": "{button.bg}", "$type": "color" },
     "font-weight": { "$value": 600, "$type": "fontWeight" },
+    "press-offset": {
+      "$value": "1px",
+      "$type": "dimension",
+      "$description": "How far a pressed button drops. A fixed length rather than a scale factor, so a wide or tall button moves exactly as far as a small one."
+    },
     "icon-size": {
       "$type": "dimension",
       "large": { "$value": "1.25rem" }

@@ -11,6 +11,7 @@ export * from "./combobox-chip";
 export * from "./combobox-chip-remove";
 export * from "./combobox-popup";
 export * from "./combobox-portal";
+export * from "./combobox-backdrop";
 export * from "./combobox-positioner";
 export * from "./combobox-list";
 export * from "./combobox-group";

@@ -112,6 +112,12 @@ Wrap several comboboxes in a [`Field`](../field/README.md) to share one label an
 
 <!-- example: Grouped -->
 
+### Backdrop
+
+An open combobox dims the page behind it, with the same light scrim as [`Select`](../select/README.md). Pass `backdrop={false}` to leave the page as it is.
+
+<!-- example: Backdrop -->
+
 ## Props
 
 | Prop              | Type                                         | Default    | Description                                                               |
@@ -127,12 +133,14 @@ Wrap several comboboxes in a [`Field`](../field/README.md) to share one label an
 | `variant`         | `"ghost"`                                    | filled     | `ghost` softens the surface.                                              |
 | `w`               | `number \| "full" \| "screen" \| null`       | `"full"`   | A width in px, or the row's width. `null` sizes the input to its content. |
 | `color`           | `PaletteColor`, such as `"red"` or `"blue"`  | none       | The palette hue for the input and the popup.                              |
+| `backdrop`        | `boolean`                                    | `true`     | Dims the page behind the open list. Visual only.                          |
 | `onFocus`         | `FocusEventHandler`                          | none       | Called when the input takes focus.                                        |
 | `onBlur`          | `FocusEventHandler`                          | none       | Called when the input loses focus.                                        |
 | `RootProps`       | `ComboboxRootProps`                          | none       | Props for the root. A top-level prop wins over the same key here.         |
 | `InputProps`      | `object`                                     | none       | Props for the input part.                                                 |
 | `InputGroupProps` | `object`                                     | none       | Props for the group around the control row.                               |
 | `PortalProps`     | `ComboboxPortalProps`                        | none       | Props for the portal.                                                     |
+| `BackdropProps`   | `ComboboxBackdropProps`                      | none       | Props for the backdrop.                                                   |
 | `PositionerProps` | `ComboboxPositionerProps`                    | none       | Props for the positioner.                                                 |
 | `PopupProps`      | `object`                                     | none       | Props for the popup, including the layout props described under Styling.  |
 | `ListProps`       | `object`                                     | none       | Props for the list. Its `size` sizes the rows and the empty message.      |
@@ -183,11 +191,12 @@ An option record can carry `keywords: string[]`. `{ value: "nl", label: "Netherl
 
 ## Composition
 
-`Combobox` renders flat `items` only. For grouped items, multiple selection or custom rows, compose the parts. `ComboboxRoot`, `ComboboxInput`, `ComboboxPortal`, `ComboboxPositioner`, `ComboboxPopup`, `ComboboxList`, `ComboboxItem`, `ComboboxItemIndicator`, `ComboboxEmpty`, `ComboboxStatus` and the chip parts (`ComboboxChips`, `ComboboxChip`, `ComboboxChipRemove`, `ComboboxValue`) are all exported.
+`Combobox` renders flat `items` only. For grouped items, multiple selection or custom rows, compose the parts. `ComboboxRoot`, `ComboboxInput`, `ComboboxPortal`, `ComboboxBackdrop`, `ComboboxPositioner`, `ComboboxPopup`, `ComboboxList`, `ComboboxItem`, `ComboboxItemIndicator`, `ComboboxEmpty`, `ComboboxStatus` and the chip parts (`ComboboxChips`, `ComboboxChip`, `ComboboxChipRemove`, `ComboboxValue`) are all exported.
 
 - `ComboboxInput` renders the input group around its control row only. The label, description and error stay outside it, so the popup opens against the control and not below the description.
 - `ComboboxItemIndicator` shows a check by default, or `children` of your own. It stays mounted on every row and hidden until the row is selected, so picking one never shifts the layout. Pass `keepMounted={false}` to mount it on the selected row only. The default rows show no indicator.
 - `ComboboxEmpty` says "No results found." when you leave its children out.
+- `ComboboxBackdrop` goes first inside `ComboboxPortal`.
 - Combobox and [`Autocomplete`](../autocomplete/README.md) share their popup, list, item and empty layer.
 
 For a list that loads when its popup opens:
@@ -244,6 +253,11 @@ Three CSS variables adjust the popup and the focus ring. All are unset by defaul
 - Never wrap `ComboboxInput` in `ComboboxInputGroup`. That nests a second group, the outer one takes the popup's anchor, and the popup opens below the description. To reach the group, pass `InputGroupProps` to `ComboboxInput` or to `Combobox`.
 - `required` goes in two places: on `ComboboxRoot` to make the control required, and on `ComboboxInput` to show the label's required marker. Neither does the other's job, and `ComboboxRoot` alone leaves the label unmarked.
 - `ComboboxInput`'s `required` also puts the native `required` attribute on the query text input. In multiple-select mode that input is empty whenever nothing is being typed, so the form fails validation even when values are selected.
+
+### Page dimming
+
+- The backdrop is paint only. Combobox stays non-modal, so the page still scrolls, a press outside the list lands on what it hits, and the input stays above the dim.
+- Inside an element that makes its own stacking context below the backdrop's layer, such as a sticky header, the input is dimmed with the rest of the page. Pass `backdrop={false}` there.
 
 ### Layout
 

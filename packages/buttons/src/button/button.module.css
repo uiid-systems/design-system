@@ -21,7 +21,7 @@
   font-weight: var(--button-font-weight);
   border: var(--globals-border-width) solid var(--button-border-color);
   border-radius: var(--globals-border-radius);
-  transition-property: background-color, border-color, color, opacity, scale;
+  transition-property: background-color, border-color, color, opacity, translate;
   transition-duration: var(--globals-transition-duration);
   transition-timing-function: ease-in-out;
   text-decoration: none;
@@ -31,8 +31,10 @@
     border-color: var(--button-bg-hover);
   }
 
+  /* A fixed drop, not a scale: a scale factor shrinks a button in proportion
+     to its size, so a wide one lost far more width than height. */
   &:where(:active) {
-    scale: var(--globals-transform-scale-down);
+    translate: 0 var(--button-press-offset);
   }
 
   &:focus-visible {
