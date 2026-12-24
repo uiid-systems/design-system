@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.11.2](https://github.com/uiid-systems/design-system/compare/v0.11.1...v0.11.2) (2026-12-24)
+
+
+### Features
+
+* **docs:** replace the home page with a getting-started guide ([#866](https://github.com/uiid-systems/design-system/issues/866)) ([ff3103d](https://github.com/uiid-systems/design-system/commit/ff3103d7852bcfa5f34c2b6e38921020ab3dbf53))
+* **ui:** ship the component docs as markdown in @uiid/design-system ([#868](https://github.com/uiid-systems/design-system/issues/868)) ([9e94f70](https://github.com/uiid-systems/design-system/commit/9e94f703b086760e28d900f75bb8ab7b35bd7616))
+
+
+### Bug Fixes
+
+* **ui:** draw one visible backdrop behind every overlay that dims the page ([#862](https://github.com/uiid-systems/design-system/issues/862)) ([b30e653](https://github.com/uiid-systems/design-system/commit/b30e6535e6664d821a85d35cd7215dfa80603207))
+* **ui:** drop a pressed button by a fixed offset instead of scaling it ([#863](https://github.com/uiid-systems/design-system/issues/863)) ([90f0424](https://github.com/uiid-systems/design-system/commit/90f042447d0520de3a87b48c193f235a7d8fd556))
+
 ## [0.11.1](https://github.com/uiid-systems/design-system/compare/v0.11.0...v0.11.1) (2026-12-23)
 
 
