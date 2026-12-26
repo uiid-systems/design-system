@@ -233,6 +233,20 @@ describe("the home page", () => {
       expect(routes, href).toContain(readmeLinkToRoute(href).split("#")[0]);
     }
   });
+
+  it("links to every component in its Components table", () => {
+    // Only the table counts: a link in the guide's prose does not list a component.
+    const table = home.split(/^## /m).find((s) => s.startsWith("Components\n"));
+    const linked = new Set(
+      [...(table ?? "").matchAll(/\]\(([^)\s]*README\.md[^)\s]*)\)/g)].map(
+        ([, href]) => readmeLinkToRoute(href).split("#")[0],
+      ),
+    );
+    const missing = components
+      .map(([name]) => `/${name}`)
+      .filter((route) => !linked.has(route));
+    expect(missing).toEqual([]);
+  });
 });
 
 describe.each(components)("the %s README", (of, dir) => {
