@@ -26,6 +26,7 @@ The copy belongs to the docs app and is free to differ from the shell it came fr
 1. Add a line to `nav.ts`, in its package's group.
 2. Create `app/(components)/{package}/{component}/page.tsx`. It renders `ComponentPage` with the component's path and its examples module; copy any other page.
 3. For a new group, add its icon to `components/sidebar/sidebar.icons.ts`. The collapsed sidebar shows only icons, so the typecheck fails without one.
+4. Link the component's README in the Components table of `content/home.md`; `component-readme.test.ts` fails without it.
 
 `nav.test.ts` checks the tree's ids and routes, that the nav and the `app/` folder name the same pages, the breadcrumb trail and the pager's order. The other tests beside it cover the README parser, the details panel's open state and the resize helpers. Tests sit at the app's root because the root test run collects `apps/docs/*.test.ts`, and not the folders under `components/`.
 
