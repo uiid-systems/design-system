@@ -29,6 +29,8 @@ export default defineConfig({
         find: /^@uiid\/(?!tokens\/)[\w-]+\/globals\.css$/,
         replacement: path.resolve(import.meta.dirname, "vitest.empty.css"),
       },
+      // The docs app's `@/` path, from its tsconfig. No package uses one.
+      { find: /^@\//, replacement: `${path.join(root, "apps/docs")}/` },
     ],
   },
   ssr: {
