@@ -5,6 +5,12 @@ import buttonReadme from "../../../../packages/buttons/src/button/README.md?raw"
 import storybookConfig from "../../.storybook/main";
 import { docsPageId, linkReadmeToDocsPages, readmeLinks } from "./readme-links";
 
+// `viteFinal` regenerates the token CSS and icon modules, which the browser
+// tests running alongside this file are reading.
+vi.mock("@uiid/config/scripts/emit-generated-sources.ts", () => ({
+  emitGeneratedSources: vi.fn(),
+}));
+
 const ROOT = path.resolve(import.meta.dirname, "../../../..");
 const STORIES = path.join(ROOT, "apps/storybook/stories");
 const README_IMPORT =
