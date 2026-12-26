@@ -1,11 +1,5 @@
-import {
-  BASE_PATH,
-  type AppResolvedNav,
-  type AppResolvedNode,
-} from "../../nav";
-import { findActive, toNavHref } from "../../navigation/model";
-
-// Relative imports, not `@/`, so `nav.test.ts` can run this without the app's alias.
+import { BASE_PATH, type AppResolvedNav, type AppResolvedNode } from "@/nav";
+import { findActive, toNavHref } from "@/navigation/model";
 
 type PageNode = Extract<AppResolvedNode, { type: "page" }>;
 

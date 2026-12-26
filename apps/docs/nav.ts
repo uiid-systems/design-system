@@ -4,7 +4,7 @@ import {
   type NavTree,
   type ResolvedNavKeysOf,
   type ResolvedNavTree,
-} from "./navigation/model";
+} from "@/navigation/model";
 
 /** Keys that page gates and external links can read. The docs have none. */
 export type AppNavKeys = { condition: never; value: never };
@@ -17,9 +17,6 @@ export const BASE_PATH = "";
  * breadcrumbs and the pager read. To add a page, add a line here and create
  * its route in `app/`. A group's icon is in
  * `components/sidebar/sidebar.icons.ts`.
- *
- * The model is imported by its path, not through `@/`, so `nav.test.ts` runs
- * without the app's alias.
  */
 export const APP_NAV = [
   {
