@@ -236,9 +236,12 @@ describe("the home page", () => {
 
   it("links to every component in its Components table", () => {
     // Only the table counts: a link in the guide's prose does not list a component.
-    const table = home.split(/^## /m).find((s) => s.startsWith("Components\n"));
+    const section = home
+      .split(/^## /m)
+      .find((s) => s.startsWith("Components\n"));
+    const table = section?.match(/^\|.*$/gm)?.join("\n") ?? "";
     const linked = new Set(
-      [...(table ?? "").matchAll(/\]\(([^)\s]*README\.md[^)\s]*)\)/g)].map(
+      [...table.matchAll(/\]\(([^)\s]*README\.md[^)\s]*)\)/g)].map(
         ([, href]) => readmeLinkToRoute(href).split("#")[0],
       ),
     );
