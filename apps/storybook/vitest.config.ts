@@ -9,6 +9,15 @@ export default defineConfig({
   test: {
     projects: [
       {
+        // Checks of the docs pages and the config helpers, which need no browser.
+        test: {
+          name: "unit",
+          environment: "node",
+          globals: true,
+          include: ["src/**/*.test.ts"],
+        },
+      },
+      {
         extends: true,
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config

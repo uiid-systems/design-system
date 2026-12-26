@@ -31,7 +31,7 @@ A component's `README.md` is rendered as its page on the docs site, and is what 
 5. Any section the component needs, such as `## Composition` or `## Styling`.
 6. `## Accessibility` and `## Gotchas`, when there is something to say.
 
-Say what a prop does in the example's caption and the props table, not in a list of prose bullets. Link to another component by its README's relative path; the docs site turns that into a link to its page. `apps/docs/component-readme.test.ts` fails on a marker that names no export, a missing Examples or Props section, and a repeated heading.
+Say what a prop does in the example's caption and the props table, not in a list of prose bullets. Link to another component by its README's relative path; the docs site and Storybook each turn that into a link to its page there. A linked component needs a Storybook docs page (`apps/storybook/stories/{package}/{component}.mdx`), or a Storybook test fails. `apps/docs/component-readme.test.ts` fails on a marker that names no export, a missing Examples or Props section, and a repeated heading.
 
 ## What a package exports
 

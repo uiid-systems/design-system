@@ -113,6 +113,26 @@ export function readmeLinkToRoute(href: string, of?: string) {
   return href;
 }
 
+/**
+ * Markdown with each link to another component's README replaced by
+ * `link(route)`, where the route is `/{package}/{component}`. The link keeps its
+ * hash. One that `link` returns nothing for is left as it is.
+ */
+export function rewriteReadmeLinks(
+  markdown: string,
+  of: string | undefined,
+  link: (route: string) => string | undefined,
+) {
+  return markdown.replace(
+    /\]\(([^)\s]*README\.md[^)\s]*)\)/g,
+    (original, href: string) => {
+      const [route, hash] = readmeLinkToRoute(href, of).split("#");
+      const target = route.startsWith("/") ? link(route) : undefined;
+      return target ? `](${target}${hash ? `#${hash}` : ""})` : original;
+    },
+  );
+}
+
 type Declaration = { name: string; exported: boolean; text: string };
 
 const DECLARATION =
@@ -199,15 +219,7 @@ export function readmeAsMarkdown(
 ) {
   const blocks = parseReadme(readme).chunks.map((chunk) => {
     if (chunk.type === "markdown") {
-      return chunk.text.replace(
-        /\]\(([^)\s]*README\.md[^)\s]*)\)/g,
-        (original, href: string) => {
-          const [route, hash] = readmeLinkToRoute(href, of).split("#");
-          return route.startsWith("/")
-            ? `](${link(route)}${hash ? `#${hash}` : ""})`
-            : original;
-        },
-      );
+      return rewriteReadmeLinks(chunk.text, of, link);
     }
 
     const source = exampleSource(examples, chunk.name);
