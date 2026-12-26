@@ -29,6 +29,8 @@ export default defineConfig({
         find: /^@uiid\/(?!tokens\/)[\w-]+\/globals\.css$/,
         replacement: path.resolve(import.meta.dirname, "vitest.empty.css"),
       },
+      // The docs app's `@/` path, from its tsconfig. No package uses one.
+      { find: /^@\//, replacement: `${path.join(root, "apps/docs")}/` },
     ],
   },
   ssr: {
@@ -46,13 +48,15 @@ export default defineConfig({
     include: [
       "packages/**/*.test.{ts,tsx}",
       "packages/config/scripts/*.test.mjs",
-      // The docs app's nav config and the pure helpers of its nav model. The
-      // tests under apps/docs/components/ are not collected here.
-      "apps/docs/*.test.ts",
-      "apps/docs/navigation/**/*.test.ts",
+      // The docs app has no Vitest config of its own, so its tests run here.
+      "apps/docs/**/*.test.{ts,tsx}",
     ],
     // Real-browser tests run from vitest.browser.config.ts instead.
-    exclude: [...configDefaults.exclude, "**/*.browser.test.tsx"],
+    exclude: [
+      ...configDefaults.exclude,
+      "**/*.browser.test.tsx",
+      "apps/docs/.next/**",
+    ],
     css: true,
   },
 });

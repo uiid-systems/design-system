@@ -4,11 +4,15 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-// Reads the output of `pnpm run build --filter=docs`, so it checks the real
-// client bundle; without a build there is nothing to read and it skips.
+// Reads the output of a docs build, so it checks the real client bundle. The
+// build on disk may be older than the source, and nothing here can tell, so a
+// plain test run skips this. Run it on purpose, straight after a build:
+const COMMAND =
+  "pnpm run build --filter=docs && DOCS_BUNDLE_TEST=1 pnpm test:run example.bundle";
 const NEXT_DIR = path.resolve(import.meta.dirname, "../../.next");
 const PAGES_DIR = path.join(NEXT_DIR, "server/app");
 const CHUNKS_DIR = path.join(NEXT_DIR, "static/chunks");
+const requested = process.env.DOCS_BUNDLE_TEST === "1";
 const built = fs.existsSync(PAGES_DIR);
 
 // One example page from each area the docs are spot-checked on.
@@ -36,7 +40,10 @@ const pageChunks = (page: string) => {
 const hasMarker = (file: string) =>
   fs.readFileSync(file, "utf-8").includes(SHIKI_MARKER);
 
-describe.skipIf(!built)("docs client bundle", () => {
+// The name is printed with every failure, so a stale build says how to fix it.
+const SUITE = `docs client bundle (if this fails, rebuild first: ${COMMAND})`;
+
+describe.skipIf(!requested || !built)(SUITE, () => {
   it("finds Shiki by its marker in the build's chunks", () => {
     // The client highlighter is still built as a lazy chunk, so the marker
     // must turn up somewhere; if a Shiki upgrade renames it, this fails
@@ -86,8 +93,11 @@ describe.skipIf(!built)("docs client bundle", () => {
   });
 });
 
-if (!built) {
+if (!requested || !built) {
+  const reason = built
+    ? "DOCS_BUNDLE_TEST=1 is not set, and the build at apps/docs/.next may be stale"
+    : "there is no docs build at apps/docs/.next";
   console.info(
-    "Skipping the docs bundle check: no docs build at apps/docs/.next. Run `pnpm run build --filter=docs` first.",
+    `Skipping the docs bundle check: ${reason}. To run it: ${COMMAND}`,
   );
 }

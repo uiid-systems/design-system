@@ -49,7 +49,7 @@ design-system/
 | `vite.config.ts`              | Shared Vite build config factory, `createViteConfig`                                                       |
 | `scripts/`                    | Build helpers (CSS layers and target, dts rewrite), the CI checks, `postinstall` and test helpers          |
 | `tsconfig.package.json`       | Package build config every `packages/*/tsconfig.json` extends: declaration-only emit to `dist`, no tests   |
-| `tsconfig.check.json`         | Build-free `pnpm typecheck` of packages and Storybook; `apps/docs/tsconfig.check.json` covers the docs app |
+| `tsconfig.check.json`         | Build-free typecheck of packages, Storybook, and `scripts/*.ts`; the docs app has its own, in `apps/docs/` |
 | `tsconfig.check.browser.json` | Typecheck of the real-browser tests, kept apart because `vitest/browser` retypes jest-dom's matchers       |
 | `vitest.config.ts`            | Test configuration for all packages, rooted at the repo root                                               |
 | `vitest.browser.config.ts`    | Real-browser tests (`*.browser.test.tsx`), run by `pnpm test:browser`                                      |
