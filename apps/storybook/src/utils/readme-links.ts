@@ -47,11 +47,15 @@ export function readmeLinks() {
     name: "uiid:readme-links",
     // Vite's own `?raw` loader would otherwise answer first.
     enforce: "pre" as const,
-    load(id: string) {
+    load(this: { addWatchFile(file: string): void }, id: string) {
       const match = RAW_README.exec(id);
       if (!match) return undefined;
 
-      const readme = fs.readFileSync(id.replace(/\?raw$/, ""), "utf8");
+      // Vite watches a file itself only when no plugin loads it. Without this, an
+      // edited README stays stale in `storybook dev` until it restarts.
+      const file = id.replace(/\?raw$/, "");
+      this.addWatchFile(file);
+      const readme = fs.readFileSync(file, "utf8");
       const text = linkReadmeToDocsPages(readme, `${match[1]}/${match[2]}`);
       return {
         code: `export default ${JSON.stringify(text)}`,
