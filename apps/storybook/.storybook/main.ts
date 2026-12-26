@@ -7,6 +7,7 @@ import { emitGeneratedSources } from "@uiid/config/scripts/emit-generated-source
 import { defaultClientConditions } from "vite";
 
 import { applyPostCSSLayers } from "../src/utils/postcss-config.ts";
+import { readmeLinks } from "../src/utils/readme-links.ts";
 
 const config: StorybookConfig = {
   stories: [
@@ -98,6 +99,10 @@ const config: StorybookConfig = {
       { find: "@tokens", replacement: resolve(packagesDir, "tokens/src") },
       ...existingAliases,
     ];
+
+    // Docs pages render component READMEs, whose links to each other are file
+    // paths. Point them at docs pages instead.
+    config.plugins = [...(config.plugins ?? []), readmeLinks()];
 
     // Do not add `@uiid/*` to `optimizeDeps.exclude`. They resolve to files outside
     // node_modules, so Vite never pre-bundles them anyway, and Vite's dep scanner
