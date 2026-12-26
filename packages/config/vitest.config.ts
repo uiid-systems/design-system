@@ -49,12 +49,14 @@ export default defineConfig({
       "packages/**/*.test.{ts,tsx}",
       "packages/config/scripts/*.test.mjs",
       // The docs app has no Vitest config of its own, so its tests run here.
-      "apps/docs/*.test.ts",
-      "apps/docs/components/**/*.test.{ts,tsx}",
-      "apps/docs/navigation/**/*.test.ts",
+      "apps/docs/**/*.test.{ts,tsx}",
     ],
     // Real-browser tests run from vitest.browser.config.ts instead.
-    exclude: [...configDefaults.exclude, "**/*.browser.test.tsx"],
+    exclude: [
+      ...configDefaults.exclude,
+      "**/*.browser.test.tsx",
+      "apps/docs/.next/**",
+    ],
     css: true,
   },
 });

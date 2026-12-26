@@ -27,7 +27,7 @@ The copy belongs to the docs app and is free to differ from the shell it came fr
 2. Create `app/(components)/{package}/{component}/page.tsx`. It renders `ComponentPage` with the component's path and its examples module; copy any other page.
 3. For a new group, add its icon to `components/sidebar/sidebar.icons.ts`. The collapsed sidebar shows only icons, so the typecheck fails without one.
 
-`nav.test.ts` checks the tree's ids and routes, that the nav and the `app/` folder name the same pages, the breadcrumb trail and the pager's order. The other tests beside it cover the README parser, the details panel's open state and the resize helpers. Tests sit at the app's root because the root test run collects `apps/docs/*.test.ts`, and not the folders under `components/`.
+`nav.test.ts` checks the tree's ids and routes, that the nav and the `app/` folder name the same pages, the breadcrumb trail and the pager's order. The other tests beside it cover the README parser, the details panel's open state and the resize helpers. The root test run collects every `*.test.ts` and `*.test.tsx` file in the app, so a test can sit beside what it covers.
 
 ## How a docs page is laid out
 
