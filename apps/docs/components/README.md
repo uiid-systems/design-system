@@ -37,6 +37,8 @@ A component's page is its `README.md`, and nothing else. `ComponentPage`, in `co
 
 The table of contents is built on the server, so the list is in the page's HTML from the first paint. `parseReadme`, in `packages/config/scripts/component-readme.ts`, lists the README's `##` and `###` headings with the ids `Markdown` gives them, and `component-readme.test.ts` covers it. A page with no sections, such as the changelog, gets no panel and no toggle in the header.
 
+Code is highlighted on the server, so a page loads no highlighter. `components/docs/example.bundle.test.ts` checks that in the built site. A plain `pnpm test:run` skips it, since the build on disk may be older than the source. To run it, build first: `pnpm run build --filter=docs && DOCS_BUNDLE_TEST=1 pnpm test:run example.bundle`.
+
 ## The docs as markdown
 
 `packages/config/scripts/emit-component-docs.ts` runs before `next dev` and `next build`, and writes the docs into `public/` for language models and coding agents: a `.md` file beside each page (`/buttons/button.md`), with each example marker replaced by that example's source, plus `/llms.txt`, an index with one line a page, and `/llms-full.txt`, every page in one file. The files are generated, so git ignores them. The same script writes the `docs/` folder that `@uiid/design-system` publishes. `readmeAsMarkdown`, in `packages/config/scripts/component-readme.ts`, does the work and is covered by `component-readme.test.ts`.
