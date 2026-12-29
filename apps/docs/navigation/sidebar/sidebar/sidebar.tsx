@@ -10,6 +10,7 @@ import { SIDEBAR_DEFAULT_LABEL } from "./sidebar.constants";
 import type { SidebarProps } from "./sidebar.types";
 import { SidebarResizeHandle } from "./subcomponents/sidebar-resize-handle";
 import { usePagePanelFocus } from "./use-page-panel-focus";
+import { useSidebarOverlayDismiss } from "./use-sidebar-overlay";
 
 import styles from "./sidebar.module.css";
 
@@ -32,9 +33,10 @@ export const Sidebar = ({
   children,
   ...props
 }: SidebarProps) => {
-  const { rail, panel } = useSidebar();
+  const { rail, panel, overlayOpen } = useSidebar();
   const { setOutlet } = usePagePanels();
   usePagePanelFocus();
+  const overlay = useSidebarOverlayDismiss();
 
   const [previous, setPrevious] = useState<SidebarState>({ rail, panel });
   const [enter, setEnter] = useState<string>();
@@ -50,9 +52,17 @@ export const Sidebar = ({
         data-collapsed={rail ? "" : undefined}
         data-panel-open={panel === null ? undefined : ""}
         data-enter={enter}
+        data-overlay-open={overlayOpen ? "" : undefined}
         className={cx(styles.sidebar, className)}
         {...props}
       >
+        {/* Behind the sidebar while it lies over the page. Not a control: Escape and the toggle close it from the keyboard. */}
+        <div
+          data-slot="sidebar-scrim"
+          aria-hidden
+          className={styles["sidebar-scrim"]}
+          onClick={overlay.close}
+        />
         <Group
           data-slot="sidebar-surface"
           ax="end"
@@ -61,10 +71,13 @@ export const Sidebar = ({
           <div
             data-slot="sidebar-surface-content"
             className={styles["sidebar-surface-content"]}
+            onClick={overlay.onLinkClick}
           >
             <Stack
               render={<nav />}
               aria-label={ariaLabel}
+              // Focus lands here as the sidebar opens over the page.
+              tabIndex={-1}
               className={styles["sidebar-column"]}
             >
               {children}

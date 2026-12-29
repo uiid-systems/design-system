@@ -185,3 +185,15 @@
       color 600000s 0s;
   }
 }
+
+/*
+ * iOS zooms the page into a focused control whose text is under 16px, and
+ * does not zoom back out. On a touch screen the control's own text is at least
+ * that, whatever its tier; its height and the slots beside it keep the tier's.
+ */
+@media (pointer: coarse) {
+  .input,
+  .input-inner {
+    font-size: max(1rem, 1em);
+  }
+}

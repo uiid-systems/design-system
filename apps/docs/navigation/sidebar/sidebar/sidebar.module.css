@@ -840,3 +840,106 @@
     opacity: 0;
   }
 }
+
+/* Focus lands on the nav as the sidebar opens over the page. It isn't a control, so it has no ring. */
+.sidebar-column:focus {
+  outline: none;
+}
+
+/* Only a narrow window has these two. */
+.sidebar-scrim {
+  display: none;
+}
+
+/*
+ * A row tall enough for a finger. The row takes its height from a style prop, in a layer; this rule is unlayered, so
+ * it wins. The rail's rows are 40px squares already.
+ */
+@media (pointer: coarse) {
+  .sidebar {
+    --sidebar-row-height: 2.5rem;
+  }
+
+  .sidebar:not([data-collapsed]) .sidebar-item-row {
+    height: var(--sidebar-row-height);
+  }
+}
+
+@media (width >= 48rem) {
+  .sidebar-overlay-trigger {
+    display: none;
+  }
+}
+
+/*
+ * In a narrow window the sidebar takes no room beside the page and its surface slides over it, by the same transform
+ * as in a wide one: `sidebar-provider.module.css` puts the edge at the window's while it is closed. The width is
+ * repeated there and in `useSidebarOverlay.ts`. Keep after the rules above, which these override.
+ */
+@media (width < 48rem) {
+  .sidebar,
+  .sidebar[data-collapsed],
+  .sidebar[data-panel-open] {
+    width: 0;
+  }
+
+  /*
+   * In a wide window the edge uncovers rows that stay where they are. Here the rows come in with the edge, as a drawer
+   * does: they hold their place against the open sidebar's width, not against where the edge is now.
+   */
+  .sidebar-surface-content {
+    transform: translateX(calc(var(--sidebar-surface-width) - var(--sidebar-overlay-width)));
+  }
+
+  /* The page keeps the window's width, so it has no edge to follow. */
+  .sidebar-inset {
+    margin-inline-start: 0;
+  }
+
+  /* Out of Tab's reach while it is off the window, before the script has run too. */
+  .sidebar:not([data-overlay-open]) .sidebar-surface {
+    visibility: hidden;
+  }
+
+  /* The width belongs to a wide window. */
+  .sidebar [data-slot="resize-handle"] {
+    display: none;
+  }
+
+  .sidebar-scrim {
+    position: fixed;
+    inset: 0;
+    display: block;
+    background-color: var(--globals-backdrop-color);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .sidebar[data-overlay-open] .sidebar-scrim {
+    opacity: var(--globals-backdrop-opacity);
+    visibility: visible;
+  }
+}
+
+/* `visibility` flips at once on the way in and at the far end of the way out, so the sidebar shows until its edge has gone and can take focus as it opens. */
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  .sidebar-surface {
+    transition:
+      transform var(--sidebar-edge-transition),
+      visibility 0s linear var(--sidebar-edge-duration);
+  }
+
+  .sidebar[data-overlay-open] .sidebar-surface {
+    transition: transform var(--sidebar-edge-transition);
+  }
+
+  .sidebar-scrim {
+    transition:
+      opacity var(--sidebar-edge-transition),
+      visibility 0s linear var(--sidebar-edge-duration);
+  }
+
+  .sidebar[data-overlay-open] .sidebar-scrim {
+    transition: opacity var(--sidebar-edge-transition);
+  }
+}

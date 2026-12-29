@@ -75,7 +75,51 @@ export function usePageDetails() {
     () => chosen !== null,
     () => false,
   );
-  return { open, chosen: isChosen, toggle };
+  // Open where the page has no room beside it, which only the reader's choice does: there it lies over the page.
+  const over = useSyncExternalStore(
+    subscribe,
+    () => chosen === true && !hasRoom(),
+    () => false,
+  );
+  return { open, chosen: isChosen, over, toggle };
+}
+
+/** The page's parts under the panel. Depends on the slots `page-banner`, `main` and `page-footer`. */
+const PAGE_PARTS =
+  ':scope > :is([data-slot="page-banner"], [data-slot="main"], [data-slot="page-footer"])';
+
+/**
+ * While details lies over the page it works as a dialog: the page's parts are inert, so Tab stays in the panel and the
+ * header, and Escape closes it. `panelId` finds the page's parts, which are the panel's siblings.
+ */
+export function usePageDetailsOverPage(over: boolean, panelId: string) {
+  useEffect(() => {
+    if (!over) return;
+    const parts =
+      document
+        .getElementById(panelId)
+        ?.parentElement?.querySelectorAll<HTMLElement>(PAGE_PARTS) ?? [];
+    parts.forEach((part) => {
+      part.inert = true;
+    });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      toggle();
+      // Focus may be in the panel, which is about to go. The toggle is always there.
+      document
+        .querySelector<HTMLElement>(`[aria-controls="${panelId}"]`)
+        ?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      parts.forEach((part) => {
+        part.inert = false;
+      });
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [over, panelId]);
 }
 
 /**

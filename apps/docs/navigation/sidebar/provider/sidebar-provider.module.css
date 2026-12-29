@@ -45,3 +45,28 @@
 .root[data-panel-open] {
   --sidebar-effective-width: calc(var(--sidebar-width-icon) + var(--sidebar-width-panel));
 }
+
+/*
+ * In a narrow window the sidebar lies over the page and takes no room beside it: closed, its edge is at the window's.
+ * It ignores the width the user chose for a wide window, and leaves a strip of the page to tap. The width is repeated
+ * in `useSidebarOverlay.ts` and `sidebar.module.css`. Keep after the rules above, so a closed sidebar wins.
+ */
+@media (width < 48rem) {
+  .root {
+    --sidebar-width: min(18rem, 100vw - 3rem);
+    --sidebar-width-panel: min(var(--sidebar-panel-saved-width, var(--sidebar-width-panel-default)), 100vw - var(--sidebar-width-icon) - 3rem);
+  }
+
+  /* The open sidebar's width, which it keeps while it is closed, so what it holds can slide with its edge. */
+  .root {
+    --sidebar-overlay-width: var(--sidebar-width);
+  }
+
+  .root[data-panel-open] {
+    --sidebar-overlay-width: calc(var(--sidebar-width-icon) + var(--sidebar-width-panel));
+  }
+
+  .root:not([data-overlay-open]) {
+    --sidebar-effective-width: 0px;
+  }
+}

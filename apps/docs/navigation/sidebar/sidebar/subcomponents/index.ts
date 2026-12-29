@@ -3,6 +3,7 @@ export * from "./sidebar-content";
 export * from "./sidebar-footer";
 export * from "./sidebar-inset";
 export * from "./sidebar-toggle";
+export * from "./sidebar-overlay-trigger";
 export * from "./sidebar-brand";
 export * from "./sidebar-section";
 export * from "./sidebar-item";

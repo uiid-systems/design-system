@@ -24,6 +24,11 @@
   visibility: visible;
 }
 
+/* Only where the panel lies over a narrow page, which `shell.module.css` decides. */
+.page-details-scrim {
+  display: none;
+}
+
 .page-details-body {
   box-sizing: border-box;
   flex: 1 1 0;

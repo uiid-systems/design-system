@@ -69,8 +69,22 @@
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
+/*
+ * Steps 3 to 6 are fluid: each shrinks where there is less room, down to
+ * halfway between itself and step 2, so the steps close up without ever
+ * meeting. From there it grows by 2.2% of the room past 24rem until it reaches
+ * its token, which a bigger step does later. The room is the nearest
+ * container's width (`cqi`), or the window's where nothing is a container.
+ * Each step below names its token as the maximum. Prose repeats the formula
+ * for its headings.
+ */
+:where(.text):where([data-ui-size="3"], [data-ui-size="4"], [data-ui-size="5"], [data-ui-size="6"]) {
+  --text-fluid-min: calc((var(--text-fluid-max) + var(--text-2-font-size)) / 2);
+  --text-fluid-size: clamp(var(--text-fluid-min), calc(var(--text-fluid-min) + (100cqi - 24rem) * 0.022), var(--text-fluid-max));
+}
 :where(.text)[data-ui-size="3"] {
-  font-size: var(--text-3-font-size);
+  --text-fluid-max: var(--text-3-font-size);
+  font-size: var(--text-fluid-size);
   font-weight: var(--text-3-font-weight);
   line-height: var(--text-3-line-height);
   letter-spacing: var(--text-3-letter-spacing);
@@ -78,7 +92,8 @@
   text-box-edge: cap alphabetic;
 }
 :where(.text)[data-ui-size="4"] {
-  font-size: var(--text-4-font-size);
+  --text-fluid-max: var(--text-4-font-size);
+  font-size: var(--text-fluid-size);
   font-weight: var(--text-4-font-weight);
   line-height: var(--text-4-line-height);
   letter-spacing: var(--text-4-letter-spacing);
@@ -86,7 +101,8 @@
   text-box-edge: cap alphabetic;
 }
 :where(.text)[data-ui-size="5"] {
-  font-size: var(--text-5-font-size);
+  --text-fluid-max: var(--text-5-font-size);
+  font-size: var(--text-fluid-size);
   font-weight: var(--text-5-font-weight);
   line-height: var(--text-5-line-height);
   letter-spacing: var(--text-5-letter-spacing);
@@ -94,7 +110,8 @@
   text-box-edge: cap alphabetic;
 }
 :where(.text)[data-ui-size="6"] {
-  font-size: var(--text-6-font-size);
+  --text-fluid-max: var(--text-6-font-size);
+  font-size: var(--text-fluid-size);
   font-weight: var(--text-6-font-weight);
   line-height: var(--text-6-line-height);
   letter-spacing: var(--text-6-letter-spacing);

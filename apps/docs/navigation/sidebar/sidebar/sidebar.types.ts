@@ -20,6 +20,13 @@ export type SidebarContentProps = ComponentProps<"div">;
 export type SidebarFooterProps = ComponentProps<"div">;
 export type SidebarInsetProps = ComponentProps<"div">;
 export type SidebarToggleProps = Pick<ButtonProps, "className" | "onClick">;
+export type SidebarOverlayTriggerProps = Pick<
+  ButtonProps,
+  "className" | "onClick"
+> & {
+  /** Names the button, which shows only an icon. */
+  label?: string;
+};
 
 export type SidebarBrandProps = {
   /** The app's home link, e.g. `<Link href="/" />`. */

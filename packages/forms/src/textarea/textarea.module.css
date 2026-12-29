@@ -90,3 +90,14 @@
 .color {
   composes: composes-field-surface-color from global;
 }
+
+/*
+ * iOS zooms the page into a focused control whose text is under 16px, and
+ * does not zoom back out. On a touch screen the text is at least that,
+ * whatever the tier, as Input's is.
+ */
+@media (pointer: coarse) {
+  .textarea-base {
+    font-size: max(1rem, 1em);
+  }
+}

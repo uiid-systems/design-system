@@ -27,6 +27,9 @@ export const SIDEBAR_ROW_HEIGHT = 32;
 export const SIDEBAR_RAIL_ITEM_SIZE = 40;
 export const SIDEBAR_DEFAULT_LABEL = "Main";
 
+/** Names the header's button that opens the sidebar over the page in a narrow window. */
+export const SIDEBAR_OVERLAY_TRIGGER_LABEL = "Open sidebar";
+
 /** The account menu opens beside its trigger, bottom edges aligned, in the expanded sidebar and the rail alike. */
 export const SIDEBAR_ACCOUNT_MENU_SIDE = "right";
 export const SIDEBAR_ACCOUNT_MENU_ALIGN = "end";
