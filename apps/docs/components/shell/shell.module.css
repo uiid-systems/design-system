@@ -17,10 +17,14 @@
   min-height: 0;
 }
 
-/* The header and the page's parts, in a column. It fills the space beside the sidebar. */
+/*
+ * The header and the page's parts, in a column. It fills the space beside the sidebar. A container, so the page's
+ * headings and the details panel below measure the room the sidebar leaves, not the window.
+ */
 .shell-page {
   flex: 1 1 0;
   min-height: 0;
+  container: shell-page / inline-size;
 }
 
 /*
@@ -32,7 +36,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
-  container: shell-page / inline-size;
 }
 
 .shell-page [data-slot="header"]:has(~ [data-slot="page-details"]) {
@@ -58,34 +61,81 @@
 }
 
 /*
- * Beside details the page would be too narrow to read, so details takes the page's place until it is closed. The page
- * keeps its size and scroll position, and Tab can't reach it underneath. This measures the room the sidebar leaves, not
- * the window.
+ * Beside details the page would be too narrow to read, so details lies over the page until it is closed, with a scrim
+ * behind it. It slides in from the far edge, as the sidebar does from the near one, by the sidebar's motion variables,
+ * and takes the sidebar's width there, which leaves a strip of the page to tap. Both stay under the header, so its toggle still closes the panel. This
+ * measures the room the sidebar leaves, not the window. Depends on the slot `page-details-scrim` too.
  */
 @container shell-page (width < 44rem) {
-  /* Open only by default, which the server can't measure for: it stays closed here until the user opens it. */
-  .shell-page [data-slot="page-details"][data-open]:not([data-chosen]) {
-    width: 0;
+  /*
+   * Across both columns, so its width doesn't size the second one and squeeze the page. Closed, it is parked past the
+   * far edge, so only a transform opens it. Open only by default counts as closed: the server can't measure for that,
+   * so it stays shut here until the user opens it.
+   */
+  .shell-page [data-slot="page-details"]:not([data-open][data-chosen]) {
+    grid-column: 1 / -1;
+    justify-self: end;
+    width: min(18rem, 100cqi - 3rem);
+    transform: translateX(100%);
     visibility: hidden;
   }
 
   .shell-page [data-slot="page-details"][data-open][data-chosen] {
     grid-column: 1 / -1;
-    justify-self: stretch;
-    width: auto;
+    justify-self: end;
+    width: min(18rem, 100cqi - 3rem);
   }
 
-  .shell-page [data-slot="page-details"][data-open][data-chosen] [data-slot="page-details-body"] {
+  .shell-page [data-slot="page-details"] [data-slot="page-details-body"] {
     width: 100%;
-    border-inline-start: 0;
   }
 
-  .shell-page [data-slot="page-details"][data-open][data-chosen] > [data-slot="resize-handle"] {
+  /* The width belongs to a panel beside the page. */
+  .shell-page [data-slot="page-details"] > [data-slot="resize-handle"] {
     display: none;
   }
 
-  .shell-page [data-slot="page-details"][data-open][data-chosen] ~ :is([data-slot="page-banner"], [data-slot="main"], [data-slot="page-footer"]) {
+  /* Over the page's parts and under the panel, which comes after it. */
+  .shell-page [data-slot="page-details-scrim"] {
+    grid-area: 2 / 1 / -1 / -1;
+    z-index: 1;
+    display: block;
+    background-color: var(--globals-backdrop-color);
+    opacity: 0;
     visibility: hidden;
+  }
+
+  .shell-page [data-slot="page-details-scrim"][data-open] {
+    opacity: var(--globals-backdrop-opacity);
+    visibility: visible;
+  }
+}
+
+/*
+ * `visibility` flips at once on the way in and at the far end of the way out, so details shows until it has gone and a
+ * quick Tab from the toggle lands in it.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @container shell-page (width < 44rem) {
+    .shell-page [data-slot="page-details"]:not([data-open][data-chosen]) {
+      transition:
+        transform var(--sidebar-edge-transition),
+        visibility 0s linear var(--sidebar-edge-duration);
+    }
+
+    .shell-page [data-slot="page-details"][data-open][data-chosen] {
+      transition: transform var(--sidebar-edge-transition);
+    }
+
+    .shell-page [data-slot="page-details-scrim"] {
+      transition:
+        opacity var(--sidebar-edge-transition),
+        visibility 0s linear var(--sidebar-edge-duration);
+    }
+
+    .shell-page [data-slot="page-details-scrim"][data-open] {
+      transition: opacity var(--sidebar-edge-transition);
+    }
   }
 }
 

@@ -18,6 +18,8 @@ import { Text } from "@uiid/design-system";
 
 `size` is a step on the type scale, from `-1` to `6`. The low steps are for small and body text, and the high steps are for display text. Each step sets the font size, weight, line height and letter spacing together.
 
+Steps `3` to `6` are fluid. Each shrinks where there is less room, down to halfway between its own size and step `2`, and is back at its full size once there is room for it. The room is the width of the nearest container, or of the window where no ancestor is one. Steps `-1` to `2` keep one size everywhere.
+
 <!-- example: Scale -->
 
 ### Weights
@@ -109,4 +111,5 @@ Every other prop goes to the rendered element, a `<span>` unless `render` says o
 - An emphasis wins over `color` for the text color. `color` then only picks the hue the emphasis reads from.
 - With `truncate`, a `title` you pass yourself is used instead of the derived one. No `title` is derived when the children are not a string or a number.
 - `truncate` makes the element `display: block` with `max-width: 100%`, so it needs a container narrower than the text to clip.
+- A fluid step measures the nearest ancestor with `container-type: inline-size`. A big heading inside a narrow container, such as a card that is one, is smaller than the same step on the page.
 - Sizes `2` and up trim the text box to the cap height and the baseline, so the space above and below a heading is the space you set.

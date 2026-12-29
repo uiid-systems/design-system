@@ -13,6 +13,13 @@
   --sidebar-row-height: 1.625rem;
 }
 
+/* A finger needs more than the docs' short rows. Still shorter than the shell's rows there, so the list stays one block. */
+@media (pointer: coarse) {
+  .sidebar-provider [data-slot="sidebar-sub-item"] {
+    --sidebar-row-height: 2.25rem;
+  }
+}
+
 /* The row takes its height from a style prop, in a layer. This rule is unlayered, so it wins. */
 .sidebar-provider [data-slot="sidebar-sub-item-row"] {
   height: var(--sidebar-row-height);

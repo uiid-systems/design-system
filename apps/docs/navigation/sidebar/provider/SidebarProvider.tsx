@@ -14,6 +14,7 @@ import {
 } from "./SidebarContext";
 import { useControllableState } from "./useControllableState";
 import { usePagePanelsState } from "./usePagePanelsState";
+import { useSidebarOverlay } from "./useSidebarOverlay";
 import { useSidebarShortcuts, type SidebarHotkey } from "./useSidebarShortcuts";
 
 import styles from "./sidebar-provider.module.css";
@@ -96,10 +97,20 @@ export const SidebarProvider = ({
   );
   const panels = useSidebarPanelsState();
   const pagePanels = usePagePanelsState(setPanelState);
-  const rail = showsRail(collapsed, panel);
+  const { overlay, overlayOpen, setOverlayOpen } = useSidebarOverlay();
+  // Over the page the sidebar is open or gone, so `collapsed` waits for a wide window.
+  const railCollapsed = collapsed && !overlay;
+  const rail = showsRail(railCollapsed, panel);
+  const toggleOverlayOpen = useCallback(
+    () => setOverlayOpen((previous) => !previous),
+    [setOverlayOpen],
+  );
 
-  // A panel holds the sidebar at the rail, so there's nothing for the shortcuts to toggle.
-  useSidebarShortcuts(panel === null ? shortcuts : false, toggleCollapsed);
+  // A panel holds the sidebar at the rail, so there's nothing for the shortcuts to toggle. Over the page they open and close it.
+  useSidebarShortcuts(
+    panel === null || overlay ? shortcuts : false,
+    overlay ? toggleOverlayOpen : toggleCollapsed,
+  );
 
   const value = useMemo<SidebarContextValue>(
     () => ({
@@ -112,6 +123,9 @@ export const SidebarProvider = ({
       groupMode,
       panel,
       setPanel,
+      overlay,
+      overlayOpen,
+      setOverlayOpen,
     }),
     [
       collapsed,
@@ -123,6 +137,9 @@ export const SidebarProvider = ({
       groupMode,
       panel,
       setPanel,
+      overlay,
+      overlayOpen,
+      setOverlayOpen,
     ],
   );
 
@@ -130,7 +147,8 @@ export const SidebarProvider = ({
     <SidebarContext.Provider value={value}>
       <div
         data-slot="sidebar-provider"
-        data-collapsed={collapsed ? "" : undefined}
+        data-collapsed={railCollapsed ? "" : undefined}
+        data-overlay-open={overlayOpen ? "" : undefined}
         data-panel-open={panel === null ? undefined : ""}
         data-group-mode={groupMode}
         className={cx(styles.root, className)}

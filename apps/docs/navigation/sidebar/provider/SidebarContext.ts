@@ -17,6 +17,11 @@ export type SidebarContextValue = {
   /** The open panel's id, or null for the main nav. */
   panel: string | null;
   setPanel(panel: string | null): void;
+  /** Whether the window is narrow enough for the sidebar to lie over the page. There it has no rail of its own. */
+  overlay: boolean;
+  /** Whether the sidebar is open over the page. Always false in a wide window. */
+  overlayOpen: boolean;
+  setOverlayOpen(open: boolean): void;
 };
 
 export const SidebarContext = createContext<SidebarContextValue | null>(null);

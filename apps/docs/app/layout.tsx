@@ -14,7 +14,11 @@ import { ShellBody, ShellPage } from "@/components/shell";
 import { Sidebar, SidebarProvider } from "@/components/sidebar";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/constants";
 import { APP_PANELS } from "@/nav";
-import { SIDEBAR_WIDTH, SidebarInset } from "@/navigation/sidebar";
+import {
+  SIDEBAR_WIDTH,
+  SidebarInset,
+  SidebarOverlayTrigger,
+} from "@/navigation/sidebar";
 
 const geistSans = Geist({
   variable: "--font-sans",
@@ -46,11 +50,13 @@ export default function RootLayout({
           <SidebarInset>
             <ShellPage>
               <Header>
-                {/* A page outside the nav has no trail. The group keeps the links at the far end. */}
-                <HeaderGroup>
+                {/* A page outside the nav has no trail. The group keeps the links at the far end, and gives way to them. */}
+                <HeaderGroup ay="center" minw={0}>
+                  {/* CSS shows it only in a narrow window, where the sidebar is out of sight. */}
+                  <SidebarOverlayTrigger />
                   <Breadcrumbs panels={APP_PANELS} />
                 </HeaderGroup>
-                <HeaderGroup>
+                <HeaderGroup flex="none">
                   <HeaderLinks />
                   {/* CSS hides the toggle, and the separator before it, on a page with no details panel. */}
                   <HeaderSeparator />

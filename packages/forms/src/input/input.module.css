@@ -185,3 +185,31 @@
       color 600000s 0s;
   }
 }
+
+/*
+ * iOS zooms the page into a focused control whose text is under 16px, and
+ * does not zoom back out. On a touch screen a text field's own text is at least
+ * that, whatever its tier; its height and the slots beside it keep the tier's.
+ * Only an `<input>`: Select and Slider wear `.input` too, and neither is typed
+ * into. The bare control reads its tier's token, since `1em` there would be
+ * the parent's size, not the tier's. Inside a wrapper the parent is the
+ * wrapper, which carries the tier's size.
+ */
+@media (pointer: coarse) {
+  input.input-size-xsmall {
+    font-size: max(1rem, var(--forms-size-xs-font-size));
+  }
+  input.input-size-small {
+    font-size: max(1rem, var(--forms-size-sm-font-size));
+  }
+  input.input-size-medium {
+    font-size: max(1rem, var(--forms-size-md-font-size));
+  }
+  input.input-size-large {
+    font-size: max(1rem, var(--forms-size-lg-font-size));
+  }
+
+  .input-inner {
+    font-size: max(1rem, 1em);
+  }
+}

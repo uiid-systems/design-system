@@ -25,7 +25,7 @@ Paragraphs, rules and inline `<em>` and `<strong>` are styled with no classes of
 
 ### Headings
 
-`<h1>` to `<h6>` map to steps on the type scale, from step `5` for `<h1>` down to step `0` for `<h6>`. An `<h6>` is uppercase.
+`<h1>` to `<h6>` map to steps on the type scale, from step `5` for `<h1>` down to step `0` for `<h6>`. An `<h6>` is uppercase. `<h1>`, `<h2>` and `<h3>` are fluid, as [Text](../text/README.md)'s steps `3` to `6` are: they shrink where there is less room.
 
 <!-- example: Headings -->
 

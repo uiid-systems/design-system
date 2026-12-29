@@ -1,0 +1,27 @@
+/*
+ * One line, however little room the header has: the current page's name ends in an ellipsis, and the links before it
+ * keep their width. The design system's list wraps through a style prop, in a layer; these rules are unlayered, so they
+ * win. Depends on the slots `breadcrumbs-list` and `breadcrumbs-item`.
+ */
+.breadcrumbs {
+  min-width: 0;
+}
+
+.breadcrumbs [data-slot="breadcrumbs-list"] {
+  flex-wrap: nowrap;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.breadcrumbs [data-slot="breadcrumbs-list"] > * {
+  flex-shrink: 0;
+}
+
+/* A block, since a flex container draws no ellipsis. */
+.breadcrumbs [data-slot="breadcrumbs-item"][aria-current] {
+  display: block;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

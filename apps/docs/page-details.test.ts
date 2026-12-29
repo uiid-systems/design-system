@@ -95,6 +95,76 @@ describe("a panel reopened beside a wide page", () => {
   });
 });
 
+describe("a panel over a narrow page", () => {
+  const addPart = (slot: string) => {
+    const part = document.createElement("div");
+    part.dataset.slot = slot;
+    document.querySelector('[data-slot="shell-page"]')!.append(part);
+    return part;
+  };
+
+  it("is over the page only where the reader opened it without room beside it", async () => {
+    const { usePageDetails } = await load();
+    const { result } = renderHook(() => usePageDetails());
+    expect(result.current.over).toBe(false);
+
+    resizeTo(600);
+    expect(result.current.over).toBe(false);
+
+    act(() => result.current.toggle());
+    expect(result.current.over).toBe(true);
+
+    resizeTo(1000);
+    expect(result.current.over).toBe(false);
+  });
+
+  it("makes the page's parts inert, and gives them back when it closes", async () => {
+    pageWidth = 600;
+    const panel = addPart("page-details");
+    panel.id = "details";
+    const main = addPart("main");
+    const header = addPart("header");
+
+    const { usePageDetails, usePageDetailsOverPage } = await load();
+    const { result } = renderHook(() => {
+      const details = usePageDetails();
+      usePageDetailsOverPage(details.over, "details");
+      return details;
+    });
+    expect(main.inert).toBe(false);
+
+    act(() => result.current.toggle());
+    expect(main.inert).toBe(true);
+    expect(header.inert).toBe(false);
+    expect(panel.inert).toBe(false);
+
+    act(() => result.current.toggle());
+    expect(main.inert).toBe(false);
+  });
+
+  it("closes on Escape, and puts focus on the toggle", async () => {
+    pageWidth = 600;
+    addPart("page-details").id = "details";
+    const toggle = document.createElement("button");
+    toggle.setAttribute("aria-controls", "details");
+    document.body.append(toggle);
+
+    const { usePageDetails, usePageDetailsOverPage } = await load();
+    const { result } = renderHook(() => {
+      const details = usePageDetails();
+      usePageDetailsOverPage(details.over, "details");
+      return details;
+    });
+    act(() => result.current.toggle());
+
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(result.current).toMatchObject({ open: false, over: false });
+    expect(document.activeElement).toBe(toggle);
+  });
+});
+
 describe("closePageDetailsOverPage", () => {
   it("closes a panel the reader opened over a narrow page", async () => {
     pageWidth = 600;

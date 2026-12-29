@@ -15,7 +15,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 let chosen: boolean | null = null;
 const listeners = new Set<() => void>();
 
-/** The page area's width, in rem, below which details takes the page's place. Repeated in `shell.module.css`. */
+/** The page area's width, in rem, below which details lies over the page instead of beside it. Repeated in `shell.module.css`. */
 const MIN_WIDTH_FOR_BOTH = 44;
 
 const hasRoom = () => {
@@ -44,7 +44,7 @@ const isOpen = () => chosen ?? hasRoom();
 
 /**
  * A choice that is only the default for the room there is isn't kept as one. Reopened beside a wide page, details still
- * gives way when the page gets narrow, and doesn't take the page's place.
+ * gives way when the page gets narrow, and doesn't lie over it.
  */
 const toggle = () => {
   const next = !isOpen();
@@ -56,7 +56,7 @@ const toggle = () => {
 let lastFocused: Element | null = null;
 
 /**
- * Closes details where it has taken the page's place, so what the reader asked for shows: a link inside it has been
+ * Closes details where it lies over the page, so what the reader asked for shows: a link inside it has been
  * followed, or another page has arrived. Beside the page it stays as it is.
  */
 export const closePageDetailsOverPage = () => {
@@ -75,12 +75,58 @@ export function usePageDetails() {
     () => chosen !== null,
     () => false,
   );
-  return { open, chosen: isChosen, toggle };
+  // Open where the page has no room beside it, which only the reader's choice does: there it lies over the page.
+  const over = useSyncExternalStore(
+    subscribe,
+    () => chosen === true && !hasRoom(),
+    () => false,
+  );
+  return { open, chosen: isChosen, over, toggle };
+}
+
+/** The page's parts under the panel. Depends on the slots `page-banner`, `main` and `page-footer`. */
+const PAGE_PARTS =
+  ':scope > :is([data-slot="page-banner"], [data-slot="main"], [data-slot="page-footer"])';
+
+/**
+ * While details lies over the page it works as a dialog: the page's parts are inert, so Tab stays in the panel and the
+ * header, and Escape closes it. `panelId` finds the page's parts, which are the panel's siblings.
+ */
+export function usePageDetailsOverPage(over: boolean, panelId: string) {
+  useEffect(() => {
+    if (!over) return;
+    const parts =
+      document
+        .getElementById(panelId)
+        ?.parentElement?.querySelectorAll<HTMLElement>(PAGE_PARTS) ?? [];
+    parts.forEach((part) => {
+      part.inert = true;
+    });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      // The sidebar lies open over the panel, and this Escape is for it.
+      if (document.getElementById(panelId)?.closest("[inert]")) return;
+      toggle();
+      // Focus may be in the panel, which is about to go. The toggle is always there.
+      document
+        .querySelector<HTMLElement>(`[aria-controls="${panelId}"]`)
+        ?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      parts.forEach((part) => {
+        part.inert = false;
+      });
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [over, panelId]);
 }
 
 /**
- * Keeps focus on something the reader can see. The panel can close under focus, and where it takes the page's place the
- * page is hidden under focus. A shortcut, the sidebar or the window can each cause that, and the browser then drops focus
+ * Keeps focus on something the reader can see. The panel can close under focus, and where it lies over the page the
+ * page goes inert under focus. A shortcut, the sidebar or the window can each cause that, and the browser then drops focus
  * to the top of the document. This puts it on `fallback`, the toggle, which is always there.
  */
 export function useKeepFocusVisible(open: boolean, fallback: () => void) {
