@@ -53,11 +53,6 @@
 @media (prefers-reduced-motion: no-preference) {
   /* `visibility` flips at the far end of a close, so the panel shows until its edge has gone. */
   .page-details {
-    /*
-     * The design system lets a width animate from `auto`, which is the panel's width when it takes the page's place.
-     * Closing from there would squeeze the page until the edge had gone.
-     */
-    interpolate-size: numeric-only;
     transition:
       width var(--sidebar-edge-transition),
       visibility var(--sidebar-edge-duration);
@@ -71,11 +66,6 @@
   /* The edge stays under the pointer while the user drags it. */
   :root[data-resizing] .page-details {
     transition: none;
-  }
-
-  /* It inherits, so this gives the content the design system's setting back. */
-  .page-details-body {
-    interpolate-size: allow-keywords;
   }
 }
 

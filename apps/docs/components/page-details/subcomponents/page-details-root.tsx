@@ -42,7 +42,7 @@ export const PageDetailsRoot = ({
   const { open, chosen, over, toggle } = usePageDetails();
   usePageDetailsOverPage(over, PAGE_DETAILS_ID);
 
-  // The choice outlives a navigation. Where details covers the page, the new page would arrive hidden behind it.
+  // The choice outlives a navigation. Where details lies over the page, the new page would arrive behind it.
   const pathname = usePathname();
   useEffect(() => {
     closePageDetailsOverPage();
@@ -78,7 +78,8 @@ export const PageDetailsRoot = ({
         data-open={over ? "" : undefined}
         aria-hidden
         className={styles["page-details-scrim"]}
-        onClick={toggle}
+        // One way, so a second tap while it fades doesn't open the panel again.
+        onClick={closePageDetailsOverPage}
       />
       <Stack
         data-slot="page-details"
@@ -87,7 +88,7 @@ export const PageDetailsRoot = ({
         inert={!open}
         render={<aside />}
         id={PAGE_DETAILS_ID}
-        // Takes focus from the skip link where the panel covers the page. It isn't a Tab stop.
+        // Takes focus from the skip link where the panel lies over the page. It isn't a Tab stop.
         tabIndex={-1}
         aria-label="Details"
         className={cx(styles["page-details"], className)}

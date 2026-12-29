@@ -7,17 +7,23 @@ import { SHELL_MAIN_ID } from "../shell.constants";
 import styles from "../shell.module.css";
 
 /**
- * Details covers the page in a narrow window, and the page can't take focus
- * underneath. What is on show is details, so the link goes there instead.
- * Depends on the slot `page-details`.
+ * In a narrow window the sidebar or details can lie over the page, which is
+ * inert underneath and can't take focus. What is on show is the overlay, so the
+ * link goes there instead: the sidebar when it is open, since it lies over
+ * details too. Depends on the slots `sidebar` and `page-details`.
  */
 const focusCover = (event: React.MouseEvent) => {
   const main = document.getElementById(SHELL_MAIN_ID);
-  if (!main || getComputedStyle(main).visibility !== "hidden") return;
+  if (!main?.closest("[inert]")) return;
   event.preventDefault();
-  document
-    .querySelector<HTMLElement>('[data-slot="page-details"][data-open]')
-    ?.focus();
+  const cover =
+    document.querySelector<HTMLElement>(
+      '[data-slot="sidebar"][data-overlay-open] nav',
+    ) ??
+    document.querySelector<HTMLElement>(
+      '[data-slot="page-details"][data-open]',
+    );
+  cover?.focus();
 };
 
 /**

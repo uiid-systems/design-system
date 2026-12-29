@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,6 +13,7 @@ import {
   SidebarProvider,
   SidebarToggle,
 } from "./navigation/sidebar";
+import { SIDEBAR_OVERLAY_QUERY } from "./navigation/sidebar/provider/useSidebarOverlay";
 
 /** Whether the window is narrow enough for the sidebar to lie over the page. */
 let narrow = true;
@@ -137,6 +141,43 @@ describe("the sidebar over the page, in a narrow window", () => {
     expect(has("sidebar-inset", "inert")).toBe(false);
     resizeTo(true);
     expect(has("sidebar", "data-overlay-open")).toBe(false);
+  });
+});
+
+describe("a sidebar collapsed in a wide window", () => {
+  it("has no rail over a narrow one, and is collapsed again when the window widens", () => {
+    narrow = false;
+    renderShell();
+    fireEvent.click(slot("sidebar-toggle"));
+    expect(has("sidebar", "data-collapsed")).toBe(true);
+
+    resizeTo(true);
+    expect(has("sidebar", "data-collapsed")).toBe(false);
+    expect(has("sidebar-provider", "data-collapsed")).toBe(false);
+
+    resizeTo(false);
+    expect(has("sidebar", "data-collapsed")).toBe(true);
+  });
+});
+
+describe("the width under which the sidebar lies over the page", () => {
+  const read = (file: string) =>
+    readFileSync(path.join(import.meta.dirname, file), "utf8");
+  /** Every `(width < x)` and `(width >= x)` a stylesheet asks about. */
+  const widths = (css: string) =>
+    [...css.matchAll(/\(width (?:<|>=) ([\d.]+rem)\)/g)].map(
+      (match) => match[1],
+    );
+  const width = /\(width < ([\d.]+rem)\)/.exec(SIDEBAR_OVERLAY_QUERY)?.[1];
+
+  it.each([
+    "navigation/sidebar/sidebar/sidebar.module.css",
+    "navigation/sidebar/provider/sidebar-provider.module.css",
+  ])("is the script's in %s", (file) => {
+    const found = widths(read(file));
+    expect(width).toBeDefined();
+    expect(found.length).toBeGreaterThan(0);
+    expect(new Set(found)).toEqual(new Set([width]));
   });
 });
 

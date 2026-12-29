@@ -11,7 +11,7 @@ const TRIGGER = '[data-slot="sidebar-overlay-trigger"]';
 /**
  * What the sidebar does while it lies over the page, where it works as a dialog: focus goes into it as it opens and
  * back to its trigger as it closes, and Escape, a tap on the scrim and following a link all close it. `SidebarInset`
- * makes the page inert meanwhile, so Tab stays inside. `Sidebar` calls this.
+ * makes the page inert meanwhile, so Tab can't reach it. `Sidebar` calls this.
  */
 export const useSidebarOverlayDismiss = () => {
   const { overlayOpen, setOverlayOpen } = useSidebar();
@@ -56,7 +56,10 @@ export const useSidebarOverlayDismiss = () => {
 
   return {
     close: () => setOverlayOpen(false),
-    /** For the sidebar's root. A link in a flyout bubbles here too, through React's tree. */
+    /**
+     * For the sidebar's own content. A link in a flyout bubbles here too, through React's tree. One in a page's panel
+     * doesn't: `SidebarPagePanel` portals it in from the page, so a page that puts links there closes the sidebar itself.
+     */
     onLinkClick: (event: MouseEvent<HTMLElement>) => {
       if (!overlayOpen) return;
       if (event.target instanceof Element && event.target.closest("a[href]"))
